@@ -22,9 +22,9 @@
 
 ### Security figure gallery
 
-[**4,497 figures · 1,605 papers · 12 sources · 2023–2027**](../data/stats.json) from security conferences, journals and the IACR ePrint archive.
+[**4,497 figures · 1,605 papers · 12 sources · 2023–2027**](../data/stats.json) · [View coverage by venue](#coverage)
 
-- Each card shows its **visual pattern**. The 7 labels are Conceptual, Framework, Pipeline, Architecture, Sequence, Taxonomy and Data Chart.
+- Browse [**7 visual patterns**](#patterns), from trust boundary diagrams to curves showing false positive rates.
 - Filter by **Best Paper / Spotlight / Poster**. The gallery groups honorable mentions, distinguished artifacts and artifact certifications under Spotlight. Poster covers regular papers.
 - Page through the grid with long titles hidden, switch to list view to read titles, or compare two [single-column threat models](https://syn796.github.io/secfig-atlas/?category=threat_model&layout=single_column) side by side.
 - Zoom and pan in the full-screen lightbox. Inspect fonts, point sizes and red–green color blindness warnings, then click **Download high-res figure** to save a WebP.
@@ -37,9 +37,8 @@
 
 ### Venue Anatomy
 
-- A separate sample of [**1,776 papers**](../data/venue_anatomy.json) spans **34,705 pages**. Compare total and body pages across venues, then see each section’s estimated length and share of the main text.
-- [3,645 gallery figures (81.05%)](../data/font_stats.json) contain PDF vector text with extractable fonts and point sizes. Browse font rankings, common colors and palette combinations.
-- Compare line widths and the share of dashed lines by visual pattern across [793,475 PDF vector strokes](../data/style_stats.json).
+- Compare total and body page counts across venues in a separate sample of [**1,776 papers**](../data/venue_anatomy.json). See each section’s estimated length and share of the main text.
+- Explore common fonts, colors and palettes. Compare stroke widths and the share of dashed lines by visual pattern. [View dataset-wide findings](#measurements)
 
 ### Chart Studio & AI Agent Skill
 
@@ -53,9 +52,34 @@ uv run python -m pipeline.query figures --pattern data_chart --chart-subtype lin
 
 ## Screenshots
 
-| [![Gallery filters and figure cards](./screenshots/gallery-overview.png)](./screenshots/gallery-overview.png)<br>**Figure Gallery · Browse by visual pattern** | [![The lightbox showing font sizes and palette for LOKI Figure 2](./screenshots/lightbox-typography.png)](./screenshots/lightbox-typography.png)<br>**Lightbox · Inspect type and color** |
-| :---: | :---: |
-| [![Stacked bars comparing section lengths across venues](./screenshots/venue-anatomy.png)](./screenshots/venue-anatomy.png)<br>**Venue Anatomy · Compare section lengths** | [![Table input, SVG preview and source tabs in Chart Studio](./screenshots/chart-studio.png)](./screenshots/chart-studio.png)<br>**Chart Studio · Plot a table and export code** |
+<table>
+  <tr>
+    <td align="center" colspan="2">
+      <a href="./screenshots/gallery-overview.png"><img src="./screenshots/gallery-overview.png" alt="Gallery filters and figure cards" width="100%"></a><br>
+      <strong>Figure Gallery · Browse by visual pattern</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="./screenshots/lightbox-typography.png"><img src="./screenshots/lightbox-typography.png" alt="Fonts, point sizes and color palette for Fuzzilicon Figure 2" width="100%"></a><br>
+      <strong>Lightbox · Inspect typography and color</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="./screenshots/blueprint-studio.png"><img src="./screenshots/blueprint-studio.png" alt="Blueprint Studio showing selected references, a paper figure and an editable SVG draft" width="100%"></a><br>
+      <strong>Blueprint Studio · Compare your draft with selected references</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="./screenshots/venue-anatomy.png"><img src="./screenshots/venue-anatomy.png" alt="Stacked bars comparing the share of text devoted to each section across venues" width="100%"></a><br>
+      <strong>Venue Anatomy · Compare section lengths</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="./screenshots/chart-studio.png"><img src="./screenshots/chart-studio.png" alt="Tabular data, a grouped bar chart and source code tabs in Chart Studio" width="100%"></a><br>
+      <strong>Chart Studio · Plot a table and export code</strong>
+    </td>
+  </tr>
+</table>
 
 ## Quick start
 
@@ -89,6 +113,112 @@ uv run python -m pipeline.validate --root .cache/demo
 ```
 
 </details>
+
+<a name="coverage"></a>
+
+## 📊 Coverage Across 12 Top Security Venues & Journals
+
+| Venue / Journal | Type | Years | Papers | Figures | Best Paper Figures | Median Total Pages |
+| --- | --- | :---: | ---: | ---: | ---: | ---: |
+| [USENIX Security](https://syn796.github.io/secfig-atlas/?venue=usenix_sec) | Conference | 2023–2026 | 362 | 975 | 90 | 19 |
+| [NDSS](https://syn796.github.io/secfig-atlas/?venue=ndss) | Conference | 2023–2026 | 217 | 643 | 71 | 18 |
+| [ACM CCS](https://syn796.github.io/secfig-atlas/?venue=acm_ccs) | Conference | 2023–2026 | 222 | 630 | 170 | 18 |
+| [IEEE S&P](https://syn796.github.io/secfig-atlas/?venue=ieee_sp) | Conference | 2023–2027 | 180 | 507 | 88 | 19 |
+| [PoPETs / PETS](https://syn796.github.io/secfig-atlas/?venue=popets) | Journal / symposium | 2023–2026 | 175 | 459 | 0 | 19 |
+| [IACR ePrint](https://syn796.github.io/secfig-atlas/?venue=iacr_eprint) | Preprint archive | 2024–2026 | 107 | 230 | 0 | 21 |
+| [IEEE TIFS](https://syn796.github.io/secfig-atlas/?venue=ieee_tifs) | Journal | 2024–2026 | 68 | 218 | 0 | 14 |
+| [IEEE TDSC](https://syn796.github.io/secfig-atlas/?venue=ieee_tdsc) | Journal | 2024–2026 | 65 | 212 | 0 | 16 |
+| [ACSAC](https://syn796.github.io/secfig-atlas/?venue=acsac) | Conference | 2024–2026 | 61 | 200 | 0 | 16 |
+| [IEEE EuroS&P](https://syn796.github.io/secfig-atlas/?venue=eurosp) | Conference | 2024–2026 | 58 | 175 | 0 | 19 |
+| [ACM AsiaCCS](https://syn796.github.io/secfig-atlas/?venue=asiaccs) | Conference | 2024–2026 | 43 | 130 | 0 | 16 |
+| [RAID](https://syn796.github.io/secfig-atlas/?venue=raid) | Conference | 2024–2026 | 47 | 118 | 0 | 17 |
+| **Total** | — | **2023–2027** | **1,605** | **4,497** | **419** | — |
+
+**Papers** counts distinct `paper_id` values in the [gallery index](../data/figures.json). [Best Paper Figures](https://syn796.github.io/secfig-atlas/?paper_tier=best_paper) counts figures with `paper_tier == 'best_paper'`, including those from Distinguished Papers. [Venue Anatomy](../data/venue_anatomy.json) reports page medians by source only, using a separate sample of 1,776 papers.
+
+<a name="patterns"></a>
+
+## 🧭 Visual Pattern Taxonomy & Collapsible Big-4 Best Paper Showcase
+
+| Visual pattern | Figures (share) | Typical section and use |
+| :--- | ---: | :--- |
+| [`conceptual`](https://syn796.github.io/secfig-atlas/?visual_pattern=conceptual) | 551 (12.25%) | **Introduction** · Compare authorization decisions for the same request under different trust assumptions. |
+| [`framework`](https://syn796.github.io/secfig-atlas/?visual_pattern=framework) | 699 (15.54%) | **Threat model** · Identify parties, protected assets and data flows across trust boundaries. |
+| [`pipeline`](https://syn796.github.io/secfig-atlas/?visual_pattern=pipeline) | 574 (12.76%) | **Methods** · Trace raw logs to alerts, showing filters and intermediate results. |
+| [`architecture`](https://syn796.github.io/secfig-atlas/?visual_pattern=architecture) | 529 (11.76%) | **Implementation** · Map calls and data flows between the policy engine and the enforcement point. |
+| [`sequence`](https://syn796.github.io/secfig-atlas/?visual_pattern=sequence) | 108 (2.40%) | **Protocol design** · Show the order of messages between a requester, an issuer and a verifier. |
+| [`taxonomy`](https://syn796.github.io/secfig-atlas/?visual_pattern=taxonomy) | 38 (0.85%) | **Related work** · Compare defenses in a matrix of threat assumptions and protection goals. |
+| [`data_chart`](https://syn796.github.io/secfig-atlas/?visual_pattern=data_chart) | 1,998 (44.43%) | **Evaluation** · Plot the tradeoff between detection and false positive rates on an ROC curve. |
+
+<details><summary><strong>🏆 Preview: Selected Big-4 Best Paper Figures (8 Examples)</strong></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://www.usenix.org/conference/usenixsecurity24/presentation/kondracki"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/usenix_sec/2024/usenix_sec-2024-kondracki-fig1.webp" alt="WASABO components for staging web applications and testing fingerprinting tools" width="100%"></a><br>
+      <a href="https://www.usenix.org/conference/usenixsecurity24/presentation/kondracki" title="Smudged Fingerprints: Characterizing and Improving the Performance of Web Application Fingerprinting"><strong>USENIX Security 2024 · Fig. 1</strong></a><br>
+      Architecture · Kondracki &amp; Nikiforakis
+    </td>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://www.usenix.org/conference/usenixsecurity24/presentation/chen-yihao"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/usenix_sec/2024/usenix_sec-2024-chen-yihao-fig9.webp" alt="Heat maps and network plots comparing anomalous and legitimate route changes" width="100%"></a><br>
+      <a href="https://www.usenix.org/conference/usenixsecurity24/presentation/chen-yihao" title="Learning with Semantics: Towards a Semantics-Aware Routing Anomaly Detection System"><strong>USENIX Security 2024 · Fig. 9</strong></a><br>
+      Data Chart · Chen et al.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://arxiv.org/pdf/2505.03555"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/ieee_sp/2025/ieee_sp-2025-YaoS25-fig1.webp" alt="A short program, its control-flow graph and a minimum path cover" width="100%"></a><br>
+      <a href="https://arxiv.org/pdf/2505.03555" title="Empc: Effective Path Prioritization for Symbolic Execution with Path Cover"><strong>IEEE S&amp;P 2025 · Fig. 1</strong></a><br>
+      Conceptual · Yao &amp; She
+    </td>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://arxiv.org/pdf/2308.15259"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/ieee_sp/2024/ieee_sp-2024-WunderKEGB24-fig7.webp" alt="Stacked bars showing agreement with positive and negative usability statements" width="100%"></a><br>
+      <a href="https://arxiv.org/pdf/2308.15259" title="Shedding Light on CVSS Scoring Inconsistencies: A User-Centric Study on Evaluating Widespread Security Vulnerabilities"><strong>IEEE S&amp;P 2024 · Fig. 7</strong></a><br>
+      Data Chart · Wunder et al.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://arxiv.org/pdf/2411.07441.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/acm_ccs/2025/acm_ccs-2025-NayakW0KF25-fig2.webp" alt="Categories of deceptive interface patterns and examples of each" width="100%"></a><br>
+      <a href="https://arxiv.org/pdf/2411.07441.pdf" title="Automatically Detecting Online Deceptive Patterns"><strong>ACM CCS 2025 · Fig. 2</strong></a><br>
+      Taxonomy · Nayak et al.
+    </td>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://opencryptology.org/2024/418.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/acm_ccs/2024/acm_ccs-2024-TasSZMKBN24-fig1.webp" alt="The sequence of messages between a server, a client and a smart contract" width="100%"></a><br>
+      <a href="https://opencryptology.org/2024/418.pdf" title="Atomic and Fair Data Exchange via Blockchain"><strong>ACM CCS 2024 · Fig. 1</strong></a><br>
+      Sequence · Tas et al.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://www.ndss-symposium.org/ndss-paper/safesplit-a-novel-defense-against-client-side-backdoor-attacks-in-split-learning/"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/ndss/2025/ndss-2025-safesplit-a-novel-defense-against-client-side-backdoor-attacks-in-split-learning-fig2.webp" alt="Client devices and a central server in the SafeSplit learning model" width="100%"></a><br>
+      <a href="https://www.ndss-symposium.org/ndss-paper/safesplit-a-novel-defense-against-client-side-backdoor-attacks-in-split-learning/" title="SafeSplit: A Novel Defense Against Client-Side Backdoor Attacks in Split Learning"><strong>NDSS 2025 · Fig. 2</strong></a><br>
+      Framework · Rieger et al.
+    </td>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://www.ndss-symposium.org/ndss-paper/loki-proactively-discovering-online-scams-by-mining-toxic-search-queries/"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/ndss/2026/ndss-2026-loki-proactively-discovering-online-scams-by-mining-toxic-search-queries-fig1.webp" alt="How LOKI filters search queries and classifies websites" width="100%"></a><br>
+      <a href="https://www.ndss-symposium.org/ndss-paper/loki-proactively-discovering-online-scams-by-mining-toxic-search-queries/" title="LOKI: Proactively Discovering Online Scam Websites by Mining Toxic Search Queries"><strong>NDSS 2026 · Fig. 1</strong></a><br>
+      Pipeline · Paudel &amp; Stringhini
+    </td>
+  </tr>
+</table>
+
+These WebP thumbnails are cropped and resized from the linked papers. The original authors and publishers retain their rights. Cite the source paper and check the [image policy](./IMAGES_POLICY.md) before reuse.
+
+</details>
+
+<a name="measurements"></a>
+
+## 🔬 Empirical Security Figure Style Benchmarks (Dataset-Wide Findings)
+
+| Benchmark | Distribution and context |
+| :--- | :--- |
+| [**Typography**](../data/font_stats.json) · **81.05%** of figures (3,645/4,497) contain embedded PDF vector text. Taking one median font size per figure gives a median of **6.25 pt** (IQR **5.25–7.54 pt**). | Most common primary fonts among figures with vector text<br>Times / Nimbus Roman · 1,058 (**29.03%**)<br>Helvetica / Arial · 711 (**19.51%**)<br>DejaVu / Matplotlib Sans · 621 (**17.04%**) |
+| [**Color Palettes & Accessibility**](../data/style_stats.json) · Neutral tones dominated 3,140 figures (**69.82%**). **91.75%** (4,126/4,497) passed the [red–green colorblindness check](../data/figures.json). It flags palettes in which red and green each account for at least 3%. | Most frequent pairs and their representative colors<br>Academic Blue + Neutral Gray · 857 (**19.06%**)<br>`#D9E7FB` `#EAEAEA`<br>Crimson Red + Neutral Gray · 698 (**15.52%**)<br>`#F7CDCC` `#EFEFEF` |
+| [**Vector Stroke Widths & Dashed Styles**](../data/style_stats.json) · Across **793,475 PDF vector strokes** in 3,410 figures, the median width was **0.30 pt** (IQR **0.17–0.44 pt**). | **86.49%** of strokes (686,312) were thinner than 0.6 pt. Dashed strokes accounted for **3.03%** of all strokes and appeared in **44.19%** of figures with vector strokes. |
+| [**Caption Length**](../data/figures.json) · The 4,497 captions had a median length of **16 words** (IQR **7–33 words**, mean **24.85**). | [**Paper Page Budget**](../data/venue_anatomy.json) · For the 1,776 papers, mean body length was **14.25 pages**. Mean shares of body text by character count were **21.47%** for evaluation, **12.05%** for introductions and **11.38%** for design and methodology. |
+
+Caption counts exclude the figure label and number. After Unicode NFKC normalization, English words with internal hyphens or apostrophes count as one word. Body length and section shares use the rounded venue averages weighted by each venue’s paper count.
 
 ## Repository layout
 

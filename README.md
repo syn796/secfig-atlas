@@ -24,9 +24,9 @@
 
 ### 安全顶会顶刊配图画廊
 
-[**4,497 张配图 · 1,605 篇论文 · 12 个来源 · 2023–2027**](data/stats.json)　涵盖安全会议、期刊和 IACR ePrint 预印本库。
+[**4,497 张配图 · 1,605 篇论文 · 12 个来源 · 2023–2027**](data/stats.json)　[查看收录矩阵](#coverage)
 
-- 卡片直接标注 **7 种视觉图式**，包括概念对比、系统框架、流程图、组件架构、协议时序、分类矩阵和数据图表。
+- 按[**7 种视觉图式**](#patterns)找图，从威胁模型里的信任边界到实验评估中的误报率曲线。
 - 按 **Best Paper / Spotlight / Poster** 筛选。画廊将荣誉提名、杰出 Artifact 和 Artifact 认证归入 Spotlight，常规论文归入 Poster。
 - 分页浏览时，网格模式隐藏长标题，列表模式显示题名。选两张[单栏威胁模型图](https://syn796.github.io/secfig-atlas/?category=threat_model&layout=single_column)即可并排对比。
 - 在灯箱中全屏看图、缩放和拖动，查看图内字体、字号及色盲友好性检查结果（红绿区分）。点击「下载高清原图」即可保存 WebP。
@@ -39,9 +39,8 @@
 
 ### 会议结构解剖台
 
-- 独立分析 [**1,776 篇论文**](data/venue_anatomy.json)，共 **34,705 页**。按会议和期刊比较总页数、正文页数、各章估算页数与正文占比。
-- 查看图内字体排行、高频单色与常用配色组合。画廊中有 [3,645 张图（81.05%）](data/font_stats.json)含 PDF 矢量文字，可提取字体和字号。
-- 按图式比较 [793,475 条 PDF 矢量描边](data/style_stats.json)的线宽分布和虚线占比。
+- 独立分析 [**1,776 篇论文**](data/venue_anatomy.json)，按会议和期刊比较总页数、正文页数、各章估算页数与正文占比。
+- 查看图内字体排行、高频单色与常用配色组合，按图式比较线宽分布和虚线占比。[查看全库实测数据](#measurements)
 
 ### 实验数据图形化工坊 & AI Agent Skill
 
@@ -55,9 +54,34 @@ uv run python -m pipeline.query figures --pattern data_chart --chart-subtype lin
 
 ## 界面预览
 
-| [![画廊中的筛选栏与配图卡片](docs/screenshots/gallery-overview.png)](docs/screenshots/gallery-overview.png)<br>**配图画廊 · 按图式找图** | [![灯箱中 LOKI 图 2 的字体、字号与色板](docs/screenshots/lightbox-typography.png)](docs/screenshots/lightbox-typography.png)<br>**高清灯箱 · 查看字体与配色** |
-| :---: | :---: |
-| [![各会议论文章节篇幅的堆叠柱状图](docs/screenshots/venue-anatomy.png)](docs/screenshots/venue-anatomy.png)<br>**会议结构解剖台 · 对比章节篇幅** | [![图表工坊中的数据表、SVG 预览和源码选项卡](docs/screenshots/chart-studio.png)](docs/screenshots/chart-studio.png)<br>**实验数据图形化工坊 · 从表格到源码** |
+<table>
+  <tr>
+    <td align="center" colspan="2">
+      <a href="docs/screenshots/gallery-overview.png"><img src="docs/screenshots/gallery-overview.png" alt="画廊中的筛选栏与配图卡片" width="100%"></a><br>
+      <strong>配图画廊 · 按图式找图</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/lightbox-typography.png"><img src="docs/screenshots/lightbox-typography.png" alt="灯箱中 Fuzzilicon 图 2 的字体、字号与色板" width="100%"></a><br>
+      <strong>高清灯箱 · 查看字体与配色</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/blueprint-studio.png"><img src="docs/screenshots/blueprint-studio.png" alt="蓝图工坊的参考图池、论文原图与 SVG 草稿" width="100%"></a><br>
+      <strong>蓝图工坊 · 参考图并排对照与批量选图</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/venue-anatomy.png"><img src="docs/screenshots/venue-anatomy.png" alt="各会议论文章节篇幅的堆叠柱状图" width="100%"></a><br>
+      <strong>会议结构解剖台 · 对比章节篇幅</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/chart-studio.png"><img src="docs/screenshots/chart-studio.png" alt="图表工坊中的数据表、SVG 预览与源码选项卡" width="100%"></a><br>
+      <strong>实验数据图形化工坊 · 从表格到源码</strong>
+    </td>
+  </tr>
+</table>
 
 ## 快速开始
 
@@ -91,6 +115,104 @@ uv run python -m pipeline.validate --root .cache/demo
 ```
 
 </details>
+
+<a name="coverage"></a>
+
+## 📊 安全顶会顶刊收录矩阵 · 12 个来源
+
+| 会议 / 期刊 | 类别 | 年份跨度 | 论文数 | 配图数 | Best Paper 配图数 | 中位总页数 |
+| :--- | :---: | :---: | ---: | ---: | ---: | ---: |
+| [USENIX Security](https://syn796.github.io/secfig-atlas/?venue=usenix_sec) | 顶会 | 2023–2026 | 362 | 975 | 90 | 19 |
+| [NDSS](https://syn796.github.io/secfig-atlas/?venue=ndss) | 顶会 | 2023–2026 | 217 | 643 | 71 | 18 |
+| [ACM CCS](https://syn796.github.io/secfig-atlas/?venue=acm_ccs) | 顶会 | 2023–2026 | 222 | 630 | 170 | 18 |
+| [IEEE S&P](https://syn796.github.io/secfig-atlas/?venue=ieee_sp) | 顶会 | 2023–2027 | 180 | 507 | 88 | 19 |
+| [PoPETs / PETS](https://syn796.github.io/secfig-atlas/?venue=popets) | 顶会 | 2023–2026 | 175 | 459 | 0 | 19 |
+| [IACR ePrint](https://syn796.github.io/secfig-atlas/?venue=iacr_eprint) | 预印本 | 2024–2026 | 107 | 230 | 0 | 21 |
+| [IEEE TIFS](https://syn796.github.io/secfig-atlas/?venue=ieee_tifs) | 顶刊 | 2024–2026 | 68 | 218 | 0 | 14 |
+| [IEEE TDSC](https://syn796.github.io/secfig-atlas/?venue=ieee_tdsc) | 顶刊 | 2024–2026 | 65 | 212 | 0 | 16 |
+| [ACSAC](https://syn796.github.io/secfig-atlas/?venue=acsac) | 顶会 | 2024–2026 | 61 | 200 | 0 | 16 |
+| [IEEE EuroS&P](https://syn796.github.io/secfig-atlas/?venue=eurosp) | 顶会 | 2024–2026 | 58 | 175 | 0 | 19 |
+| [ACM AsiaCCS](https://syn796.github.io/secfig-atlas/?venue=asiaccs) | 顶会 | 2024–2026 | 43 | 130 | 0 | 16 |
+| [RAID](https://syn796.github.io/secfig-atlas/?venue=raid) | 顶会 | 2024–2026 | 47 | 118 | 0 | 17 |
+| **合计** | — | **2023–2027** | **1,605** | **4,497** | **419** | — |
+
+[画廊论文](data/figures.json)按 `paper_id` 去重。[Best Paper](https://syn796.github.io/secfig-atlas/?paper_tier=best_paper) 列统计 `paper_tier == 'best_paper'` 的配图，含杰出论文。[篇幅统计](data/venue_anatomy.json)另取 1,776 篇论文，仅按来源给出中位总页数。
+
+<a name="patterns"></a>
+
+## 🧭 7 大视觉图式 × 安全论文场景速查
+
+| 视觉图式 | 图数与占比 | 适用章节与表达场景 |
+| :--- | ---: | :--- |
+| [概念对比](https://syn796.github.io/secfig-atlas/?visual_pattern=conceptual) `conceptual` | 551 (12.25%) | **引言与动机** · 并排对比同一请求在不同信任假设下的授权结果 |
+| [系统框架](https://syn796.github.io/secfig-atlas/?visual_pattern=framework) `framework` | 699 (15.54%) | **威胁模型** · 标明参与方、受保护的资产和跨越信任边界的数据流 |
+| [流程图](https://syn796.github.io/secfig-atlas/?visual_pattern=pipeline) `pipeline` | 574 (12.76%) | **分析方法** · 从原始日志到告警，逐步标出过滤条件和中间产物 |
+| [组件架构](https://syn796.github.io/secfig-atlas/?visual_pattern=architecture) `architecture` | 529 (11.76%) | **系统实现** · 画出策略引擎与执行器之间的调用关系和数据流 |
+| [协议时序](https://syn796.github.io/secfig-atlas/?visual_pattern=sequence) `sequence` | 108 (2.40%) | **协议设计** · 沿时间轴标出请求方、签发方与验证方之间的消息 |
+| [分类矩阵](https://syn796.github.io/secfig-atlas/?visual_pattern=taxonomy) `taxonomy` | 38 (0.85%) | **相关工作** · 按威胁假设和防护目标交叉排列，比较各方案的覆盖范围 |
+| [数据图表](https://syn796.github.io/secfig-atlas/?visual_pattern=data_chart) `data_chart` | 1,998 (44.43%) | **实验评估** · 用 ROC 曲线展示检出率与误报率的权衡 |
+
+<details><summary><strong>🏆 展开预览：安全四大 Best Paper 代表配图精选（8 张）</strong></summary>
+
+<table>
+  <tr>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://www.usenix.org/system/files/usenixsecurity24-borkar.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/usenix_sec/2024/usenix_sec-2024-borkar-fig3.webp" alt="WhisperFuzz 按功能分区的处理器测试框架" width="100%"></a><br>
+      <strong>USENIX Security 2024 · Fig. 3</strong> · <a href="https://www.usenix.org/system/files/usenixsecurity24-borkar.pdf">WhisperFuzz ↗</a>
+    </td>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://www.usenix.org/system/files/usenixsecurity24-chen-yihao.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/usenix_sec/2024/usenix_sec-2024-chen-yihao-fig5.webp" alt="正常与异常路由的路径差异得分累积分布" width="100%"></a><br>
+      <strong>USENIX Security 2024 · Fig. 5</strong> · <a href="https://www.usenix.org/system/files/usenixsecurity24-chen-yihao.pdf">路由异常检测 ↗</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://songli.io/papers/FollowMyFlow.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/ieee_sp/2025/ieee_sp-2025-KangLLYFLC25-fig2.webp" alt="GALA 的系统框架" width="100%"></a><br>
+      <strong>IEEE S&amp;P 2025 · Fig. 2</strong> · <a href="https://songli.io/papers/FollowMyFlow.pdf">GALA ↗</a>
+    </td>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://opencryptology.org/2025/1849/versions/20260428T172000Z.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/ieee_sp/2025/ieee_sp-2025-JiangBW25-fig1.webp" alt="COBBL 编译、证明与验证的加速比分组柱图" width="100%"></a><br>
+      <strong>IEEE S&amp;P 2025 · Fig. 1</strong> · <a href="https://opencryptology.org/2025/1849/versions/20260428T172000Z.pdf">COBBL ↗</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://www.robgjansen.com/publications/espresso-ccs2026.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/acm_ccs/2026/acm_ccs-2026-doi-3830454.3846708-fig2.webp" alt="ESPRESSO 的特征提取与度量学习框架" width="100%"></a><br>
+      <strong>ACM CCS 2026 · Fig. 2</strong> · <a href="https://www.robgjansen.com/publications/espresso-ccs2026.pdf">ESPRESSO ↗</a>
+    </td>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://arxiv.org/pdf/2509.07457.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/acm_ccs/2025/acm_ccs-2025-YuldoshkhujaevJ25-fig5.webp" alt="APT 目标行业与初始攻击途径的年度堆叠柱图" width="100%"></a><br>
+      <strong>ACM CCS 2025 · Fig. 5</strong> · <a href="https://arxiv.org/pdf/2509.07457.pdf">APT 趋势 ↗</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://www.ndss-symposium.org/wp-content/uploads/2026-s1486-paper.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/ndss/2026/ndss-2026-fuzzilicon-a-post-silicon-microcode-guided-x86-cpu-fuzzer-fig2.webp" alt="Fuzzilicon 的控制器与执行器架构" width="100%"></a><br>
+      <strong>NDSS 2026 · Fig. 2</strong> · <a href="https://www.ndss-symposium.org/wp-content/uploads/2026-s1486-paper.pdf">Fuzzilicon ↗</a>
+    </td>
+    <td align="center" width="50%" valign="bottom">
+      <a href="https://www.ndss-symposium.org/wp-content/uploads/2025-1698-paper.pdf"><img src="https://huggingface.co/datasets/nysnys/secfig-atlas-assets/resolve/main/assets/thumbs/ndss/2025/ndss-2025-safesplit-a-novel-defense-against-client-side-backdoor-attacks-in-split-learning-fig2.webp" alt="SafeSplit 的端侧模型与云端模型分工" width="100%"></a><br>
+      <strong>NDSS 2025 · Fig. 2</strong> · <a href="https://www.ndss-symposium.org/wp-content/uploads/2025-1698-paper.pdf">SafeSplit ↗</a>
+    </td>
+  </tr>
+</table>
+
+图片版权归原作者及出版方所有，点击跳转原论文
+
+</details>
+
+<a name="measurements"></a>
+
+## 🔬 全库量化绘图规范速览
+
+| 实测基准 | 分布与细节 |
+| :--- | :--- |
+| [**字体与字号**](data/font_stats.json) · **81.05%**（3,645 / 4,497）的图含 PDF 矢量文字。逐图取中位字号，P50 为 **6.25 pt**，P25–P75 为 **5.25–7.54 pt**。 | 含矢量文字的图中，主字体占比前三名<br>Times / Nimbus Roman **29.03%**<br>Helvetica / Arial **19.51%**<br>DejaVu / Matplotlib Sans **17.04%** |
+| [**配色与色盲友好度**](data/style_stats.json) · **69.82%** 的图以中性色为主。全库 **91.75%**（4,126 / 4,497）通过红绿区分初筛。 | 最常见的主色组合及代表色<br>蓝灰 **19.06%**　`#D9E7FB` `#EAEAEA`<br>红灰 **15.52%**　`#F7CDCC` `#EFEFEF` |
+| [**线宽与虚线**](data/style_stats.json) · 3,410 张图共含 **793,475** 条 PDF 矢量描边。线宽中位数为 **0.30 pt**，P25–P75 为 0.17–0.44 pt。 | **86.49%** 的描边细于 **0.6 pt**。在含矢量描边的图中，44.19% 用过虚线。按描边条数计，虚线占 **3.03%**。 |
+| [**图注字数**](data/figures.json) · 4,497 条图注的英文词数中位数为 **16 词**，P25–P75 为 **7–33 词**，平均 24.85 词。 | [**论文篇幅**](data/venue_anatomy.json) · 1,776 篇论文平均正文约 **14.25 页**。按正文字符数计，实验评估平均占 **21.47%**，引言占 12.05%，系统设计与方法占 11.38%。 |
+
+图注去掉图号后只计英文单词，含连字符或撇号的词按一词计。正文页数和章节占比按各来源的论文数加权估算。
 
 ## 仓库结构
 
