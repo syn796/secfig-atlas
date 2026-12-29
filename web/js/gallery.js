@@ -1,7 +1,16 @@
 import { PAPER_TIERS, VENUE_TIERS } from './search.js';
 import { resolveAssetUrl } from './asset_loader.js';
 
+const icons = {
+  fullscreen: 'M9 9 3 3m0 5V3h5M15 9l6-6m-5 0h5v5M9 15l-6 6m0-5v5h5M15 15l6 6m-5 0h5v-5',
+  exitFullscreen: 'M3 3l6 6m0-5v5H4M21 3l-6 6m5 0h-5V4M3 21l6-6m-5 0h5v5M21 21l-6-6m0 5v-5h5',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+};
+
 export function icon(name) {
+  if (Object.hasOwn(icons, name)) {
+    return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`;
+  }
   return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 }
 
@@ -56,6 +65,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   let lastKey = '';
   let current = 0;
   let zoom = 1;
+  let isFullscreen = false;
 
   function referenceLabel(saved) {
     return saved ? t('移出蓝图参考', 'Remove reference') : t('加入蓝图参考', 'Save as reference');
@@ -110,7 +120,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   }
 
   function image(figure, preview = false) {
-    const path = preview ? figure.preview_path : figure.thumb_path;
+    const path = (preview && figure.preview_path) || figure.thumb_path;
     const alt = preview ? escape(figure.caption || figure.title) : '';
     return `<span class="media skeleton">
       <img ${imageSource(path)} alt="${alt}" loading="${preview ? 'eager' : 'lazy'}" decoding="async">
@@ -152,9 +162,10 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
           </span>
         </span>
       </button>
-      <div class="card-actions">
+      <div class="card-actions" style="min-width:max-content; gap:min(6px, 1vw)">
         ${button('save', 'bookmark', referenceLabel(saved), saved)}
         ${button('compare', 'compare', compareLabel(checked), checked)}
+        ${button('studio', 'studio', t('以此图打开蓝图工坊', 'Open in Blueprint Studio'))}
       </div>
     </article>`;
   }
@@ -281,17 +292,33 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     control.setAttribute('aria-label', title);
     control.title = title;
   }
+
+  function syncReferences() {
+    function syncButton(panel, figure) {
+      const saved = references.has(figure.figure_id);
+      updateButton(panel.querySelector('[data-action="save"]'), saved, referenceLabel(saved));
+    }
+    for (const card of grid.querySelectorAll('[data-index]')) {
+      syncButton(card, results[card.dataset.index]);
+    }
+    if (lightbox.open) syncButton(lightbox, results[current]);
+  }
+
   function toggleReference(figure) {
     const id = figure.figure_id;
-    if (references.has(id)) references.delete(id);
-    else references.add(id);
-    const saved = references.has(id);
-    for (const panel of [grid.querySelector(`[data-index="${results.indexOf(figure)}"]`), lightbox]) {
-      const control = panel?.querySelector('[data-action="save"]');
-      if (control) updateButton(control, saved, referenceLabel(saved));
-    }
+    const saved = !references.has(id);
+    if (saved) references.add(id);
+    else references.delete(id);
     onReferenceChange();
     toast(saved ? t('已加入蓝图参考', 'Reference saved') : t('已移出蓝图参考', 'Reference removed'));
+  }
+
+  function openFigureInStudio(f) {
+    const app = window.SecFigApp;
+    // 收藏已按配图 ID 去重，只在本次打开时将当前图置顶，保留原收藏顺序。
+    const others = app.getSelectedReferenceFigures().filter(ref => ref.figure_id !== f.figure_id);
+    if (!references.has(f.figure_id)) app.addReferenceIds?.([f.figure_id]);
+    return app.openStudio([f, ...others], { focusFigureId: f.figure_id, openCompare: true });
   }
 
   function toggleComparison(figure, control) {
@@ -313,6 +340,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     switch (control.dataset.action) {
       case 'save': toggleReference(results[index]); break;
       case 'compare': toggleComparison(results[index], control); break;
+      case 'studio': openFigureInStudio(results[index]); break;
       case 'view': showFigure(index); break;
     }
   });
@@ -431,6 +459,73 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     lightbox.querySelector('[data-action="plus"]').disabled = zoom === 4;
   }
 
+  function fullscreenLabel() {
+    return isFullscreen ? t('退出全屏', 'Exit fullscreen') : t('全屏看图', 'View fullscreen');
+  }
+
+  function applyFullscreenLayout() {
+    lightbox.classList.toggle('is-fullscreen', isFullscreen);
+    // 窄屏下预览区原本只占半屏，全屏时占满工具栏下方的空间。
+    lightbox.querySelector('.viewer').style.height = isFullscreen ? '100%' : '';
+  }
+
+  async function setFullscreen(active) {
+    isFullscreen = active;
+    applyFullscreenLayout();
+    const control = lightbox.querySelector('[data-action="fullscreen"]');
+    updateButton(control, active, fullscreenLabel());
+    control.innerHTML = icon(active ? 'exitFullscreen' : 'fullscreen');
+    try {
+      if (active) await lightbox.requestFullscreen?.();
+      // 等待原生全屏期间也可能已关闭灯箱或切回普通模式。
+      if (!isFullscreen && document.fullscreenElement === lightbox) await document.exitFullscreen?.();
+    } catch {
+      // 部分浏览器拒绝对话框进入原生全屏，保留铺满视口的样式。
+    }
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (isFullscreen && document.fullscreenElement !== lightbox) setFullscreen(false);
+  });
+  lightbox.addEventListener('cancel', event => {
+    if (!isFullscreen || document.fullscreenElement === lightbox) return;
+    event.preventDefault();
+    setFullscreen(false);
+  });
+
+  function figureFilename(f, url) {
+    const clean = value => String(value ?? '').trim().replace(/[<>:"/\\|?*\s\x00-\x1f]+/g, '-') || 'na';
+    const safeVenue = clean(f.venue || venueName(f));
+    const safeFigNum = clean(f.figure_number);
+    // 去掉图号和重复的会议、年份前缀，保留能区分同届论文的部分。
+    const id = String(f.figure_id ?? '').replace(/^[^-]+-\d{4}-/, '').replace(/-fig\d+$/i, '');
+    const shortId = clean(id).slice(0, 20);
+    const path = new URL(url, document.baseURI).pathname;
+    const ext = path.match(/\.(webp|png|jpe?g)$/i)?.[1].toLowerCase().replace('jpeg', 'jpg') || 'webp';
+    return `${safeVenue}_${clean(f.year || 'na')}_fig${safeFigNum}_${shortId}.${ext}`;
+  }
+
+  async function downloadFigure(f) {
+    const img = lightbox.querySelector('.stage img');
+    const url = (img?.naturalWidth && (img.currentSrc || img.src)) || resolveAssetUrl(f.preview_path || f.thumb_path);
+    toast(t('正在下载高清原图…', 'Downloading figure…'));
+    try {
+      const response = await fetch(url, { mode: 'cors' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      if (!blob.size || blob.type.startsWith('text/html')) throw new Error('图片内容不可用');
+      const link = document.createElement('a');
+      link.download = figureFilename(f, url);
+      link.href = URL.createObjectURL(blob);
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      link.click();
+      toast(t('已开始下载原图', 'Download started'));
+    } catch {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      toast(t('已在新标签页打开原图，可右键保存', 'Opened figure in a new tab to save'));
+    }
+  }
+
   function showFigure(index) {
     current = (index + results.length) % results.length;
     const f = results[current];
@@ -453,6 +548,9 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
           <div class="zoom-controls">
             ${button('minus', 'minus', t('缩小', 'Zoom out'))}<output>100%</output>
             ${button('plus', 'plus', t('放大', 'Zoom in'))}${button('fit', 'fit', t('适应窗口', 'Fit to window'))}
+            <span class="zoom-sep" aria-hidden="true"></span>
+            ${button('fullscreen', isFullscreen ? 'exitFullscreen' : 'fullscreen', fullscreenLabel(), isFullscreen)}
+            ${button('download', 'download', t('下载高清原图', 'Download high-res figure'))}
           </div>
         </div>
         <div class="sidebar">
@@ -466,6 +564,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
           </div>
         </div>
       </div>`;
+    applyFullscreenLayout();
     if (!lightbox.open) lightbox.showModal();
     else lightbox.querySelector(`[data-action="${action || 'close'}"]`)?.focus({ preventScroll: true });
     setZoom(1);
@@ -495,9 +594,11 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
       case 'plus': setZoom(zoom + 0.5); break;
       case 'minus': setZoom(zoom - 0.5); break;
       case 'fit': setZoom(1); break;
+      case 'fullscreen': await setFullscreen(!isFullscreen); break;
+      case 'download': await downloadFigure(f); break;
       case 'save': toggleReference(f); break;
       case 'studio':
-        if (await window.SecFigApp.openStudio([f]) !== false) lightbox.close();
+        if (await openFigureInStudio(f) !== false) lightbox.close();
         break;
       default:
         if (zoom === 1 && event.target.closest('.stage')) setZoom(2);
@@ -558,6 +659,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     });
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
+      if (dialog === lightbox && isFullscreen) setFullscreen(false);
       const toastEl = dialog.querySelector('#toast');
       if (toastEl) document.body.append(toastEl);
       dialog.replaceChildren();
@@ -565,6 +667,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   }
 
   return {
+    syncReferences,
     render(items) {
       if (lightbox.open) lightbox.close();
       // 仅当筛选/排序后的结果集实际发生变化时重置回第 1 页；语言切换等重绘保留当前页码。

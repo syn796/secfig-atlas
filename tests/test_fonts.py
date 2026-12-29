@@ -1,14 +1,10 @@
 """用合成论文验证图框、可见文字、按字符加权的字体统计和索引回填。"""
 
 import json
-import sys
 from pathlib import Path
 
 import pymupdf as fitz
 import pytest
-
-# 直接运行 pytest 时也能从仓库根目录导入管线。
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline import font_analyzer as fonts
 

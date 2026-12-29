@@ -671,6 +671,9 @@ kbd {
   margin: 10px 0 18px;
 }
 .card-foot { margin-top: auto; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+/* 网格缩略图视图聚焦配图与标签，隐藏论文标题；列表视图完整保留标题 */
+.gallery:not(.list) .card-body { padding: 12px 14px 14px; gap: 10px; }
+.gallery:not(.list) .card-title { display: none; }
 .chip, .category { color: var(--muted); background: var(--hover); font-weight: 500; }
 .mini-palette { display: flex; gap: 2px; border-radius: 3px; overflow: hidden; flex: none; }
 .mini-palette i { width: 13px; height: 13px; box-shadow: inset 0 0 0 1px #0b1c3610; }
@@ -678,7 +681,7 @@ kbd {
 .list .open-figure { flex-direction: row; }
 .list .thumbnail { width: min(26%, 280px); aspect-ratio: 1.9; padding: 42px 14px 12px; border: 0; border-right: 1px solid var(--fine); }
 .list .thumbnail .pattern-badge { top: 9px; }
-.list .card-body { padding: 18px 98px 18px 22px; }
+.list .card-body { padding: 18px 132px 18px 22px; }
 .list .card-title { margin: 9px 0 14px; font-size: 17px; }
 #load-more { display: flex; margin: 26px auto 0; }
 .footnote {
@@ -787,6 +790,18 @@ kbd {
   box-shadow: var(--shadow);
 }
 .zoom-controls output { font: 600 14px var(--mono); min-width: 60px; text-align: center; }
+.zoom-sep { width: 1px; height: 18px; background: var(--line); margin-inline: 2px; flex: none; }
+.zoom-controls [data-action="fullscreen"][aria-pressed="true"] { background: var(--tint); color: var(--accent); }
+/* 灯箱全屏看图模式：铺满视口并隐藏侧边详情，支持继续缩放、拖拽与翻页 */
+#lightbox.is-fullscreen {
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  border: 0;
+}
+#lightbox.is-fullscreen .lightbox-body { grid-template-columns: minmax(0, 1fr); }
+#lightbox.is-fullscreen .sidebar { display: none; }
+#lightbox.is-fullscreen .viewer { padding: 14px 20px 18px; }
 .sidebar { display: flex; flex-direction: column; border-left: 1px solid var(--line); min-height: 0; }
 .details { padding: 24px 24px 28px; overflow-y: auto; overscroll-behavior: contain; flex: 1; }
 #paper-title { font-size: 21px; color: var(--ink); line-height: 1.35; margin: 14px 0 8px; }

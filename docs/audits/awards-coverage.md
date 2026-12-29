@@ -1,10 +1,12 @@
 # SecFig Atlas 获奖论文合并与提图核验
 
-2026-12-29 · 旧库 378 篇与获奖清单 247 篇重合 11 篇，合并后 614 篇。图库收录 521 篇，共 1,445 张图，其中实验数据图 631 张。
+本记录保留 2026-12-29 合并获奖论文时的统计和文件校验值。此后图库已扩充，最新规模见[图库统计](../../data/stats.json)。
+
+旧库 378 篇与获奖清单 247 篇重合 11 篇，合并后 614 篇。图库收录 521 篇，共 1,445 张图，其中实验数据图 631 张。
 
 获奖论文有 237 篇取得全文，208 篇至少入库 1 张图，覆盖率 **84.21%**。共收录 552 张获奖论文配图，其中实验数据图 227 张。
 
-[247 篇获奖论文逐篇明细](awards.csv) · [全部 614 篇](papers.csv) · [未入库论文及原因](uncovered.csv)
+[获奖论文清单](../../data/awards_manifest.jsonl) · [当前论文清单](../../data/papers.jsonl) · [未入库原因](#未入库论文)
 
 ## 四大会议 2024–2026 年获奖论文
 
@@ -85,13 +87,13 @@
 - 原有 314 篇、907 张图全部保留了图像内容，两种尺寸的 WebP 均逐文件比对一致。净增 207 篇和 538 张图。新增的 236 篇获奖论文中有 198 篇入库，共贡献 523 张图。其余 29 张获奖论文配图来自两份清单中重合的论文。
 - 全库按分级排序后，重复图由带制品徽章的 PoPETs 版本优先入库。原 `iacr_eprint-2025-2316-fig1` 对应现 `popets-2026-0023-fig1`，作者、题名、图注及图片一致。旧 ID 未出现在新索引中，按旧 ID 保存的收藏可能需要更新，自动发布流程的旧 ID 检查会识别出这项变化。
 - `usenix_sec-2024-b%C3%A4umer` 的两组图片路径原先会被 HTTP 服务解码为含 ä 的文件名。将生成的 4 个文件名与索引路径同步为 Unicode 后，本机站点逐个返回 200，响应内容与文件一致。论文和图片 ID 均保持原值，重新运行原始构建命令时需复核这组路径。
-- `uv run python scripts/validate_data.py` 退出码 0，`uv run pytest -q` 通过 308 项，退出码 0。pytest-asyncio 提示未显式配置 asyncio_default_fixture_loop_scope，本轮未改动测试配置。
+- 核验时数据校验通过，`uv run pytest -q` 通过 308 项。两条命令的退出码均为 0。当时 pytest-asyncio 提示未显式配置 `asyncio_default_fixture_loop_scope`。当前可用 `uv run python -m pipeline.validate` 复核本地数据。
 
 ## 数据来源与复核方法
 
 保留原库顺序和论文 ID，用 paper_id 与会议、年份、title_key 归一化题名两种键分别核对。两种键命中相同的 11 对，无冲突。合并奖项和徽章后逐条核对并集及非空字段，用 infer_paper_tier 和 infer_venue_tier 重算两维分级。获奖清单原文未变。
 
-使用指定的 1000 篇上限读取 614 篇，核对全部 ID 均已入选。主缓存已有 352 篇，项目其他缓存复用 8 篇，按原地址取得 214 篇，另从公开来源核对题名和作者后补齐 14 篇。明细的 pdf_url 保留清单原值，alternate_url 记录补充下载地址。公开来源包括 [中科大作者页面](https://faculty.ustc.edu.cn/kpxue/zh_CN/zdylm/986298/list/index.htm)链接的 [CCS 2026 全文](https://faculty.ustc.edu.cn/_resources/group1/M00/00/97/wKhJFWsawO-AMrsNABZahDg2u-w786.pdf)和 OpenCryptology 的 13 份预印本。
+使用指定的 1000 篇上限读取 614 篇，核对全部 ID 均已入选。主缓存已有 352 篇，项目其他缓存复用 8 篇，按原地址取得 214 篇，另从公开来源核对题名和作者后补齐 14 篇。论文清单的 `pdf_url` 保留原值。补充下载地址仅记录在当时的核验明细中。公开来源包括 [中科大作者页面](https://faculty.ustc.edu.cn/kpxue/zh_CN/zdylm/986298/list/index.htm)链接的 [CCS 2026 全文](https://faculty.ustc.edu.cn/_resources/group1/M00/00/97/wKhJFWsawO-AMrsNABZahDg2u-w786.pdf)和 OpenCryptology 的 13 份预印本。
 
 首轮入库 1441 张图。另有 3 份全文在首轮下载结束后取得。用同一构建器按相同排序对全部 588 份可用全文独立重建，首轮所有配图的元数据和两种尺寸图片均一致，新增 4 张图。588 份 PDF 的 SHA-256 互不相同。获奖论文全文的题名均匹配。旧库 eurosp-2026-HuFGMMS26 的题名有 Cell 与 Cells 的单复数差异，6 位作者姓氏均吻合。
 
@@ -99,7 +101,7 @@
 
 | 文件 | SHA-256 |
 |---|---|
-| best_papers_2024_2027.jsonl | `d7b908d04bcfe836642ca05e0620c12507034a5da225aa77e66342d3fec8a6fd` |
+| awards_manifest.jsonl | `d7b908d04bcfe836642ca05e0620c12507034a5da225aa77e66342d3fec8a6fd` |
 | papers.jsonl | `863e451a48cf0eadf32b84fc58d99d95d4773c7ec5bfc5caa04047da7e277e16` |
 | figures.json | `15dbc0d1d53df3c72907bf7b076752500c2458c9863d42414376e3237d9c38c7` |
 | stats.json | `61db41e06a2798b401061b3717e105fe02806eec9df0f6f38e834bef937b0b4e` |

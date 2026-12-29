@@ -3,17 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-import sys
-from pathlib import Path
 
 import httpx
 import pymupdf
 import pytest
 import pytest_asyncio
 from bs4 import BeautifulSoup
-
-# 项目只安装了 src 下的包，直接执行 pytest 时需引入仓库根目录。
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline import collect
 from pipeline.models import VENUE_CATALOG, PaperRecord

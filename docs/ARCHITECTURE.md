@@ -91,9 +91,10 @@ flowchart TB
 | 路径 | 内容 | 用途 |
 | --- | --- | --- |
 | `data/papers.jsonl` | `PaperRecord`，含 `paper_url`、可空的 `pdf_url`、`doi`、`oa_source`、摘要及可选学术信息 | 本地输入和来源核验 |
+| [`data/awards_manifest.jsonl`](../data/awards_manifest.jsonl) | [奖项采集器](../pipeline/sources/awards.py)生成的获奖论文清单 | 核对奖项及[覆盖范围](audits/awards-coverage.md) |
 | `.cache/pdfs/` | 以 `paper_id` 命名的临时 PDF | 仅限本地，禁止托管 |
 | `data/figures.json` | `GalleryIndex`，包含版本、UTC 时间、两项目录、总数与 `FigureItem` 列表 | 画廊入口 |
-| `data/stats.json` | 按来源、年份、主图式统计的配图数 | 汇总检查 |
+| `data/stats.json` | 按来源、年份、图式、论文分级和来源分级统计的配图数 | 汇总检查 |
 | `assets/thumbs/<venue>/<year>/<figure_id>.webp` | 宽度最多 640 px | 列表和网格 |
 | `assets/previews/<venue>/<year>/<figure_id>.webp` | 宽度最多 1600 px，原图较小时不放大 | 详情与对比 |
 
@@ -125,21 +126,23 @@ flowchart TB
 ```sh
 uv sync --locked --group dev
 uv run pytest -q
-uv run python scripts/validate_data.py --allow-missing-data
+uv run python -m pipeline.validate --allow-missing-data
 ```
 
 生成索引后执行严格校验，再从本地 HTTP 服务检查前端。
 
 ```sh
-uv run python scripts/validate_data.py
+uv run python -m pipeline.validate
 uv run python -m http.server 8000 --bind 127.0.0.1
 ```
 
-[校验脚本](../scripts/validate_data.py) 检查索引结构、配图总数、重复 ID 以及两种资源路径是否指向站内非空文件。存在蓝图文件时还会检查图式覆盖和模板字段。空画廊也可能通过。脚本没有逐张解码图片，也不重算 `total_papers` 或比对 `stats.json`。发布前还要打开图片检查裁切和署名，核对权利依据与统计口径。
+[校验模块](../pipeline/validate.py)默认检查仓库根目录下的索引和资源。GitHub Pages 通过 `--root _site` 指定实际发布目录。校验项包括索引结构、配图总数、重复 ID、缩略图和预览图的路径及文件大小。`--allow-remote-assets` 允许本地缺少图包，仍会检查路径和已有文件。
+
+存在 `stats.json` 时，模块按索引中的配图核对论文分级和来源分级的数量。存在蓝图文件时，还会检查图式覆盖和模板字段。空画廊也可能通过。校验不会逐张解码图片或重算 `total_papers`。发布前还要打开图片检查裁切和署名，核对权利依据与统计口径。
 
 | 工作流 | 触发与行为 | 维护注意事项 |
 | --- | --- | --- |
-| [CI](../.github/workflows/ci.yml) | 推送或提交 PR 时运行测试和允许缺少索引的校验 | 适合尚未采集论文的工作副本 |
+| [CI](../.github/workflows/ci.yml) | 推送或提交 PR 时运行测试及 `uv run python -m pipeline.validate --allow-remote-assets` | 必须提供索引，允许缺少本地图片，不检查远程图源是否可用 |
 | [Update gallery](../.github/workflows/update-gallery.yml) | 支持手动运行与月度调度。年份留空时使用上一完整年度。更新任务可以把 `papers.jsonl`、索引、统计和图片提交到分支，默认分支有新提交时可调用 Pages | 此处的年份默认值与本地 CLI 不同。现有检查会阻止旧图 ID 意外消失，未设置逐图版权审核 |
 | [GitHub Pages](../.github/workflows/pages.yml) | 从默认分支的目标版本打包 `index.html` 及 `web/`、`data/`、`assets/`、`docs/` 中符合条件的文件，校验 `_site/` 后部署 | 排除 PDF、JSONL、`.cache` 和符号链接。标准缩略图与预览图目录只打包索引引用的文件。仓库中已提交的 JSONL 仍对仓库读者可见 |
 

@@ -107,9 +107,24 @@ function selectedFigures() {
   return [...references].map(id => byId.get(id)).filter(Boolean);
 }
 
+function onReferenceChange() {
+  savePreference('references', JSON.stringify([...references]));
+  $('#saved-count').textContent = format(references.size);
+  gallery.syncReferences();
+  if (savedOnly) renderResults();
+}
+
+function setReferenceIds(ids) {
+  // 画廊持有同一个集合，原地替换内容以保持双向同步。
+  const validIds = [...ids].filter(id => byId.has(id));
+  references.clear();
+  for (const id of validIds) references.add(id);
+  onReferenceChange();
+}
+
 // 工坊可以直接替换 openStudio，也可以注册 window.SecFigStudio.open。
 let studioReady;
-async function openStudio(figures = selectedFigures()) {
+async function openStudio(figures = selectedFigures(), options = {}) {
   const app = window.SecFigApp;
   if (!window.SecFigStudio?.open && app.openStudio === openStudio) {
     studioReady ??= new Promise(resolve => {
@@ -119,8 +134,8 @@ async function openStudio(figures = selectedFigures()) {
     });
     await studioReady;
   }
-  if (app.openStudio !== openStudio) return app.openStudio(figures);
-  if (window.SecFigStudio?.open) return window.SecFigStudio.open(figures);
+  if (app.openStudio !== openStudio) return app.openStudio(figures, options);
+  if (window.SecFigStudio?.open) return window.SecFigStudio.open(figures, options);
   toast(t('蓝图工坊尚未接入，仍可在画廊中收藏和对比配图。',
     'Blueprint Studio is not installed. You can still save and compare figures.'));
   return false;
@@ -128,14 +143,23 @@ async function openStudio(figures = selectedFigures()) {
 window.SecFigApp = {
   getSelectedReferenceFigures: selectedFigures,
   getAllFigures: () => catalog.figures.slice(),
+  getCatalogMeta: () => ({ venues: catalog.venues, categories: catalog.categories }),
+  setReferenceIds,
+  addReferenceIds: ids => setReferenceIds([...references, ...ids]),
+  removeReferenceId: id => setReferenceIds([...references].filter(savedId => savedId !== id)),
   openStudio,
 };
 
-// 工坊脚本按需加载，首次从外部事件打开时也能收到参考图。加载后交给工坊自己的监听器。
-window.addEventListener('secfig:open-studio', ({ detail }) => {
-  if (!window.SecFigStudio?.open) {
-    window.SecFigApp.openStudio(detail?.selectedFigures ?? detail?.figures ?? detail ?? []);
+window.addEventListener('secfig:open-studio', event => {
+  const { detail } = event;
+  if (window.SecFigStudio?.open) {
+    // 工坊加载后也会监听此事件。带选项时由这里接管，避免重复打开并丢失选项。
+    if (detail?.options === undefined) return;
+    event.stopImmediatePropagation();
   }
+  const wrapped = detail && ['selectedFigures', 'figures', 'options'].some(key => Object.hasOwn(detail, key));
+  const figures = wrapped ? detail.selectedFigures ?? detail.figures : detail ?? undefined;
+  window.SecFigApp.openStudio(figures, detail?.options);
 }, { capture: true });
 
 function categoryName(id) {
@@ -150,13 +174,8 @@ function layoutName(id) {
   return t(...(layouts[id] ?? layouts.double_column));
 }
 const gallery = createGallery({
-  t, toast, copy, categoryName, patternName, layoutName, references,
+  t, toast, copy, categoryName, patternName, layoutName, references, onReferenceChange,
   venueName: figure => catalog.venues[figure.venue]?.short || figure.venue_name,
-  onReferenceChange() {
-    savePreference('references', JSON.stringify([...references]));
-    $('#saved-count').textContent = format(references.size);
-    if (savedOnly) renderResults();
-  },
 });
 
 function label(el, text) {
@@ -449,7 +468,10 @@ document.addEventListener('keydown', event => {
   $('#q').select();
 });
 
-$('#studio').onclick = () => window.SecFigApp.openStudio(selectedFigures());
+$('#studio').onclick = () => {
+  const figures = selectedFigures();
+  return window.SecFigApp.openStudio(figures, { openCompare: figures.length > 0 });
+};
 $('#browse').onclick = () => setSaved(false);
 $('#saved').onclick = () => setSaved(true);
 for (const button of [$('#advanced'), $('#pattern-guide')]) {

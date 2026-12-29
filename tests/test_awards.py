@@ -1,21 +1,18 @@
 """用离线网页片段、内存 PDF 和模拟请求验证主会名单。"""
 
 import json
-import sys
 from pathlib import Path
 
 import httpx
 import pymupdf
 import pytest
 
-# 本仓库仅安装 src 中的包，直接调用 pytest 时补上仓库根目录。
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 from pipeline.models import PaperRecord
 from pipeline.sources.awards import (
     ARTIFACT,
     BEST,
     MENTION,
+    OUTPUT,
     PAPER,
     AwardsCollector,
     award_urls,
@@ -28,9 +25,16 @@ from pipeline.sources.awards import (
     parse_mentions,
     parse_ndss,
     parse_usenix,
+    read_records,
     title_key,
 )
 from pipeline.sources.base import RequestLimiter
+
+
+def test_default_awards_manifest():
+    assert OUTPUT == Path("data/awards_manifest.jsonl")
+    records = read_records(Path(__file__).resolve().parents[1] / OUTPUT)
+    assert records and all(record.awards for record in records)
 
 
 @pytest.mark.parametrize(

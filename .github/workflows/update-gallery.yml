@@ -71,7 +71,7 @@ jobs:
           if ! git diff --cached --quiet || [[ ! -f data/figures.json || ! -f data/stats.json ]]; then
             uv run python -m pipeline.build_index --input data/papers.jsonl --output data/figures.json
           fi
-          uv run python scripts/validate_data.py
+          uv run python -m pipeline.validate
       - name: 防止下载失败导致已有配图丢失
         shell: python
         run: |

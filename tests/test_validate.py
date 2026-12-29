@@ -1,22 +1,19 @@
 """用独立临时站点离线验证画廊数据和命令行退出状态。"""
 
 import json
-import sys
 from pathlib import Path
 
 import pytest
 
-# 项目只安装 src 下的包，测试脚本时显式引入仓库根目录。
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 from pipeline.models import CATEGORY_CATALOG, FigureItem, GalleryIndex
-from scripts.validate_data import main
+from pipeline.validate import main
 
 
 @pytest.fixture
 def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = tmp_path / "site"
     root.mkdir()
+    monkeypatch.setattr("pipeline.validate.ROOT", root)
     monkeypatch.chdir(root)
     return root
 
@@ -62,6 +59,16 @@ def test_valid_gallery(gallery):
     _write_index(gallery)
     assert main([]) == 0
     assert main(["--allow-remote-assets"]) == 0
+
+
+def test_published_site_root(site, gallery, monkeypatch, capsys):
+    _write_index(gallery)
+    monkeypatch.chdir(site.parent)
+    assert main([]) == 0
+    assert main(["--root", "_site", "--allow-remote-assets"]) == 1
+    assert "data/figures.json" in capsys.readouterr().err
+    site.rename("_site")
+    assert main(["--root", "_site", "--allow-remote-assets"]) == 0
 
 
 def test_legacy_preview_path_is_local_only(site, gallery, capsys):

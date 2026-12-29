@@ -22,10 +22,6 @@ from pydantic import (
     TypeAdapter,
 )
 
-if __package__ in (None, ""):
-    # 直接执行脚本时，仓库根目录不在模块搜索路径中。
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 from pipeline.models import (
     CATEGORY_CATALOG,
     PAPER_TIER_CATALOG,
@@ -38,6 +34,8 @@ from pipeline.models import (
     infer_paper_tier,
     infer_venue_tier,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class _TierStats(BaseModel):
@@ -292,13 +290,14 @@ def validate_data(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT, help="待校验的站点根目录，默认为仓库根目录")
     parser.add_argument("--allow-missing-data", action="store_true", help="首次采集前允许缺少索引文件")
     parser.add_argument(
         "--allow-remote-assets", action="store_true", help="允许本地缺少 assets/thumbs/ 下的 WebP，仍检查路径和已有文件"
     )
     args = parser.parse_args(argv)
     errors = validate_data(
-        Path.cwd(), allow_missing_data=args.allow_missing_data, allow_remote_assets=args.allow_remote_assets
+        args.root, allow_missing_data=args.allow_missing_data, allow_remote_assets=args.allow_remote_assets
     )
     if errors:
         for error in errors:

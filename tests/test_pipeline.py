@@ -4,7 +4,6 @@ import asyncio
 import io
 import json
 import re
-import sys
 from pathlib import Path
 from typing import get_args
 
@@ -14,9 +13,6 @@ import numpy as np
 import pymupdf as fitz
 import pytest
 from PIL import Image, ImageDraw
-
-# 项目只安装了 src 下的包，直接运行 pytest 时须显式包含仓库根目录。
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline.build_index import _has_chart_scale, _read_papers, main
 from pipeline.curator import (

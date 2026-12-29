@@ -27,7 +27,7 @@
 uv python install 3.12
 uv sync --locked --group dev
 uv run pytest -q
-uv run python scripts/validate_data.py --allow-missing-data
+uv run python -m pipeline.validate --allow-missing-data
 ```
 
 首次采集前可以缺少 `data/figures.json`。若索引已经存在，`--allow-missing-data` 仍会检查它。需要新增依赖时请随改动说明用途，并同步提交 `pyproject.toml` 与 `uv.lock`。仅改文档或模板无需调整依赖。
@@ -84,7 +84,7 @@ uv run python -m pipeline.collect --venues usenix_sec --years 2025 --limit-per-v
 ### 验收模板
 
 ```sh
-uv run python scripts/validate_data.py --allow-missing-data
+uv run python -m pipeline.validate --allow-missing-data
 uv run python -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -99,7 +99,7 @@ uv run python -m http.server 8000 --bind 127.0.0.1
 
 ```sh
 uv run pytest -q
-uv run python scripts/validate_data.py
+uv run python -m pipeline.validate
 ```
 
 - 确认提交内容不含 PDF、缓存、密钥、授权邮件或未核准的图片。向公开仓库提交 JSONL 前，逐项核对其中的摘要、链接和其他字段能否公开。

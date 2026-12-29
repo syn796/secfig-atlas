@@ -57,8 +57,7 @@ jobs:
                   path.unlink()
           PY
       - name: 校验实际发布包
-        working-directory: _site
-        run: uv run --locked --no-dev python ../scripts/validate_data.py --allow-remote-assets
+        run: uv run --locked --no-dev python -m pipeline.validate --root _site --allow-remote-assets
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

@@ -1,21 +1,18 @@
 """验证图表工坊的样式契约、真实参考图和离线检索。"""
 
 import json
-import sys
 from pathlib import Path
 
 import pytest
 from PIL import Image, ImageDraw
 from pydantic import ValidationError
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
 from pipeline import chart_style, query
 from pipeline.chart_style import analyze_chart_style, backfill
 from pipeline.models import ChartStyle, FigureItem, FigureRecord
-from scripts.validate_data import validate_data
+from pipeline.validate import validate_data
 
+ROOT = Path(__file__).resolve().parents[1]
 SAFEFETCH = "usenix_sec-2024-duta-fig9"
 EXPECTED = {
     SAFEFETCH: {

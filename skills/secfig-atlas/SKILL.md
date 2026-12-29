@@ -12,7 +12,7 @@ description: >-
 
 在仓库根目录运行命令。查询只读 `data/` 下的本地索引，无需论文 PDF、模型密钥或网络服务。先确认目标会议、图要回答的问题和最终栏宽。只查篇幅或配色时，直接执行对应步骤。
 
-若需要直接打开 `thumb_path` 或 `preview_path` 指向的图片，而本地尚未下载 `assets/thumbs/`，先联网运行 `uv run python -m pipeline.assets pull --mirror`。下载完成后即可按索引中的相对路径离线读图。
+本地尚未下载图包时，可用 `uv run python -m pipeline.validate --allow-remote-assets` 校验索引。若需要直接打开 `thumb_path` 或 `preview_path` 指向的图片，且本地缺少图包，先联网运行 `uv run python -m pipeline.assets pull --mirror`。下载完成后即可按索引中的相对路径离线读图。
 
 ## 四步工作流
 
@@ -56,7 +56,7 @@ description: >-
 - `--pattern` 选构图。用 `conceptual` 解释动机，`framework` 画参与方与信任域，`pipeline` 画处理流程，`architecture` 展开组件内部，`sequence` 画交互时序，`taxonomy` 做分类对比，`data_chart` 展示实验结果。
 - `--chart-subtype` 按图表子类型筛选。`figures --json` 返回的 `chart_style` 对象包含清单前六项的字段。第七项的配色、主字体与中位字号在同一条记录的顶层。若查询返回 `[]`，先检查本地索引是否含 `chart_style`。找不到同图型参考图时，说明缺口，暂停绘图。
 - `--category` 匹配主要和次要研究方向。`--keyword` 可跨题名、作者、图注、标签、来源及中英文分类名搜索。含多个词时用引号包住，所有词都须命中。
-- `--tier` 筛选论文分级。`figures` 默认按 `best_paper`、`honorable_mention`、`artifact_certified`、`main_track` 排序，同级优先显示高分图。具体奖名看 `awards`，制品徽章看 `artifact_badges`。`--venue-tier` 独立区分 `big4`、`top_journal`、`top_specialized`、`preprint`。质量分和审稿要点由规则生成，不引用为审稿人原话。
+- `--tier` 筛选论文分级。`figures` 默认按 `best_paper`、`honorable_mention`、`artifact_certified`、`main_track` 排序，同级优先显示高分图。具体奖名看 `awards`，制品徽章看 `artifact_badges`。可对照[获奖论文清单](../../data/awards_manifest.jsonl)和[奖项覆盖审计记录](../../docs/audits/awards-coverage.md)核实。`--venue-tier` 独立区分 `big4`、`top_journal`、`top_specialized`、`preprint`。质量分和审稿要点由规则生成，不引用为审稿人原话。
 - `figures` 与 `palette` 默认各返回至多 5 条，`--limit` 取正整数。前者保留实际提取的颜色，后者默认从四大和细分领域顶会按质量分选出五色齐全的原图，按色值集合去重。显式传入 `--venue` 可查其他来源。保留 `palette` 里的 Hex 颜色顺序及对应论文。
 - `typography` 的矢量文字占比以成功分析的图为分母，字体排行按含矢量文字的图计数。单项筛选读取 `font_stats.json`，交叉筛选用 `figures.json` 逐图统计。先取各图的中位字号，再取组内中位数。区分样本中位字号 `median_size_pt` 与建议字号 `recommended_size_pt`。缺少完整字号时返回 `null`。
 - `--json` 输出 UTF-8。配图、篇幅和色板返回数组，无匹配时为 `[]`。字体返回对象，无匹配时 `total_figures` 为 0。退出码 0 表示查询成功，1 表示数据错误，2 表示参数错误。失败时从标准错误流读取 `{"error":"…"}`。

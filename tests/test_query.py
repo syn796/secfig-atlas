@@ -1,13 +1,8 @@
 """用临时图谱验证检索条件、统计口径和命令行输出。"""
 
 import json
-import sys
-from pathlib import Path
 
 import pytest
-
-# 直接运行 pytest 时也能从仓库根目录导入管线。
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline import query
 from pipeline.font_analyzer import aggregate_font_stats

@@ -1,7 +1,7 @@
 """按大会获奖名单采集论文，用正式出版记录及公开全文补齐元数据。
 
 运行示例
-uv run python -m pipeline.sources.awards --years 2024,2025,2026,2027 --output data/best_papers_2024_2027.jsonl
+uv run python -m pipeline.sources.awards --years 2024,2025,2026,2027 --output data/awards_manifest.jsonl
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from .ndss import NDSSSource
 from .usenix import USENIXSource
 
 LOG = logging.getLogger(__name__)
-OUTPUT = Path("data/best_papers_2024_2027.jsonl")
+OUTPUT = Path("data/awards_manifest.jsonl")
 PAPER = "Distinguished Paper Award"
 BEST = "Best Paper Award"
 MENTION = "Honorable Mention"
@@ -815,7 +815,7 @@ async def collect_awards(
 def main() -> None:
     parser = argparse.ArgumentParser(description="采集安全四大官方获奖名单和公开论文")
     parser.add_argument("--years", default="2024,2025,2026,2027", help="逗号分隔的年份")
-    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--output", type=Path, default=OUTPUT, help="获奖论文清单路径，默认为 %(default)s")
     parser.add_argument(
         "--resume", action="store_true", help="重新拉取名单，复用输出中已核验的全文"
     )

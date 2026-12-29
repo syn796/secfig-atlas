@@ -1,7 +1,7 @@
 [project]
 name = "secfig-atlas"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "采集安全领域论文，提取并分析配图，构建可检索的静态图谱。"
 readme = "README.md"
 authors = [
     { name = "naniy", email = "shaoyinan2023@bupt.edu.cn" }
@@ -18,15 +18,16 @@ dependencies = [
     "pymupdf>=2.3",
 ]
 
-[project.scripts]
-secfig-atlas = "secfig_atlas:main"
-
-[build-system]
-requires = ["uv_build>=0.13.14,<0.14.0"]
-build-backend = "uv_build"
-
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
 ]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_default_fixture_loop_scope = "function"

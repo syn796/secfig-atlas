@@ -1,16 +1,11 @@
 """用合成调色板与双栏论文验证视觉风格统计的计数、分母和输出契约。"""
 
 import json
-import sys
 from collections import Counter
 from datetime import datetime
-from pathlib import Path
 
 import pymupdf as fitz
 import pytest
-
-# 直接运行 pytest 时也能从仓库根目录导入管线。
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipeline import style_analyzer as style
 

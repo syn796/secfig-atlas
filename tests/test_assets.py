@@ -4,7 +4,6 @@ import hashlib
 import io
 import json
 import os
-import sys
 import tarfile
 from pathlib import Path
 from unittest.mock import Mock
@@ -13,11 +12,9 @@ import httpx
 import pytest
 from huggingface_hub.errors import LocalTokenNotFoundError
 
-PROJECT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT))
-
 from pipeline import assets
 
+PROJECT = Path(__file__).resolve().parents[1]
 CONFIG = "data/asset_config.json"
 STAGING = ".cache/hf_staging"
 BUNDLE = "bundles/secfig-atlas-thumbs.tar.gz"
