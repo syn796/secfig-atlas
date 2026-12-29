@@ -1,0 +1,1912 @@
+{
+  "generated_at": "2026-12-29T14:34:39.238676+00:00",
+  "total_figures": 4497,
+  "overall": {
+    "figure_count": 4497,
+    "avg_colors_per_figure": 4.59,
+    "colorblind_safe_pct": 91.75,
+    "top_colors": [
+      {
+        "hex": "#EEEEEE",
+        "name_zh": "浅灰",
+        "name_en": "Light Gray",
+        "hue_group": "neutral",
+        "figure_count": 3870,
+        "figure_share_pct": 86.06,
+        "avg_ratio": 0.3532
+      },
+      {
+        "hex": "#6E6E6E",
+        "name_zh": "中性灰",
+        "name_en": "Slate Gray",
+        "hue_group": "neutral",
+        "figure_count": 2368,
+        "figure_share_pct": 52.66,
+        "avg_ratio": 0.236
+      },
+      {
+        "hex": "#1F77B4",
+        "name_zh": "学术蓝",
+        "name_en": "Academic Blue",
+        "hue_group": "blue",
+        "figure_count": 1707,
+        "figure_share_pct": 37.96,
+        "avg_ratio": 0.3299
+      },
+      {
+        "hex": "#F7CDCC",
+        "name_zh": "警示红",
+        "name_en": "Crimson Red",
+        "hue_group": "red",
+        "figure_count": 1530,
+        "figure_share_pct": 34.02,
+        "avg_ratio": 0.261
+      },
+      {
+        "hex": "#FF7F0E",
+        "name_zh": "琥珀橙",
+        "name_en": "Amber Orange",
+        "hue_group": "orange",
+        "figure_count": 1173,
+        "figure_share_pct": 26.08,
+        "avg_ratio": 0.2518
+      },
+      {
+        "hex": "#313131",
+        "name_zh": "炭灰",
+        "name_en": "Charcoal Gray",
+        "hue_group": "neutral",
+        "figure_count": 1161,
+        "figure_share_pct": 25.82,
+        "avg_ratio": 0.2152
+      },
+      {
+        "hex": "#2CA02C",
+        "name_zh": "学术绿",
+        "name_en": "Forest Green",
+        "hue_group": "green",
+        "figure_count": 944,
+        "figure_share_pct": 20.99,
+        "avg_ratio": 0.226
+      },
+      {
+        "hex": "#440154",
+        "name_zh": "学术紫",
+        "name_en": "Violet Purple",
+        "hue_group": "purple",
+        "figure_count": 831,
+        "figure_share_pct": 18.48,
+        "avg_ratio": 0.2462
+      },
+      {
+        "hex": "#FFF1CC",
+        "name_zh": "暖黄",
+        "name_en": "Gold Yellow",
+        "hue_group": "yellow",
+        "figure_count": 647,
+        "figure_share_pct": 14.39,
+        "avg_ratio": 0.2451
+      },
+      {
+        "hex": "#DBFAF5",
+        "name_zh": "钢青",
+        "name_en": "Steel Teal",
+        "hue_group": "teal",
+        "figure_count": 452,
+        "figure_share_pct": 10.05,
+        "avg_ratio": 0.2319
+      }
+    ],
+    "top_combos": [
+      {
+        "combo_id": "blue+neutral",
+        "label_zh": "学术蓝 + 中性灰",
+        "label_en": "Academic Blue + Neutral Gray",
+        "hexes": [
+          "#D9E7FB",
+          "#EAEAEA"
+        ],
+        "count": 857,
+        "share_pct": 19.06,
+        "colorblind_safe_rate": 97.55
+      },
+      {
+        "combo_id": "red+neutral",
+        "label_zh": "警示红 + 中性灰",
+        "label_en": "Crimson Red + Neutral Gray",
+        "hexes": [
+          "#F7CDCC",
+          "#EFEFEF"
+        ],
+        "count": 698,
+        "share_pct": 15.52,
+        "colorblind_safe_rate": 84.81
+      },
+      {
+        "combo_id": "orange+neutral",
+        "label_zh": "琥珀橙 + 中性灰",
+        "label_en": "Amber Orange + Neutral Gray",
+        "hexes": [
+          "#FFE6CC",
+          "#EDEDED"
+        ],
+        "count": 377,
+        "share_pct": 8.38,
+        "colorblind_safe_rate": 97.88
+      },
+      {
+        "combo_id": "purple+neutral",
+        "label_zh": "学术紫 + 中性灰",
+        "label_en": "Violet Purple + Neutral Gray",
+        "hexes": [
+          "#622457",
+          "#EDEDED"
+        ],
+        "count": 361,
+        "share_pct": 8.03,
+        "colorblind_safe_rate": 99.17
+      },
+      {
+        "combo_id": "blue+red+neutral",
+        "label_zh": "学术蓝 + 警示红 + 中性灰",
+        "label_en": "Academic Blue + Crimson Red + Neutral Gray",
+        "hexes": [
+          "#D9E7FB",
+          "#F7CDCC",
+          "#ECECEC"
+        ],
+        "count": 306,
+        "share_pct": 6.8,
+        "colorblind_safe_rate": 89.87
+      },
+      {
+        "combo_id": "green+neutral",
+        "label_zh": "学术绿 + 中性灰",
+        "label_en": "Forest Green + Neutral Gray",
+        "hexes": [
+          "#C5DFB4",
+          "#E7E7E7"
+        ],
+        "count": 243,
+        "share_pct": 5.4,
+        "colorblind_safe_rate": 74.07
+      },
+      {
+        "combo_id": "yellow+neutral",
+        "label_zh": "暖黄 + 中性灰",
+        "label_en": "Gold Yellow + Neutral Gray",
+        "hexes": [
+          "#FFF1CC",
+          "#E5E5E5"
+        ],
+        "count": 203,
+        "share_pct": 4.51,
+        "colorblind_safe_rate": 99.01
+      },
+      {
+        "combo_id": "blue+orange+neutral",
+        "label_zh": "学术蓝 + 琥珀橙 + 中性灰",
+        "label_en": "Academic Blue + Amber Orange + Neutral Gray",
+        "hexes": [
+          "#1F77B4",
+          "#FF7F0E",
+          "#404040"
+        ],
+        "count": 201,
+        "share_pct": 4.47,
+        "colorblind_safe_rate": 99.5
+      }
+    ],
+    "strokes": {
+      "vector_stroke_figures": 3410,
+      "vector_stroke_pct": 75.83,
+      "total_strokes_analyzed": 793475,
+      "p25_pt": 0.17,
+      "median_pt": 0.3,
+      "p75_pt": 0.44,
+      "mean_pt": 0.35,
+      "dashed_figure_pct": 44.19,
+      "dashed_stroke_pct": 3.03,
+      "width_buckets": [
+        {
+          "key": "hairline",
+          "label_zh": "细线 (<0.6pt)",
+          "label_en": "Hairline (<0.6pt)",
+          "count": 686312,
+          "share_pct": 86.49
+        },
+        {
+          "key": "standard",
+          "label_zh": "标准线 (0.6-1.2pt)",
+          "label_en": "Standard (0.6-1.2pt)",
+          "count": 101860,
+          "share_pct": 12.84
+        },
+        {
+          "key": "medium",
+          "label_zh": "加粗线 (1.2-2.0pt)",
+          "label_en": "Medium (1.2-2.0pt)",
+          "count": 4510,
+          "share_pct": 0.57
+        },
+        {
+          "key": "heavy",
+          "label_zh": "粗线 (>2.0pt)",
+          "label_en": "Heavy (>2.0pt)",
+          "count": 793,
+          "share_pct": 0.1
+        }
+      ]
+    }
+  },
+  "by_visual_pattern": {
+    "conceptual": {
+      "figure_count": 551,
+      "avg_colors_per_figure": 4.6,
+      "colorblind_safe_pct": 92.92,
+      "top_colors": [
+        {
+          "hex": "#EFEFEF",
+          "name_zh": "浅灰",
+          "name_en": "Light Gray",
+          "hue_group": "neutral",
+          "figure_count": 482,
+          "figure_share_pct": 87.48,
+          "avg_ratio": 0.3392
+        },
+        {
+          "hex": "#6F6F6F",
+          "name_zh": "中性灰",
+          "name_en": "Slate Gray",
+          "hue_group": "neutral",
+          "figure_count": 321,
+          "figure_share_pct": 58.26,
+          "avg_ratio": 0.2451
+        },
+        {
+          "hex": "#F7CDCC",
+          "name_zh": "警示红",
+          "name_en": "Crimson Red",
+          "hue_group": "red",
+          "figure_count": 217,
+          "figure_share_pct": 39.38,
+          "avg_ratio": 0.2663
+        },
+        {
+          "hex": "#D9E7FB",
+          "name_zh": "学术蓝",
+          "name_en": "Academic Blue",
+          "hue_group": "blue",
+          "figure_count": 180,
+          "figure_share_pct": 32.67,
+          "avg_ratio": 0.3375
+        },
+        {
+          "hex": "#323232",
+          "name_zh": "炭灰",
+          "name_en": "Charcoal Gray",
+          "hue_group": "neutral",
+          "figure_count": 160,
+          "figure_share_pct": 29.04,
+          "avg_ratio": 0.2393
+        },
+        {
+          "hex": "#FBE5D6",
+          "name_zh": "琥珀橙",
+          "name_en": "Amber Orange",
+          "hue_group": "orange",
+          "figure_count": 138,
+          "figure_share_pct": 25.05,
+          "avg_ratio": 0.259
+        },
+        {
+          "hex": "#FFF1CC",
+          "name_zh": "暖黄",
+          "name_en": "Gold Yellow",
+          "hue_group": "yellow",
+          "figure_count": 104,
+          "figure_share_pct": 18.87,
+          "avg_ratio": 0.2388
+        },
+        {
+          "hex": "#C4EFB6",
+          "name_zh": "学术绿",
+          "name_en": "Forest Green",
+          "hue_group": "green",
+          "figure_count": 93,
+          "figure_share_pct": 16.88,
+          "avg_ratio": 0.2209
+        },
+        {
+          "hex": "#403946",
+          "name_zh": "学术紫",
+          "name_en": "Violet Purple",
+          "hue_group": "purple",
+          "figure_count": 69,
+          "figure_share_pct": 12.52,
+          "avg_ratio": 0.2174
+        },
+        {
+          "hex": "#91B9BA",
+          "name_zh": "钢青",
+          "name_en": "Steel Teal",
+          "hue_group": "teal",
+          "figure_count": 52,
+          "figure_share_pct": 9.44,
+          "avg_ratio": 0.2561
+        }
+      ],
+      "top_combos": [
+        {
+          "combo_id": "blue+neutral",
+          "label_zh": "学术蓝 + 中性灰",
+          "label_en": "Academic Blue + Neutral Gray",
+          "hexes": [
+            "#D9E7FB",
+            "#EAEAEA"
+          ],
+          "count": 100,
+          "share_pct": 18.15,
+          "colorblind_safe_rate": 98.0
+        },
+        {
+          "combo_id": "red+neutral",
+          "label_zh": "警示红 + 中性灰",
+          "label_en": "Crimson Red + Neutral Gray",
+          "hexes": [
+            "#F7CDCC",
+            "#ECECEC"
+          ],
+          "count": 99,
+          "share_pct": 17.97,
+          "colorblind_safe_rate": 86.87
+        },
+        {
+          "combo_id": "orange+neutral",
+          "label_zh": "琥珀橙 + 中性灰",
+          "label_en": "Amber Orange + Neutral Gray",
+          "hexes": [
+            "#F7E9D5",
+            "#FFF9E7"
+          ],
+          "count": 53,
+          "share_pct": 9.62,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "blue+red+neutral",
+          "label_zh": "学术蓝 + 警示红 + 中性灰",
+          "label_en": "Academic Blue + Crimson Red + Neutral Gray",
+          "hexes": [
+            "#2C3546",
+            "#604942",
+            "#E3E5E3"
+          ],
+          "count": 32,
+          "share_pct": 5.81,
+          "colorblind_safe_rate": 93.75
+        },
+        {
+          "combo_id": "yellow+neutral",
+          "label_zh": "暖黄 + 中性灰",
+          "label_en": "Gold Yellow + Neutral Gray",
+          "hexes": [
+            "#FFF1CC",
+            "#EAEAEA"
+          ],
+          "count": 32,
+          "share_pct": 5.81,
+          "colorblind_safe_rate": 96.88
+        },
+        {
+          "combo_id": "green+neutral",
+          "label_zh": "学术绿 + 中性灰",
+          "label_en": "Forest Green + Neutral Gray",
+          "hexes": [
+            "#B6D8B8",
+            "#E7E7E7"
+          ],
+          "count": 31,
+          "share_pct": 5.63,
+          "colorblind_safe_rate": 61.29
+        },
+        {
+          "combo_id": "orange+red+neutral",
+          "label_zh": "琥珀橙 + 警示红 + 中性灰",
+          "label_en": "Amber Orange + Crimson Red + Neutral Gray",
+          "hexes": [
+            "#D0BEA2",
+            "#703F2F",
+            "#E6ECEA"
+          ],
+          "count": 29,
+          "share_pct": 5.26,
+          "colorblind_safe_rate": 96.55
+        },
+        {
+          "combo_id": "purple+neutral",
+          "label_zh": "学术紫 + 中性灰",
+          "label_en": "Violet Purple + Neutral Gray",
+          "hexes": [
+            "#403946",
+            "#E2E0E1"
+          ],
+          "count": 23,
+          "share_pct": 4.17,
+          "colorblind_safe_rate": 100.0
+        }
+      ],
+      "strokes": {
+        "vector_stroke_figures": 355,
+        "vector_stroke_pct": 64.43,
+        "total_strokes_analyzed": 27109,
+        "p25_pt": 0.17,
+        "median_pt": 0.35,
+        "p75_pt": 0.54,
+        "mean_pt": 0.4,
+        "dashed_figure_pct": 36.34,
+        "dashed_stroke_pct": 3.05,
+        "width_buckets": [
+          {
+            "key": "hairline",
+            "label_zh": "细线 (<0.6pt)",
+            "label_en": "Hairline (<0.6pt)",
+            "count": 22142,
+            "share_pct": 81.68
+          },
+          {
+            "key": "standard",
+            "label_zh": "标准线 (0.6-1.2pt)",
+            "label_en": "Standard (0.6-1.2pt)",
+            "count": 4532,
+            "share_pct": 16.72
+          },
+          {
+            "key": "medium",
+            "label_zh": "加粗线 (1.2-2.0pt)",
+            "label_en": "Medium (1.2-2.0pt)",
+            "count": 360,
+            "share_pct": 1.33
+          },
+          {
+            "key": "heavy",
+            "label_zh": "粗线 (>2.0pt)",
+            "label_en": "Heavy (>2.0pt)",
+            "count": 75,
+            "share_pct": 0.28
+          }
+        ]
+      }
+    },
+    "framework": {
+      "figure_count": 699,
+      "avg_colors_per_figure": 4.53,
+      "colorblind_safe_pct": 92.56,
+      "top_colors": [
+        {
+          "hex": "#E8E8E8",
+          "name_zh": "浅灰",
+          "name_en": "Light Gray",
+          "hue_group": "neutral",
+          "figure_count": 617,
+          "figure_share_pct": 88.27,
+          "avg_ratio": 0.3778
+        },
+        {
+          "hex": "#A6A6A6",
+          "name_zh": "中性灰",
+          "name_en": "Slate Gray",
+          "hue_group": "neutral",
+          "figure_count": 398,
+          "figure_share_pct": 56.94,
+          "avg_ratio": 0.235
+        },
+        {
+          "hex": "#D9E7FB",
+          "name_zh": "学术蓝",
+          "name_en": "Academic Blue",
+          "hue_group": "blue",
+          "figure_count": 252,
+          "figure_share_pct": 36.05,
+          "avg_ratio": 0.3142
+        },
+        {
+          "hex": "#F7CDCC",
+          "name_zh": "警示红",
+          "name_en": "Crimson Red",
+          "hue_group": "red",
+          "figure_count": 227,
+          "figure_share_pct": 32.47,
+          "avg_ratio": 0.2611
+        },
+        {
+          "hex": "#313131",
+          "name_zh": "炭灰",
+          "name_en": "Charcoal Gray",
+          "hue_group": "neutral",
+          "figure_count": 173,
+          "figure_share_pct": 24.75,
+          "avg_ratio": 0.2266
+        },
+        {
+          "hex": "#FBE5D7",
+          "name_zh": "琥珀橙",
+          "name_en": "Amber Orange",
+          "hue_group": "orange",
+          "figure_count": 169,
+          "figure_share_pct": 24.18,
+          "avg_ratio": 0.2376
+        },
+        {
+          "hex": "#A9D18E",
+          "name_zh": "学术绿",
+          "name_en": "Forest Green",
+          "hue_group": "green",
+          "figure_count": 133,
+          "figure_share_pct": 19.03,
+          "avg_ratio": 0.1842
+        },
+        {
+          "hex": "#FFF1CC",
+          "name_zh": "暖黄",
+          "name_en": "Gold Yellow",
+          "hue_group": "yellow",
+          "figure_count": 122,
+          "figure_share_pct": 17.45,
+          "avg_ratio": 0.2188
+        },
+        {
+          "hex": "#413A43",
+          "name_zh": "学术紫",
+          "name_en": "Violet Purple",
+          "hue_group": "purple",
+          "figure_count": 89,
+          "figure_share_pct": 12.73,
+          "avg_ratio": 0.2304
+        },
+        {
+          "hex": "#79B3C6",
+          "name_zh": "钢青",
+          "name_en": "Steel Teal",
+          "hue_group": "teal",
+          "figure_count": 77,
+          "figure_share_pct": 11.02,
+          "avg_ratio": 0.2361
+        }
+      ],
+      "top_combos": [
+        {
+          "combo_id": "blue+neutral",
+          "label_zh": "学术蓝 + 中性灰",
+          "label_en": "Academic Blue + Neutral Gray",
+          "hexes": [
+            "#D9E7FB",
+            "#E6E6E6"
+          ],
+          "count": 147,
+          "share_pct": 21.03,
+          "colorblind_safe_rate": 98.64
+        },
+        {
+          "combo_id": "red+neutral",
+          "label_zh": "警示红 + 中性灰",
+          "label_en": "Crimson Red + Neutral Gray",
+          "hexes": [
+            "#F7CDCC",
+            "#EDEDED"
+          ],
+          "count": 111,
+          "share_pct": 15.88,
+          "colorblind_safe_rate": 84.68
+        },
+        {
+          "combo_id": "orange+neutral",
+          "label_zh": "琥珀橙 + 中性灰",
+          "label_en": "Amber Orange + Neutral Gray",
+          "hexes": [
+            "#FBE5D7",
+            "#E8E8E8"
+          ],
+          "count": 65,
+          "share_pct": 9.3,
+          "colorblind_safe_rate": 95.38
+        },
+        {
+          "combo_id": "blue+red+neutral",
+          "label_zh": "学术蓝 + 警示红 + 中性灰",
+          "label_en": "Academic Blue + Crimson Red + Neutral Gray",
+          "hexes": [
+            "#8496AF",
+            "#502A2A",
+            "#D9D8D8"
+          ],
+          "count": 48,
+          "share_pct": 6.87,
+          "colorblind_safe_rate": 91.67
+        },
+        {
+          "combo_id": "purple+neutral",
+          "label_zh": "学术紫 + 中性灰",
+          "label_en": "Violet Purple + Neutral Gray",
+          "hexes": [
+            "#413A43",
+            "#E7E6E7"
+          ],
+          "count": 38,
+          "share_pct": 5.44,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "yellow+neutral",
+          "label_zh": "暖黄 + 中性灰",
+          "label_en": "Gold Yellow + Neutral Gray",
+          "hexes": [
+            "#FFF1CC",
+            "#DBEDF3"
+          ],
+          "count": 37,
+          "share_pct": 5.29,
+          "colorblind_safe_rate": 97.3
+        },
+        {
+          "combo_id": "blue+orange+neutral",
+          "label_zh": "学术蓝 + 琥珀橙 + 中性灰",
+          "label_en": "Academic Blue + Amber Orange + Neutral Gray",
+          "hexes": [
+            "#CFE2F3",
+            "#D3C4B8",
+            "#E3ECE9"
+          ],
+          "count": 27,
+          "share_pct": 3.86,
+          "colorblind_safe_rate": 96.3
+        },
+        {
+          "combo_id": "orange+red+neutral",
+          "label_zh": "琥珀橙 + 警示红 + 中性灰",
+          "label_en": "Amber Orange + Crimson Red + Neutral Gray",
+          "hexes": [
+            "#F9E7DA",
+            "#732D2A",
+            "#D9D9D9"
+          ],
+          "count": 23,
+          "share_pct": 3.29,
+          "colorblind_safe_rate": 78.26
+        }
+      ],
+      "strokes": {
+        "vector_stroke_figures": 515,
+        "vector_stroke_pct": 73.68,
+        "total_strokes_analyzed": 26472,
+        "p25_pt": 0.33,
+        "median_pt": 0.49,
+        "p75_pt": 0.66,
+        "mean_pt": 0.55,
+        "dashed_figure_pct": 46.99,
+        "dashed_stroke_pct": 4.62,
+        "width_buckets": [
+          {
+            "key": "hairline",
+            "label_zh": "细线 (<0.6pt)",
+            "label_en": "Hairline (<0.6pt)",
+            "count": 17710,
+            "share_pct": 66.9
+          },
+          {
+            "key": "standard",
+            "label_zh": "标准线 (0.6-1.2pt)",
+            "label_en": "Standard (0.6-1.2pt)",
+            "count": 7702,
+            "share_pct": 29.09
+          },
+          {
+            "key": "medium",
+            "label_zh": "加粗线 (1.2-2.0pt)",
+            "label_en": "Medium (1.2-2.0pt)",
+            "count": 960,
+            "share_pct": 3.63
+          },
+          {
+            "key": "heavy",
+            "label_zh": "粗线 (>2.0pt)",
+            "label_en": "Heavy (>2.0pt)",
+            "count": 100,
+            "share_pct": 0.38
+          }
+        ]
+      }
+    },
+    "pipeline": {
+      "figure_count": 574,
+      "avg_colors_per_figure": 4.49,
+      "colorblind_safe_pct": 92.68,
+      "top_colors": [
+        {
+          "hex": "#EDEDED",
+          "name_zh": "浅灰",
+          "name_en": "Light Gray",
+          "hue_group": "neutral",
+          "figure_count": 495,
+          "figure_share_pct": 86.24,
+          "avg_ratio": 0.3576
+        },
+        {
+          "hex": "#A4A4A4",
+          "name_zh": "中性灰",
+          "name_en": "Slate Gray",
+          "hue_group": "neutral",
+          "figure_count": 334,
+          "figure_share_pct": 58.19,
+          "avg_ratio": 0.2411
+        },
+        {
+          "hex": "#F7CDCC",
+          "name_zh": "警示红",
+          "name_en": "Crimson Red",
+          "hue_group": "red",
+          "figure_count": 207,
+          "figure_share_pct": 36.06,
+          "avg_ratio": 0.2616
+        },
+        {
+          "hex": "#D9E7FB",
+          "name_zh": "学术蓝",
+          "name_en": "Academic Blue",
+          "hue_group": "blue",
+          "figure_count": 172,
+          "figure_share_pct": 29.97,
+          "avg_ratio": 0.3348
+        },
+        {
+          "hex": "#363636",
+          "name_zh": "炭灰",
+          "name_en": "Charcoal Gray",
+          "hue_group": "neutral",
+          "figure_count": 154,
+          "figure_share_pct": 26.83,
+          "avg_ratio": 0.2339
+        },
+        {
+          "hex": "#FFE6CC",
+          "name_zh": "琥珀橙",
+          "name_en": "Amber Orange",
+          "hue_group": "orange",
+          "figure_count": 133,
+          "figure_share_pct": 23.17,
+          "avg_ratio": 0.2531
+        },
+        {
+          "hex": "#C0DAB5",
+          "name_zh": "学术绿",
+          "name_en": "Forest Green",
+          "hue_group": "green",
+          "figure_count": 114,
+          "figure_share_pct": 19.86,
+          "avg_ratio": 0.2303
+        },
+        {
+          "hex": "#FFF1CC",
+          "name_zh": "暖黄",
+          "name_en": "Gold Yellow",
+          "hue_group": "yellow",
+          "figure_count": 90,
+          "figure_share_pct": 15.68,
+          "avg_ratio": 0.2673
+        },
+        {
+          "hex": "#604E56",
+          "name_zh": "学术紫",
+          "name_en": "Violet Purple",
+          "hue_group": "purple",
+          "figure_count": 63,
+          "figure_share_pct": 10.98,
+          "avg_ratio": 0.2468
+        },
+        {
+          "hex": "#819D9A",
+          "name_zh": "钢青",
+          "name_en": "Steel Teal",
+          "hue_group": "teal",
+          "figure_count": 52,
+          "figure_share_pct": 9.06,
+          "avg_ratio": 0.2652
+        }
+      ],
+      "top_combos": [
+        {
+          "combo_id": "red+neutral",
+          "label_zh": "警示红 + 中性灰",
+          "label_en": "Crimson Red + Neutral Gray",
+          "hexes": [
+            "#FFCCCB",
+            "#E6E5E5"
+          ],
+          "count": 111,
+          "share_pct": 19.34,
+          "colorblind_safe_rate": 81.98
+        },
+        {
+          "combo_id": "blue+neutral",
+          "label_zh": "学术蓝 + 中性灰",
+          "label_en": "Academic Blue + Neutral Gray",
+          "hexes": [
+            "#D9E7FB",
+            "#E8E8E8"
+          ],
+          "count": 95,
+          "share_pct": 16.55,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "orange+neutral",
+          "label_zh": "琥珀橙 + 中性灰",
+          "label_en": "Amber Orange + Neutral Gray",
+          "hexes": [
+            "#FFE6CC",
+            "#EDEDED"
+          ],
+          "count": 53,
+          "share_pct": 9.23,
+          "colorblind_safe_rate": 96.23
+        },
+        {
+          "combo_id": "green+neutral",
+          "label_zh": "学术绿 + 中性灰",
+          "label_en": "Forest Green + Neutral Gray",
+          "hexes": [
+            "#D1EAC3",
+            "#E5E6E5"
+          ],
+          "count": 38,
+          "share_pct": 6.62,
+          "colorblind_safe_rate": 92.11
+        },
+        {
+          "combo_id": "yellow+neutral",
+          "label_zh": "暖黄 + 中性灰",
+          "label_en": "Gold Yellow + Neutral Gray",
+          "hexes": [
+            "#FFF1CC",
+            "#E5E5E5"
+          ],
+          "count": 37,
+          "share_pct": 6.45,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "blue+red+neutral",
+          "label_zh": "学术蓝 + 警示红 + 中性灰",
+          "label_en": "Academic Blue + Crimson Red + Neutral Gray",
+          "hexes": [
+            "#D9E7FB",
+            "#3E3333",
+            "#D5E7D4"
+          ],
+          "count": 30,
+          "share_pct": 5.23,
+          "colorblind_safe_rate": 93.33
+        },
+        {
+          "combo_id": "orange+red+neutral",
+          "label_zh": "琥珀橙 + 警示红 + 中性灰",
+          "label_en": "Amber Orange + Crimson Red + Neutral Gray",
+          "hexes": [
+            "#D0C1B6",
+            "#836C69",
+            "#E6E5E5"
+          ],
+          "count": 27,
+          "share_pct": 4.7,
+          "colorblind_safe_rate": 85.19
+        },
+        {
+          "combo_id": "purple+neutral",
+          "label_zh": "学术紫 + 中性灰",
+          "label_en": "Violet Purple + Neutral Gray",
+          "hexes": [
+            "#3C3237",
+            "#E0E9E0"
+          ],
+          "count": 26,
+          "share_pct": 4.53,
+          "colorblind_safe_rate": 96.15
+        }
+      ],
+      "strokes": {
+        "vector_stroke_figures": 410,
+        "vector_stroke_pct": 71.43,
+        "total_strokes_analyzed": 40153,
+        "p25_pt": 0.16,
+        "median_pt": 0.27,
+        "p75_pt": 0.39,
+        "mean_pt": 0.35,
+        "dashed_figure_pct": 41.22,
+        "dashed_stroke_pct": 2.08,
+        "width_buckets": [
+          {
+            "key": "hairline",
+            "label_zh": "细线 (<0.6pt)",
+            "label_en": "Hairline (<0.6pt)",
+            "count": 34883,
+            "share_pct": 86.88
+          },
+          {
+            "key": "standard",
+            "label_zh": "标准线 (0.6-1.2pt)",
+            "label_en": "Standard (0.6-1.2pt)",
+            "count": 4516,
+            "share_pct": 11.25
+          },
+          {
+            "key": "medium",
+            "label_zh": "加粗线 (1.2-2.0pt)",
+            "label_en": "Medium (1.2-2.0pt)",
+            "count": 636,
+            "share_pct": 1.58
+          },
+          {
+            "key": "heavy",
+            "label_zh": "粗线 (>2.0pt)",
+            "label_en": "Heavy (>2.0pt)",
+            "count": 118,
+            "share_pct": 0.29
+          }
+        ]
+      }
+    },
+    "architecture": {
+      "figure_count": 529,
+      "avg_colors_per_figure": 4.56,
+      "colorblind_safe_pct": 95.84,
+      "top_colors": [
+        {
+          "hex": "#EEEEEE",
+          "name_zh": "浅灰",
+          "name_en": "Light Gray",
+          "hue_group": "neutral",
+          "figure_count": 471,
+          "figure_share_pct": 89.04,
+          "avg_ratio": 0.3765
+        },
+        {
+          "hex": "#A8A8A8",
+          "name_zh": "中性灰",
+          "name_en": "Slate Gray",
+          "hue_group": "neutral",
+          "figure_count": 308,
+          "figure_share_pct": 58.22,
+          "avg_ratio": 0.2532
+        },
+        {
+          "hex": "#D9E7FB",
+          "name_zh": "学术蓝",
+          "name_en": "Academic Blue",
+          "hue_group": "blue",
+          "figure_count": 190,
+          "figure_share_pct": 35.92,
+          "avg_ratio": 0.314
+        },
+        {
+          "hex": "#313131",
+          "name_zh": "炭灰",
+          "name_en": "Charcoal Gray",
+          "hue_group": "neutral",
+          "figure_count": 158,
+          "figure_share_pct": 29.87,
+          "avg_ratio": 0.2271
+        },
+        {
+          "hex": "#FFD8D8",
+          "name_zh": "警示红",
+          "name_en": "Crimson Red",
+          "hue_group": "red",
+          "figure_count": 136,
+          "figure_share_pct": 25.71,
+          "avg_ratio": 0.2472
+        },
+        {
+          "hex": "#FFE6CC",
+          "name_zh": "琥珀橙",
+          "name_en": "Amber Orange",
+          "hue_group": "orange",
+          "figure_count": 107,
+          "figure_share_pct": 20.23,
+          "avg_ratio": 0.253
+        },
+        {
+          "hex": "#C1D7B3",
+          "name_zh": "学术绿",
+          "name_en": "Forest Green",
+          "hue_group": "green",
+          "figure_count": 90,
+          "figure_share_pct": 17.01,
+          "avg_ratio": 0.239
+        },
+        {
+          "hex": "#FFF2CC",
+          "name_zh": "暖黄",
+          "name_en": "Gold Yellow",
+          "hue_group": "yellow",
+          "figure_count": 87,
+          "figure_share_pct": 16.45,
+          "avg_ratio": 0.2697
+        },
+        {
+          "hex": "#524954",
+          "name_zh": "学术紫",
+          "name_en": "Violet Purple",
+          "hue_group": "purple",
+          "figure_count": 67,
+          "figure_share_pct": 12.67,
+          "avg_ratio": 0.243
+        },
+        {
+          "hex": "#566B6D",
+          "name_zh": "钢青",
+          "name_en": "Steel Teal",
+          "hue_group": "teal",
+          "figure_count": 37,
+          "figure_share_pct": 6.99,
+          "avg_ratio": 0.2281
+        }
+      ],
+      "top_combos": [
+        {
+          "combo_id": "blue+neutral",
+          "label_zh": "学术蓝 + 中性灰",
+          "label_en": "Academic Blue + Neutral Gray",
+          "hexes": [
+            "#D9E7FB",
+            "#EEEEEE"
+          ],
+          "count": 95,
+          "share_pct": 17.96,
+          "colorblind_safe_rate": 98.95
+        },
+        {
+          "combo_id": "red+neutral",
+          "label_zh": "警示红 + 中性灰",
+          "label_en": "Crimson Red + Neutral Gray",
+          "hexes": [
+            "#463131",
+            "#EFEFEF"
+          ],
+          "count": 65,
+          "share_pct": 12.29,
+          "colorblind_safe_rate": 95.38
+        },
+        {
+          "combo_id": "orange+neutral",
+          "label_zh": "琥珀橙 + 中性灰",
+          "label_en": "Amber Orange + Neutral Gray",
+          "hexes": [
+            "#FFE6CC",
+            "#E1D5E7"
+          ],
+          "count": 41,
+          "share_pct": 7.75,
+          "colorblind_safe_rate": 97.56
+        },
+        {
+          "combo_id": "green+neutral",
+          "label_zh": "学术绿 + 中性灰",
+          "label_en": "Forest Green + Neutral Gray",
+          "hexes": [
+            "#B9D8AC",
+            "#E7E7E7"
+          ],
+          "count": 34,
+          "share_pct": 6.43,
+          "colorblind_safe_rate": 76.47
+        },
+        {
+          "combo_id": "blue+red+neutral",
+          "label_zh": "学术蓝 + 警示红 + 中性灰",
+          "label_en": "Academic Blue + Crimson Red + Neutral Gray",
+          "hexes": [
+            "#8080FE",
+            "#FF8080",
+            "#E0E3E5"
+          ],
+          "count": 32,
+          "share_pct": 6.05,
+          "colorblind_safe_rate": 96.88
+        },
+        {
+          "combo_id": "yellow+neutral",
+          "label_zh": "暖黄 + 中性灰",
+          "label_en": "Gold Yellow + Neutral Gray",
+          "hexes": [
+            "#FFF1CC",
+            "#D0D9D5"
+          ],
+          "count": 30,
+          "share_pct": 5.67,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "purple+neutral",
+          "label_zh": "学术紫 + 中性灰",
+          "label_en": "Violet Purple + Neutral Gray",
+          "hexes": [
+            "#532F90",
+            "#EDEDED"
+          ],
+          "count": 27,
+          "share_pct": 5.1,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "blue+green+neutral",
+          "label_zh": "学术蓝 + 学术绿 + 中性灰",
+          "label_en": "Academic Blue + Forest Green + Neutral Gray",
+          "hexes": [
+            "#B7C3D5",
+            "#C4E0B4",
+            "#E1E2E1"
+          ],
+          "count": 18,
+          "share_pct": 3.4,
+          "colorblind_safe_rate": 88.89
+        }
+      ],
+      "strokes": {
+        "vector_stroke_figures": 369,
+        "vector_stroke_pct": 69.75,
+        "total_strokes_analyzed": 31082,
+        "p25_pt": 0.34,
+        "median_pt": 0.58,
+        "p75_pt": 0.65,
+        "mean_pt": 0.53,
+        "dashed_figure_pct": 38.21,
+        "dashed_stroke_pct": 3.14,
+        "width_buckets": [
+          {
+            "key": "hairline",
+            "label_zh": "细线 (<0.6pt)",
+            "label_en": "Hairline (<0.6pt)",
+            "count": 15933,
+            "share_pct": 51.26
+          },
+          {
+            "key": "standard",
+            "label_zh": "标准线 (0.6-1.2pt)",
+            "label_en": "Standard (0.6-1.2pt)",
+            "count": 14836,
+            "share_pct": 47.73
+          },
+          {
+            "key": "medium",
+            "label_zh": "加粗线 (1.2-2.0pt)",
+            "label_en": "Medium (1.2-2.0pt)",
+            "count": 252,
+            "share_pct": 0.81
+          },
+          {
+            "key": "heavy",
+            "label_zh": "粗线 (>2.0pt)",
+            "label_en": "Heavy (>2.0pt)",
+            "count": 61,
+            "share_pct": 0.2
+          }
+        ]
+      }
+    },
+    "sequence": {
+      "figure_count": 108,
+      "avg_colors_per_figure": 4.58,
+      "colorblind_safe_pct": 95.37,
+      "top_colors": [
+        {
+          "hex": "#E5E5E5",
+          "name_zh": "浅灰",
+          "name_en": "Light Gray",
+          "hue_group": "neutral",
+          "figure_count": 97,
+          "figure_share_pct": 89.81,
+          "avg_ratio": 0.3501
+        },
+        {
+          "hex": "#A3A3A3",
+          "name_zh": "中性灰",
+          "name_en": "Slate Gray",
+          "hue_group": "neutral",
+          "figure_count": 84,
+          "figure_share_pct": 77.78,
+          "avg_ratio": 0.2934
+        },
+        {
+          "hex": "#313131",
+          "name_zh": "炭灰",
+          "name_en": "Charcoal Gray",
+          "hue_group": "neutral",
+          "figure_count": 56,
+          "figure_share_pct": 51.85,
+          "avg_ratio": 0.2445
+        },
+        {
+          "hex": "#94A4B7",
+          "name_zh": "学术蓝",
+          "name_en": "Academic Blue",
+          "hue_group": "blue",
+          "figure_count": 23,
+          "figure_share_pct": 21.3,
+          "avg_ratio": 0.3657
+        },
+        {
+          "hex": "#B9EBC4",
+          "name_zh": "学术绿",
+          "name_en": "Forest Green",
+          "hue_group": "green",
+          "figure_count": 16,
+          "figure_share_pct": 14.81,
+          "avg_ratio": 0.2149
+        },
+        {
+          "hex": "#846A6A",
+          "name_zh": "警示红",
+          "name_en": "Crimson Red",
+          "hue_group": "red",
+          "figure_count": 16,
+          "figure_share_pct": 14.81,
+          "avg_ratio": 0.2932
+        },
+        {
+          "hex": "#341654",
+          "name_zh": "学术紫",
+          "name_en": "Violet Purple",
+          "hue_group": "purple",
+          "figure_count": 11,
+          "figure_share_pct": 10.19,
+          "avg_ratio": 0.2649
+        },
+        {
+          "hex": "#96887D",
+          "name_zh": "琥珀橙",
+          "name_en": "Amber Orange",
+          "hue_group": "orange",
+          "figure_count": 10,
+          "figure_share_pct": 9.26,
+          "avg_ratio": 0.2726
+        },
+        {
+          "hex": "#F9F1D3",
+          "name_zh": "暖黄",
+          "name_en": "Gold Yellow",
+          "hue_group": "yellow",
+          "figure_count": 10,
+          "figure_share_pct": 9.26,
+          "avg_ratio": 0.2422
+        },
+        {
+          "hex": "#09343B",
+          "name_zh": "钢青",
+          "name_en": "Steel Teal",
+          "hue_group": "teal",
+          "figure_count": 3,
+          "figure_share_pct": 2.78,
+          "avg_ratio": 0.1792
+        }
+      ],
+      "top_combos": [
+        {
+          "combo_id": "blue+neutral",
+          "label_zh": "学术蓝 + 中性灰",
+          "label_en": "Academic Blue + Neutral Gray",
+          "hexes": [
+            "#94A4B7",
+            "#E4E4E7"
+          ],
+          "count": 13,
+          "share_pct": 12.04,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "red+neutral",
+          "label_zh": "警示红 + 中性灰",
+          "label_en": "Crimson Red + Neutral Gray",
+          "hexes": [
+            "#846A6A",
+            "#BFBFBF"
+          ],
+          "count": 10,
+          "share_pct": 9.26,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "purple+neutral",
+          "label_zh": "学术紫 + 中性灰",
+          "label_en": "Violet Purple + Neutral Gray",
+          "hexes": [
+            "#341654",
+            "#D0D8D1"
+          ],
+          "count": 7,
+          "share_pct": 6.48,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "yellow+neutral",
+          "label_zh": "暖黄 + 中性灰",
+          "label_en": "Gold Yellow + Neutral Gray",
+          "hexes": [
+            "#F9F0A7",
+            "#E8E8E8"
+          ],
+          "count": 6,
+          "share_pct": 5.56,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "orange+neutral",
+          "label_zh": "琥珀橙 + 中性灰",
+          "label_en": "Amber Orange + Neutral Gray",
+          "hexes": [
+            "#96887D",
+            "#D4ECDB"
+          ],
+          "count": 5,
+          "share_pct": 4.63,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "blue+green+neutral",
+          "label_zh": "学术蓝 + 学术绿 + 中性灰",
+          "label_en": "Academic Blue + Forest Green + Neutral Gray",
+          "hexes": [
+            "#CBE3F9",
+            "#649474",
+            "#464A4B"
+          ],
+          "count": 4,
+          "share_pct": 3.7,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "blue+yellow+neutral",
+          "label_zh": "学术蓝 + 暖黄 + 中性灰",
+          "label_en": "Academic Blue + Gold Yellow + Neutral Gray",
+          "hexes": [
+            "#303237",
+            "#F9F1D3",
+            "#75807F"
+          ],
+          "count": 3,
+          "share_pct": 2.78,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "green+neutral",
+          "label_zh": "学术绿 + 中性灰",
+          "label_en": "Forest Green + Neutral Gray",
+          "hexes": [
+            "#4D6F38",
+            "#D3D8D1"
+          ],
+          "count": 3,
+          "share_pct": 2.78,
+          "colorblind_safe_rate": 100.0
+        }
+      ],
+      "strokes": {
+        "vector_stroke_figures": 81,
+        "vector_stroke_pct": 75.0,
+        "total_strokes_analyzed": 3923,
+        "p25_pt": 0.26,
+        "median_pt": 0.44,
+        "p75_pt": 0.58,
+        "mean_pt": 0.82,
+        "dashed_figure_pct": 34.57,
+        "dashed_stroke_pct": 7.34,
+        "width_buckets": [
+          {
+            "key": "hairline",
+            "label_zh": "细线 (<0.6pt)",
+            "label_en": "Hairline (<0.6pt)",
+            "count": 3022,
+            "share_pct": 77.03
+          },
+          {
+            "key": "standard",
+            "label_zh": "标准线 (0.6-1.2pt)",
+            "label_en": "Standard (0.6-1.2pt)",
+            "count": 507,
+            "share_pct": 12.92
+          },
+          {
+            "key": "medium",
+            "label_zh": "加粗线 (1.2-2.0pt)",
+            "label_en": "Medium (1.2-2.0pt)",
+            "count": 120,
+            "share_pct": 3.06
+          },
+          {
+            "key": "heavy",
+            "label_zh": "粗线 (>2.0pt)",
+            "label_en": "Heavy (>2.0pt)",
+            "count": 274,
+            "share_pct": 6.98
+          }
+        ]
+      }
+    },
+    "taxonomy": {
+      "figure_count": 38,
+      "avg_colors_per_figure": 4.58,
+      "colorblind_safe_pct": 92.11,
+      "top_colors": [
+        {
+          "hex": "#EAEAEA",
+          "name_zh": "浅灰",
+          "name_en": "Light Gray",
+          "hue_group": "neutral",
+          "figure_count": 25,
+          "figure_share_pct": 65.79,
+          "avg_ratio": 0.3824
+        },
+        {
+          "hex": "#636363",
+          "name_zh": "中性灰",
+          "name_en": "Slate Gray",
+          "hue_group": "neutral",
+          "figure_count": 21,
+          "figure_share_pct": 55.26,
+          "avg_ratio": 0.2352
+        },
+        {
+          "hex": "#D2E5FA",
+          "name_zh": "学术蓝",
+          "name_en": "Academic Blue",
+          "hue_group": "blue",
+          "figure_count": 16,
+          "figure_share_pct": 42.11,
+          "avg_ratio": 0.2797
+        },
+        {
+          "hex": "#392C28",
+          "name_zh": "警示红",
+          "name_en": "Crimson Red",
+          "hue_group": "red",
+          "figure_count": 13,
+          "figure_share_pct": 34.21,
+          "avg_ratio": 0.2592
+        },
+        {
+          "hex": "#303030",
+          "name_zh": "炭灰",
+          "name_en": "Charcoal Gray",
+          "hue_group": "neutral",
+          "figure_count": 11,
+          "figure_share_pct": 28.95,
+          "avg_ratio": 0.1648
+        },
+        {
+          "hex": "#E97132",
+          "name_zh": "琥珀橙",
+          "name_en": "Amber Orange",
+          "hue_group": "orange",
+          "figure_count": 10,
+          "figure_share_pct": 26.32,
+          "avg_ratio": 0.3584
+        },
+        {
+          "hex": "#F2F1C2",
+          "name_zh": "暖黄",
+          "name_en": "Gold Yellow",
+          "hue_group": "yellow",
+          "figure_count": 10,
+          "figure_share_pct": 26.32,
+          "avg_ratio": 0.2649
+        },
+        {
+          "hex": "#3CB371",
+          "name_zh": "学术绿",
+          "name_en": "Forest Green",
+          "hue_group": "green",
+          "figure_count": 9,
+          "figure_share_pct": 23.68,
+          "avg_ratio": 0.2819
+        },
+        {
+          "hex": "#59454C",
+          "name_zh": "学术紫",
+          "name_en": "Violet Purple",
+          "hue_group": "purple",
+          "figure_count": 4,
+          "figure_share_pct": 10.53,
+          "avg_ratio": 0.1255
+        },
+        {
+          "hex": "#459398",
+          "name_zh": "钢青",
+          "name_en": "Steel Teal",
+          "hue_group": "teal",
+          "figure_count": 3,
+          "figure_share_pct": 7.89,
+          "avg_ratio": 0.4456
+        }
+      ],
+      "top_combos": [
+        {
+          "combo_id": "blue+neutral",
+          "label_zh": "学术蓝 + 中性灰",
+          "label_en": "Academic Blue + Neutral Gray",
+          "hexes": [
+            "#D3E5F0",
+            "#EEEEEE"
+          ],
+          "count": 5,
+          "share_pct": 13.16,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "orange+neutral",
+          "label_zh": "琥珀橙 + 中性灰",
+          "label_en": "Amber Orange + Neutral Gray",
+          "hexes": [
+            "#C7B8A7",
+            "#D4E6D3"
+          ],
+          "count": 5,
+          "share_pct": 13.16,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "red+neutral",
+          "label_zh": "警示红 + 中性灰",
+          "label_en": "Crimson Red + Neutral Gray",
+          "hexes": [
+            "#392C28",
+            "#303030"
+          ],
+          "count": 5,
+          "share_pct": 13.16,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "blue+green+yellow",
+          "label_zh": "学术蓝 + 学术绿 + 暖黄",
+          "label_en": "Academic Blue + Forest Green + Gold Yellow",
+          "hexes": [
+            "#B5C8CF",
+            "#B8CF8D",
+            "#EBEEBE"
+          ],
+          "count": 2,
+          "share_pct": 5.26,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "blue+yellow",
+          "label_zh": "学术蓝 + 暖黄",
+          "label_en": "Academic Blue + Gold Yellow",
+          "hexes": [
+            "#1A4F83",
+            "#E4D5A5"
+          ],
+          "count": 2,
+          "share_pct": 5.26,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "blue+yellow+neutral",
+          "label_zh": "学术蓝 + 暖黄 + 中性灰",
+          "label_en": "Academic Blue + Gold Yellow + Neutral Gray",
+          "hexes": [
+            "#1A3D54",
+            "#E4D5A5",
+            "#323334"
+          ],
+          "count": 2,
+          "share_pct": 5.26,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "orange+green+neutral",
+          "label_zh": "琥珀橙 + 学术绿 + 中性灰",
+          "label_en": "Amber Orange + Forest Green + Neutral Gray",
+          "hexes": [
+            "#E0CEBA",
+            "#B6DCB9",
+            "#C3D2CD"
+          ],
+          "count": 2,
+          "share_pct": 5.26,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "red+green",
+          "label_zh": "警示红 + 学术绿",
+          "label_en": "Crimson Red + Forest Green",
+          "hexes": [
+            "#AC938E",
+            "#3CB371"
+          ],
+          "count": 2,
+          "share_pct": 5.26,
+          "colorblind_safe_rate": 0.0
+        }
+      ],
+      "strokes": {
+        "vector_stroke_figures": 31,
+        "vector_stroke_pct": 81.58,
+        "total_strokes_analyzed": 2108,
+        "p25_pt": 0.28,
+        "median_pt": 0.46,
+        "p75_pt": 0.64,
+        "mean_pt": 0.61,
+        "dashed_figure_pct": 25.81,
+        "dashed_stroke_pct": 2.18,
+        "width_buckets": [
+          {
+            "key": "hairline",
+            "label_zh": "细线 (<0.6pt)",
+            "label_en": "Hairline (<0.6pt)",
+            "count": 1476,
+            "share_pct": 70.02
+          },
+          {
+            "key": "standard",
+            "label_zh": "标准线 (0.6-1.2pt)",
+            "label_en": "Standard (0.6-1.2pt)",
+            "count": 258,
+            "share_pct": 12.24
+          },
+          {
+            "key": "medium",
+            "label_zh": "加粗线 (1.2-2.0pt)",
+            "label_en": "Medium (1.2-2.0pt)",
+            "count": 371,
+            "share_pct": 17.6
+          },
+          {
+            "key": "heavy",
+            "label_zh": "粗线 (>2.0pt)",
+            "label_en": "Heavy (>2.0pt)",
+            "count": 3,
+            "share_pct": 0.14
+          }
+        ]
+      }
+    },
+    "data_chart": {
+      "figure_count": 1998,
+      "avg_colors_per_figure": 4.64,
+      "colorblind_safe_pct": 89.59,
+      "top_colors": [
+        {
+          "hex": "#EAEAEA",
+          "name_zh": "浅灰",
+          "name_en": "Light Gray",
+          "hue_group": "neutral",
+          "figure_count": 1683,
+          "figure_share_pct": 84.23,
+          "avg_ratio": 0.34
+        },
+        {
+          "hex": "#777777",
+          "name_zh": "中性灰",
+          "name_en": "Slate Gray",
+          "hue_group": "neutral",
+          "figure_count": 902,
+          "figure_share_pct": 45.15,
+          "avg_ratio": 0.2202
+        },
+        {
+          "hex": "#1F77B4",
+          "name_zh": "学术蓝",
+          "name_en": "Academic Blue",
+          "hue_group": "blue",
+          "figure_count": 874,
+          "figure_share_pct": 43.74,
+          "avg_ratio": 0.3353
+        },
+        {
+          "hex": "#FF0000",
+          "name_zh": "警示红",
+          "name_en": "Crimson Red",
+          "hue_group": "red",
+          "figure_count": 714,
+          "figure_share_pct": 35.74,
+          "avg_ratio": 0.2611
+        },
+        {
+          "hex": "#FF7F0E",
+          "name_zh": "琥珀橙",
+          "name_en": "Amber Orange",
+          "hue_group": "orange",
+          "figure_count": 606,
+          "figure_share_pct": 30.33,
+          "avg_ratio": 0.2514
+        },
+        {
+          "hex": "#440154",
+          "name_zh": "学术紫",
+          "name_en": "Violet Purple",
+          "hue_group": "purple",
+          "figure_count": 528,
+          "figure_share_pct": 26.43,
+          "avg_ratio": 0.2535
+        },
+        {
+          "hex": "#2CA02C",
+          "name_zh": "学术绿",
+          "name_en": "Forest Green",
+          "hue_group": "green",
+          "figure_count": 489,
+          "figure_share_pct": 24.47,
+          "avg_ratio": 0.2343
+        },
+        {
+          "hex": "#4C4C4C",
+          "name_zh": "炭灰",
+          "name_en": "Charcoal Gray",
+          "hue_group": "neutral",
+          "figure_count": 449,
+          "figure_share_pct": 22.47,
+          "avg_ratio": 0.1892
+        },
+        {
+          "hex": "#DBFAF5",
+          "name_zh": "钢青",
+          "name_en": "Steel Teal",
+          "hue_group": "teal",
+          "figure_count": 228,
+          "figure_share_pct": 11.41,
+          "avg_ratio": 0.2158
+        },
+        {
+          "hex": "#FFFFD9",
+          "name_zh": "暖黄",
+          "name_en": "Gold Yellow",
+          "hue_group": "yellow",
+          "figure_count": 224,
+          "figure_share_pct": 11.21,
+          "avg_ratio": 0.243
+        }
+      ],
+      "top_combos": [
+        {
+          "combo_id": "blue+neutral",
+          "label_zh": "学术蓝 + 中性灰",
+          "label_en": "Academic Blue + Neutral Gray",
+          "hexes": [
+            "#1F77B4",
+            "#EAEAEA"
+          ],
+          "count": 402,
+          "share_pct": 20.12,
+          "colorblind_safe_rate": 96.02
+        },
+        {
+          "combo_id": "red+neutral",
+          "label_zh": "警示红 + 中性灰",
+          "label_en": "Crimson Red + Neutral Gray",
+          "hexes": [
+            "#F7CDCC",
+            "#EBEBEB"
+          ],
+          "count": 297,
+          "share_pct": 14.86,
+          "colorblind_safe_rate": 82.15
+        },
+        {
+          "combo_id": "purple+neutral",
+          "label_zh": "学术紫 + 中性灰",
+          "label_en": "Violet Purple + Neutral Gray",
+          "hexes": [
+            "#5D3A9B",
+            "#EFEFEF"
+          ],
+          "count": 240,
+          "share_pct": 12.01,
+          "colorblind_safe_rate": 99.17
+        },
+        {
+          "combo_id": "blue+red+neutral",
+          "label_zh": "学术蓝 + 警示红 + 中性灰",
+          "label_en": "Academic Blue + Crimson Red + Neutral Gray",
+          "hexes": [
+            "#2E86AB",
+            "#FA8071",
+            "#E9E9E9"
+          ],
+          "count": 162,
+          "share_pct": 8.11,
+          "colorblind_safe_rate": 86.42
+        },
+        {
+          "combo_id": "orange+neutral",
+          "label_zh": "琥珀橙 + 中性灰",
+          "label_en": "Amber Orange + Neutral Gray",
+          "hexes": [
+            "#A09386",
+            "#ECECEB"
+          ],
+          "count": 155,
+          "share_pct": 7.76,
+          "colorblind_safe_rate": 98.71
+        },
+        {
+          "combo_id": "blue+orange+neutral",
+          "label_zh": "学术蓝 + 琥珀橙 + 中性灰",
+          "label_en": "Academic Blue + Amber Orange + Neutral Gray",
+          "hexes": [
+            "#1F77B4",
+            "#FF7F0E",
+            "#424242"
+          ],
+          "count": 133,
+          "share_pct": 6.66,
+          "colorblind_safe_rate": 100.0
+        },
+        {
+          "combo_id": "green+neutral",
+          "label_zh": "学术绿 + 中性灰",
+          "label_en": "Forest Green + Neutral Gray",
+          "hexes": [
+            "#92C37F",
+            "#E5E5E5"
+          ],
+          "count": 115,
+          "share_pct": 5.76,
+          "colorblind_safe_rate": 68.7
+        },
+        {
+          "combo_id": "blue+orange",
+          "label_zh": "学术蓝 + 琥珀橙",
+          "label_en": "Academic Blue + Amber Orange",
+          "hexes": [
+            "#1F77B4",
+            "#FF7F0E"
+          ],
+          "count": 83,
+          "share_pct": 4.15,
+          "colorblind_safe_rate": 92.77
+        }
+      ],
+      "strokes": {
+        "vector_stroke_figures": 1649,
+        "vector_stroke_pct": 82.53,
+        "total_strokes_analyzed": 662628,
+        "p25_pt": 0.17,
+        "median_pt": 0.28,
+        "p75_pt": 0.4,
+        "mean_pt": 0.33,
+        "dashed_figure_pct": 47.91,
+        "dashed_stroke_pct": 2.99,
+        "width_buckets": [
+          {
+            "key": "hairline",
+            "label_zh": "细线 (<0.6pt)",
+            "label_en": "Hairline (<0.6pt)",
+            "count": 591146,
+            "share_pct": 89.21
+          },
+          {
+            "key": "standard",
+            "label_zh": "标准线 (0.6-1.2pt)",
+            "label_en": "Standard (0.6-1.2pt)",
+            "count": 69509,
+            "share_pct": 10.49
+          },
+          {
+            "key": "medium",
+            "label_zh": "加粗线 (1.2-2.0pt)",
+            "label_en": "Medium (1.2-2.0pt)",
+            "count": 1811,
+            "share_pct": 0.27
+          },
+          {
+            "key": "heavy",
+            "label_zh": "粗线 (>2.0pt)",
+            "label_en": "Heavy (>2.0pt)",
+            "count": 162,
+            "share_pct": 0.02
+          }
+        ]
+      }
+    }
+  }
+}

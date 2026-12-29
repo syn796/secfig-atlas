@@ -1,0 +1,80 @@
+name: GitHub Pages
+
+on:
+  push:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: 打包公开站点文件
+        shell: bash
+        run: |
+          mkdir _site
+          cp index.html venues.html charts.html _site/
+          cp -r web data docs _site/
+          if [ -d assets ]; then
+            cp -r assets _site/
+          fi
+
+          # 仅清理发布副本，保留索引引用的缩略图和预览图。
+          uv run --locked --no-dev python - <<'PY'
+          import json
+          from pathlib import Path
+
+          site = Path("_site")
+          figures = json.loads((site / "data/figures.json").read_text(encoding="utf-8-sig"))["figures"]
+          images = {Path(item[key]) for item in figures for key in ("thumb_path", "preview_path")}
+          for path in site.rglob("*"):
+              relative = path.relative_to(site)
+              if path.is_symlink():
+                  path.unlink()
+              elif path.is_file() and (
+                  ".cache" in relative.parts
+                  or path.suffix.lower() in {".jsonl", ".pdf"}
+                  or (relative.parts[:2] in {("assets", "thumbs"), ("assets", "previews")} and relative not in images)
+              ):
+                  path.unlink()
+          PY
+      - name: 校验实际发布包
+        working-directory: _site
+        run: uv run --locked --no-dev python ../scripts/validate_data.py --allow-remote-assets
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

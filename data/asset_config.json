@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "hf_repo_id": "nysnys/secfig-atlas-assets",
+  "revision": "main",
+  "default_mode": "auto",
+  "endpoints": {
+    "hf": "https://huggingface.co",
+    "mirror": "https://hf-mirror.com"
+  },
+  "bundle_path": "bundles/secfig-atlas-thumbs.tar.gz",
+  "manifest_path": "manifest.json",
+  "total_files": 8994
+}

@@ -1,0 +1,146 @@
+# SecFig Atlas 技术架构
+
+[中文首页](../README.md) · [English](README.en.md) · [图片政策](IMAGES_POLICY.md) · [贡献指南](../CONTRIBUTING.md)
+
+Python 管线以论文为输入，以单张配图为检索单位。浏览器只读取静态索引、WebP 和蓝图模板。论文的裁切结果保留为位图参考，工坊从独立的矢量模板生成可编辑源码。两者通过图式、色板和参考图关联。
+
+## 从论文到蓝图
+
+```mermaid
+flowchart TB
+    A["USENIX Security、NDSS、PoPETs、IACR ePrint"] --> C["多源开放获取采集"]
+    B["DBLP 书目与 OpenAlex、Semantic Scholar、arXiv 线索"] --> C
+    C --> D["PaperRecord · papers.jsonl"]
+    D --> E{"核实版本与获取权限"}
+    E -->|待核| F["仅保留书目与原文入口"]
+    E -->|通过| G["本地 PDF 缓存"]
+    G --> H["PyMuPDF · 前 6 页定位并裁切 Figure 1–3"]
+    H --> I["质量过滤 · 色板提取 · 图式与栏宽标注"]
+    I --> J["感知哈希去重 · FigureItem"]
+    J --> K["GalleryIndex 与统计 JSON"]
+    J --> L["WebP 缩略图与预览图"]
+    K --> M{"逐图复核授权、署名和裁切"}
+    L --> M
+    M -->|待核| N["暂缓发布并排除对应资源"]
+    M -->|通过| O["静态蓝图画廊"]
+    O -->|参考图与配色| P["Blueprint Studio · 矢量工坊"]
+    Q["独立图式模板"] --> P
+    P --> R["SVG · Draw.io · TikZ · Mermaid"]
+    classDef review fill:#FFF4DE,stroke:#96661B,color:#51360E
+    classDef build fill:#EAF2FC,stroke:#315B8A,color:#17395E
+    classDef studio fill:#E7F6F3,stroke:#08796C,color:#094F47
+    class E,M review
+    class C,H,I,J build
+    class O,P,R studio
+```
+
+图中的两次权限核验由维护者负责。采集器返回的开放链接和脚本生成的 WebP 都是候选材料。发布前按[图片政策](IMAGES_POLICY.md)核对实际版本。一次构建可以从一篇论文得到零至三张图。
+
+## 1. 来源路由与断点续采
+
+[`pipeline/collect.py`](../pipeline/collect.py) 从 [`VENUE_CATALOG`](../pipeline/models.py) 读取 `oa`，由 `make_source` 分派请求。`tier` 标识项目中的来源分组，和获取路径分别维护。
+
+| 路径 | 实现 | 输入与输出 |
+| --- | --- | --- |
+| `native` | [USENIX](../pipeline/sources/usenix.py)、[NDSS](../pipeline/sources/ndss.py)、[PoPETs](../pipeline/sources/popets.py)、[IACR ePrint](../pipeline/sources/iacr.py) | 在官方议程、出版列表或预印本目录中定位论文，按来源补充作者、正文链接和可用的奖项或 Artifact 信息 |
+| `green_oa` | [`DBLPOASource`](../pipeline/sources/dblp_oa.py) | 以 `STREAMS` 约束 DBLP 系列与出版物简称，按年份取书目，再查询开放版本。IEEE S&P、ACM CCS、TIFS、TDSC、EuroS&P、ACSAC、RAID 和 AsiaCCS 共用此路径 |
+
+对有 DOI 的记录，解析器可以按 DOI 查询 OpenAlex。还缺 arXiv 标识时，会尝试 Semantic Scholar，再结合作者信息检索 arXiv。标题检索需要比对规范化题名和作者。找到的开放版可能与正式出版版编排不同，须针对实际文件核对图号。
+
+[`BaseSource`](../pipeline/sources/base.py) 复用异步 HTTP 客户端和 `RequestLimiter`，按主机安排请求间隔，对限流和部分临时错误退避重试。`HTMLSource` 将列表解析和详情补全分开。详情抓取失败时，列表中可用的书目仍可写入。没有全文地址的记录也可能计入采集数量。
+
+- 每行一个 UTF-8 `PaperRecord`。`paper_id` 由来源、年份和稳定短标识组成，续采跳过已见 ID。每写入一条就刷新输出。
+- 指定 `--years` 时，`--limit-per-venue` 是一个来源跨所选年份的总额，已保存的相应记录占用名额。多年份间分配额度，实际数量受可取得的记录限制。
+- 续采会检查已有文件，合并重复记录，处理写入中断造成的不完整末行。其他无效记录会报错。修改了解析规则后，若要重新核对旧记录，可写到另一份 JSONL 比较差异。
+- 构建器单独读取 JSONL 时，对同一 `paper_id` 采用首次出现的记录。`--max-papers` 在下载前限制不同论文数，遇到下载失败或零张合格图时不会自动补额。
+
+## 2. 缓存、定位与渲染
+
+[`pipeline/extractor.py`](../pipeline/extractor.py) 在默认目录 `.cache/pdfs/` 按 `<paper_id>.pdf` 查找缓存。命中带 `%PDF-` 文件头的缓存便直接复用，否则才访问 `pdf_url`。下载先写临时文件，检查文件头后替换目标。文件头检查无法验证版本、授权或全文完整性。
+
+`--concurrency` 默认值为 6，限制同时下载的 PDF 数量。下载结果按输入顺序返回，后续逐篇打开文档。单篇下载或解析失败会记录警告并跳过。换用新版本时，应先核对同名缓存或通过 `--cache-dir` 隔离该批次。
+
+| 步骤 | 规则与边界 |
+| --- | --- |
+| 找图注 | 读取前六页文本行及坐标，识别行首的 `Fig.` 或 `Figure` 编号，合并同一文本块的相邻续行。仅处理 1、2、3，每号最多保留一次，PDF 页码从 1 起算 |
+| 判断栏位 | 同高度并排图注优先分栏，跨中线的图注或附近图元可以扩大到通栏。以正文、表题和其他图注限定范围 |
+| 组装边界 | 先看图注上方，再看下方。合并相邻位图和矢量笔画，补入邻近短标签、坐标轴与图例 |
+| 渲染 | 通过 PyMuPDF 按区域渲染 RGB 图像，默认 `--dpi 220`。收紧留白，保存图注与图像占页面宽高的比例 |
+
+没有文本层的扫描稿不会自动 OCR。跨页图、特殊编号、密集子图和离主体较远的图例容易漏检。排查漏图时，先看实际版本的图注位置与文本层，再检查裁片尺寸。提高 DPI 无法补回没有识别到的图注。
+
+## 3. 筛选、标注与去重
+
+[`pipeline/curator.py`](../pipeline/curator.py) 在导出 WebP 前对原始裁片计算以下字段。
+
+| 输出 | 当前计算方式 | 解读 |
+| --- | --- | --- |
+| `quality_score` | 宽不足 280 px、高不足 160 px、宽高比超出 0.25–5.5、覆盖率低于 0.3%、通道对比度不足或疑似密集正文与表格时给零分并剔除。其余按像素量、对比度、覆盖率打分 | 估计预览可读性，不能据此评价论文质量 |
+| `category`、`secondary_categories`、`tags` | 图注关键词权重最高，其次为题名和摘要。宽高比辅助区分横向流程与纵向时序。取一个主类、至多两个次类，无命中时回落到 `system_arch` | 标签来自文本规则。默认类可能包含未识别的其他图式 |
+| `column_layout` | 有页面比例时，宽度不超过半页判为单栏。超过半页且高度达到 65% 判为整页，其余为双栏。缺少页面比例时按宽高比估计 | 用于查找近似版式，最终尺寸以投稿模板为准 |
+| `palette`、`dominant_hue` | 排除接近纸白和纯黑的像素，用中位切分法量化为最多五色。`ratio` 的分母是保留的前景采样像素数，主色系按同组占比求和 | 最常见的色系可能包含多个相近色值 |
+| `colorblind_safe` | 红色与绿色占比都至少为 3% 时为 `false` | 仅提示红绿共用风险，仍需检查文字对比度、线型和灰度打印 |
+| `reviewer_notes`、`suggested_tools` | 按主图式选择检查建议和绘图工具，另按宽高比和配色追加提示 | 项目生成的读图提示，与论文同行评审记录无关 |
+
+`FigureDeduplicator` 在单次构建中比较 dHash 和宽高比。两个哈希相差至多 3 位，且宽高比之差不超过两者较小值的 8% 时，保留先出现的图。因此输入顺序会影响重复版本的选择。准备复现实验时应保留输入顺序、论文版本、缓存来源和渲染参数。
+
+## 4. 数据契约与静态产物
+
+[`pipeline/models.py`](../pipeline/models.py) 定义共享模型，[`pipeline/build_index.py`](../pipeline/build_index.py) 负责序列化。以下均为默认路径。
+
+| 路径 | 内容 | 用途 |
+| --- | --- | --- |
+| `data/papers.jsonl` | `PaperRecord`，含 `paper_url`、可空的 `pdf_url`、`doi`、`oa_source`、摘要及可选学术信息 | 本地输入和来源核验 |
+| `.cache/pdfs/` | 以 `paper_id` 命名的临时 PDF | 仅限本地，禁止托管 |
+| `data/figures.json` | `GalleryIndex`，包含版本、UTC 时间、两项目录、总数与 `FigureItem` 列表 | 画廊入口 |
+| `data/stats.json` | 按来源、年份、主图式统计的配图数 | 汇总检查 |
+| `assets/thumbs/<venue>/<year>/<figure_id>.webp` | 宽度最多 640 px | 列表和网格 |
+| `assets/previews/<venue>/<year>/<figure_id>.webp` | 宽度最多 1600 px，原图较小时不放大 | 详情与对比 |
+
+`figure_id` 采用 `<paper_id>-fig<图号>`。`FigureItem` 继承与论文记录同名的字段，并加入页码、图号、图注、分类、色板和资源路径。`width`、`height` 是预览图的实际像素尺寸。`doi`、`oa_source` 不会自动作为独立字段进入条目。发布前须用 `paper_id` 回查并确认对外署名完整。
+
+`total_papers` 只计至少有一张保留图的不同论文，`total_figures` 等于 `figures` 的长度。按主类统计时每张图只计一次。按图式检索会匹配次类，因此筛选结果数可以高于同一主类的统计值。
+
+两份 JSON 各自通过临时文件替换。一次构建会重写索引，目录中未再引用的旧图片可能仍然存在。自定义输出时，图片路径相对于索引目录、缩略图目录与预览图目录的共同根目录。完整发布前应从干净的站点目录检查索引与实际文件，尤其要检查撤下图片的旧直链。
+
+## 5. 画廊与矢量工坊
+
+[`index.html`](../index.html) 加载 [`app.js`](../web/js/app.js)，后者请求 `./data/figures.json`。浏览器按相对路径访问资源，适用于 GitHub Pages 的项目子目录。
+
+- [`search.js`](../web/js/search.js) 规范化中英文文本，按空白拆词并要求全部词命中。主次图式均参与筛选，排序可选质量、年份或图号。查询参数保存筛选条件。
+- [`gallery.js`](../web/js/gallery.js) 渲染卡片、详情和双图对比。收藏以 `figure_id` 保存到浏览器本地。重新载入索引后，只恢复仍然存在的条目。
+- 顶栏通过 `window.SecFigApp.openStudio` 传入收藏集合，详情页传入当前图。页面按需加载 [`studio.js`](../web/js/studio.js)。模板与配图索引分开加载，因此无论文数据时也可使用已安装的离线模板。
+- [模板文件](../web/templates/blueprints.json) 以图式为键。工坊将系统名称、组件、信任边界和颜色替换到各格式源码中。手改后的格式保留为独立草稿，恢复模板后再同步。仅 SVG 支持浏览器内实时预览。参考图片不会自动转换成可编辑矢量节点。
+
+### 可选模型调用
+
+“AI 生成”模式支持 OpenAI、Anthropic、Gemini 和自定义 OpenAI 兼容服务。点击生成时，浏览器直接向所选端点发送摘要、模板参数、提示以及传入工坊的参考图元数据。参考信息包含图注、分类、标签、栏宽、宽高比、色板和读图建议。顶栏入口可能带入全部收藏，详情入口只带入当前图。请求中不附带论文 PDF 或预览图文件。
+
+结果只更新当前格式。使用者应核对可外发范围，在指定渲染器中检查源码和图中陈述。选择记住密钥时，工坊按服务商和端点将密钥明文保存在 `localStorage`，同源脚本可读取。离线模板不调用模型服务。
+
+## 6. 验证与发布
+
+在仓库根目录运行。第一次采集前可省略对缺失索引的检查。
+
+```sh
+uv sync --locked --group dev
+uv run pytest -q
+uv run python scripts/validate_data.py --allow-missing-data
+```
+
+生成索引后执行严格校验，再从本地 HTTP 服务检查前端。
+
+```sh
+uv run python scripts/validate_data.py
+uv run python -m http.server 8000 --bind 127.0.0.1
+```
+
+[校验脚本](../scripts/validate_data.py) 检查索引结构、配图总数、重复 ID 以及两种资源路径是否指向站内非空文件。存在蓝图文件时还会检查图式覆盖和模板字段。空画廊也可能通过。脚本没有逐张解码图片，也不重算 `total_papers` 或比对 `stats.json`。发布前还要打开图片检查裁切和署名，核对权利依据与统计口径。
+
+| 工作流 | 触发与行为 | 维护注意事项 |
+| --- | --- | --- |
+| [CI](../.github/workflows/ci.yml) | 推送或提交 PR 时运行测试和允许缺少索引的校验 | 适合尚未采集论文的工作副本 |
+| [Update gallery](../.github/workflows/update-gallery.yml) | 支持手动运行与月度调度。年份留空时使用上一完整年度。更新任务可以把 `papers.jsonl`、索引、统计和图片提交到分支，默认分支有新提交时可调用 Pages | 此处的年份默认值与本地 CLI 不同。现有检查会阻止旧图 ID 意外消失，未设置逐图版权审核 |
+| [GitHub Pages](../.github/workflows/pages.yml) | 从默认分支的目标版本打包 `index.html` 及 `web/`、`data/`、`assets/`、`docs/` 中符合条件的文件，校验 `_site/` 后部署 | 排除 PDF、JSONL、`.cache` 和符号链接。标准缩略图与预览图目录只打包索引引用的文件。仓库中已提交的 JSONL 仍对仓库读者可见 |
+
+在获取和展示范围获得确认前，暂停会自动提交或发布相关内容的更新任务。下架时通过单独审核的变更同步移除输入、条目和图片，按[下架流程](IMAGES_POLICY.md#下架与更正流程)检查旧直链，避免后续采集重新引入。

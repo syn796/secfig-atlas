@@ -1,0 +1,32 @@
+[project]
+name = "secfig-atlas"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "naniy", email = "shaoyinan2023@bupt.edu.cn" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.29.0",
+    "huggingface-hub>=2.8.0",
+    "imagehash>=5.0.3",
+    "lxml>=6.2.1",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "pymupdf>=2.3",
+]
+
+[project.scripts]
+secfig-atlas = "secfig_atlas:main"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]

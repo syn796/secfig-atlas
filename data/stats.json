@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-29T13:42:12.831417+00:00",
+  "total_figures": 4497,
+  "total_papers": 1605,
+  "by_paper_tier": {
+    "best_paper": 419,
+    "honorable_mention": 158,
+    "artifact_certified": 618,
+    "main_track": 3302
+  },
+  "by_venue_tier": {
+    "big4": 2755,
+    "top_specialized": 1082,
+    "preprint": 230,
+    "top_journal": 430
+  },
+  "by_venue": {
+    "usenix_sec": 975,
+    "acm_ccs": 630,
+    "ieee_sp": 507,
+    "ndss": 643,
+    "popets": 459,
+    "iacr_eprint": 230,
+    "ieee_tifs": 218,
+    "ieee_tdsc": 212,
+    "eurosp": 175,
+    "acsac": 200,
+    "raid": 118,
+    "asiaccs": 130
+  },
+  "by_year": {
+    "2025": 1206,
+    "2024": 1211,
+    "2026": 1515,
+    "2023": 502,
+    "2027": 63
+  },
+  "by_category": {
+    "empirical_measurement": 996,
+    "protocol_seq": 559,
+    "analysis_pipeline": 465,
+    "attack_flow": 492,
+    "system_arch": 1011,
+    "hardware_sidechannel": 122,
+    "llm_ai_sec": 577,
+    "threat_model": 275
+  },
+  "by_visual_pattern": {
+    "data_chart": 1998,
+    "framework": 699,
+    "pipeline": 574,
+    "conceptual": 551,
+    "sequence": 108,
+    "architecture": 529,
+    "taxonomy": 38
+  }
+}

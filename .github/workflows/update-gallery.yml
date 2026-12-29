@@ -1,0 +1,117 @@
+name: Update gallery
+
+on:
+  workflow_dispatch:
+    inputs:
+      venues:
+        description: "来源标识，多个用英文逗号分隔"
+        type: string
+        required: true
+        default: usenix_sec,ndss,ieee_sp,acm_ccs,popets,iacr_eprint
+      years:
+        description: "年份，多个用英文逗号分隔，留空使用上一完整年度"
+        type: string
+        required: false
+      limit_per_venue:
+        description: "每个来源在所选年份的累计篇数上限，含已采集论文"
+        type: number
+        required: true
+        default: 20
+  schedule:
+    - cron: "17 2 1 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-gallery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.commit.outputs.revision }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: 增量采集论文
+        env:
+          VENUES: ${{ inputs.venues }}
+          YEARS: ${{ inputs.years }}
+          LIMIT_PER_VENUE: ${{ inputs.limit_per_venue }}
+        run: |
+          if [[ -z "$YEARS" ]]; then
+            YEARS=$(( $(date -u +%Y) - 1 ))
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            uv run python -m pipeline.collect --venues "$VENUES" --years "$YEARS" \
+              --limit-per-venue "$LIMIT_PER_VENUE" --output data/papers.jsonl
+          else
+            # 采集器的上限包含历史记录，月更按来源各追加最多 20 篇。
+            for venue in usenix_sec ndss ieee_sp acm_ccs popets iacr_eprint; do
+              count=0
+              if [[ -s data/papers.jsonl ]]; then
+                count=$(jq -s --arg v "$venue" --argjson y "$YEARS" \
+                  '[.[] | select(.venue == $v and .year == $y)] | length' data/papers.jsonl)
+              fi
+              uv run python -m pipeline.collect --venues "$venue" --years "$YEARS" \
+                --limit-per-venue "$((count + 20))" --output data/papers.jsonl
+            done
+          fi
+      - name: 重建索引并校验
+        run: |
+          git add -- data/papers.jsonl
+          if ! git diff --cached --quiet || [[ ! -f data/figures.json || ! -f data/stats.json ]]; then
+            uv run python -m pipeline.build_index --input data/papers.jsonl --output data/figures.json
+          fi
+          uv run python scripts/validate_data.py
+      - name: 防止下载失败导致已有配图丢失
+        shell: python
+        run: |
+          import json
+          import subprocess
+          from pathlib import Path
+
+          def figure_ids(content):
+              return {item["figure_id"] for item in json.loads(content)["figures"]}
+
+          if subprocess.check_output(["git", "ls-files", "--", "data/figures.json"]):
+              previous = subprocess.check_output(["git", "show", "HEAD:data/figures.json"])
+              missing = figure_ids(previous) - figure_ids(Path("data/figures.json").read_bytes())
+              if missing:
+                  raise SystemExit(f"重建后缺少 {len(missing)} 张旧图，已停止提交。示例 {sorted(missing)[:5]}")
+      - name: 仅提交画廊数据和图片
+        id: commit
+        run: |
+          git add -- data/figures.json data/stats.json
+          for dir in assets/thumbs assets/previews; do
+            if [[ -d "$dir" ]]; then git add -- "$dir"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "没有新增或变更的数据。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "更新 SecFig Atlas 画廊数据"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # 机器人推送不会触发普通 push 工作流，直接部署已提交的版本。
+  pages:
+    needs: update
+    if: needs.update.outputs.revision != '' && github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      revision: ${{ needs.update.outputs.revision }}

@@ -1,0 +1,25 @@
+# Python 与 uv 虚拟环境
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# 原始下载的 PDF 缓存（不提交到 Git 仓库，保护版权并控制仓库体积）
+.cache/
+raw_pdfs/
+*.pdf
+
+# 配图 WebP 资产（托管于 Hugging Face Datasets: nysnys/secfig-atlas-assets，本地按需保留或 pull）
+assets/thumbs/
+
+# 个人论文图表试画目录（仅留本地，不提交到 Git 仓库）
+reports/paper-chart-studio-trial/
+
+# 操作系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

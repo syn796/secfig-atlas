@@ -1,0 +1,1269 @@
+{
+  "total_figures": 4497,
+  "analyzed_figures": 4497,
+  "skipped_figures": 0,
+  "vector_text_count": 3645,
+  "raster_or_outlined_count": 852,
+  "vector_text_pct": 81.05,
+  "top_fonts": [
+    {
+      "family": "Times / Nimbus Roman",
+      "count": 1058,
+      "share_pct": 29.03
+    },
+    {
+      "family": "Helvetica / Arial",
+      "count": 711,
+      "share_pct": 19.51
+    },
+    {
+      "family": "DejaVu / Matplotlib Sans",
+      "count": 621,
+      "share_pct": 17.04
+    },
+    {
+      "family": "Other",
+      "count": 344,
+      "share_pct": 9.44
+    },
+    {
+      "family": "Linux Libertine / Biolinum",
+      "count": 307,
+      "share_pct": 8.42
+    },
+    {
+      "family": "Calibri / Segoe UI",
+      "count": 230,
+      "share_pct": 6.31
+    },
+    {
+      "family": "Computer Modern (LaTeX)",
+      "count": 170,
+      "share_pct": 4.66
+    },
+    {
+      "family": "Monospace / Code",
+      "count": 98,
+      "share_pct": 2.69
+    },
+    {
+      "family": "Math / Symbol",
+      "count": 69,
+      "share_pct": 1.89
+    },
+    {
+      "family": "Liberation / Noto Sans",
+      "count": 37,
+      "share_pct": 1.02
+    }
+  ],
+  "median_size_distribution_pt": {
+    "<6": 1597,
+    "[6,8)": 1468,
+    "[8,10)": 532,
+    "[10,12)": 45,
+    ">=12": 3
+  },
+  "by_venue": {
+    "usenix_sec": {
+      "total_figures": 975,
+      "analyzed_figures": 975,
+      "skipped_figures": 0,
+      "vector_text_count": 817,
+      "raster_or_outlined_count": 158,
+      "vector_text_pct": 83.79,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 317,
+          "share_pct": 38.8
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 152,
+          "share_pct": 18.6
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 122,
+          "share_pct": 14.93
+        },
+        {
+          "family": "Other",
+          "count": 87,
+          "share_pct": 10.65
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 49,
+          "share_pct": 6.0
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 40,
+          "share_pct": 4.9
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 35,
+          "share_pct": 4.28
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 9,
+          "share_pct": 1.1
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 3,
+          "share_pct": 0.37
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 3,
+          "share_pct": 0.37
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 324,
+        "[6,8)": 338,
+        "[8,10)": 140,
+        "[10,12)": 15,
+        ">=12": 0
+      }
+    },
+    "acm_ccs": {
+      "total_figures": 630,
+      "analyzed_figures": 630,
+      "skipped_figures": 0,
+      "vector_text_count": 544,
+      "raster_or_outlined_count": 86,
+      "vector_text_pct": 86.35,
+      "top_fonts": [
+        {
+          "family": "Helvetica / Arial",
+          "count": 122,
+          "share_pct": 22.43
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 110,
+          "share_pct": 20.22
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 91,
+          "share_pct": 16.73
+        },
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 76,
+          "share_pct": 13.97
+        },
+        {
+          "family": "Other",
+          "count": 58,
+          "share_pct": 10.66
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 34,
+          "share_pct": 6.25
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 20,
+          "share_pct": 3.68
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 15,
+          "share_pct": 2.76
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 9,
+          "share_pct": 1.65
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 9,
+          "share_pct": 1.65
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 265,
+        "[6,8)": 221,
+        "[8,10)": 53,
+        "[10,12)": 4,
+        ">=12": 1
+      }
+    },
+    "ieee_sp": {
+      "total_figures": 507,
+      "analyzed_figures": 507,
+      "skipped_figures": 0,
+      "vector_text_count": 433,
+      "raster_or_outlined_count": 74,
+      "vector_text_pct": 85.4,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 129,
+          "share_pct": 29.79
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 92,
+          "share_pct": 21.25
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 86,
+          "share_pct": 19.86
+        },
+        {
+          "family": "Other",
+          "count": 49,
+          "share_pct": 11.32
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 28,
+          "share_pct": 6.47
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 20,
+          "share_pct": 4.62
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 12,
+          "share_pct": 2.77
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 8,
+          "share_pct": 1.85
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 7,
+          "share_pct": 1.62
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 2,
+          "share_pct": 0.46
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 211,
+        "[6,8)": 150,
+        "[8,10)": 64,
+        "[10,12)": 7,
+        ">=12": 1
+      }
+    },
+    "ndss": {
+      "total_figures": 643,
+      "analyzed_figures": 643,
+      "skipped_figures": 0,
+      "vector_text_count": 549,
+      "raster_or_outlined_count": 94,
+      "vector_text_pct": 85.38,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 199,
+          "share_pct": 36.25
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 123,
+          "share_pct": 22.4
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 95,
+          "share_pct": 17.3
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 47,
+          "share_pct": 8.56
+        },
+        {
+          "family": "Other",
+          "count": 37,
+          "share_pct": 6.74
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 19,
+          "share_pct": 3.46
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 15,
+          "share_pct": 2.73
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 11,
+          "share_pct": 2.0
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 3,
+          "share_pct": 0.55
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 237,
+        "[6,8)": 227,
+        "[8,10)": 79,
+        "[10,12)": 6,
+        ">=12": 0
+      }
+    },
+    "popets": {
+      "total_figures": 459,
+      "analyzed_figures": 459,
+      "skipped_figures": 0,
+      "vector_text_count": 308,
+      "raster_or_outlined_count": 151,
+      "vector_text_pct": 67.1,
+      "top_fonts": [
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 139,
+          "share_pct": 45.13
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 43,
+          "share_pct": 13.96
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 40,
+          "share_pct": 12.99
+        },
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 33,
+          "share_pct": 10.71
+        },
+        {
+          "family": "Other",
+          "count": 14,
+          "share_pct": 4.55
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 12,
+          "share_pct": 3.9
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 10,
+          "share_pct": 3.25
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 10,
+          "share_pct": 3.25
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 4,
+          "share_pct": 1.3
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 3,
+          "share_pct": 0.97
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 132,
+        "[6,8)": 143,
+        "[8,10)": 32,
+        "[10,12)": 1,
+        ">=12": 0
+      }
+    },
+    "iacr_eprint": {
+      "total_figures": 230,
+      "analyzed_figures": 230,
+      "skipped_figures": 0,
+      "vector_text_count": 175,
+      "raster_or_outlined_count": 55,
+      "vector_text_pct": 76.09,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 59,
+          "share_pct": 33.71
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 35,
+          "share_pct": 20.0
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 22,
+          "share_pct": 12.57
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 20,
+          "share_pct": 11.43
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 13,
+          "share_pct": 7.43
+        },
+        {
+          "family": "Other",
+          "count": 11,
+          "share_pct": 6.29
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 11,
+          "share_pct": 6.29
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 4,
+          "share_pct": 2.29
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 59,
+        "[6,8)": 71,
+        "[8,10)": 43,
+        "[10,12)": 2,
+        ">=12": 0
+      }
+    },
+    "ieee_tifs": {
+      "total_figures": 218,
+      "analyzed_figures": 218,
+      "skipped_figures": 0,
+      "vector_text_count": 166,
+      "raster_or_outlined_count": 52,
+      "vector_text_pct": 76.15,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 76,
+          "share_pct": 45.78
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 26,
+          "share_pct": 15.66
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 23,
+          "share_pct": 13.86
+        },
+        {
+          "family": "Other",
+          "count": 14,
+          "share_pct": 8.43
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 14,
+          "share_pct": 8.43
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 12,
+          "share_pct": 7.23
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 1,
+          "share_pct": 0.6
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 71,
+        "[6,8)": 54,
+        "[8,10)": 39,
+        "[10,12)": 2,
+        ">=12": 0
+      }
+    },
+    "ieee_tdsc": {
+      "total_figures": 212,
+      "analyzed_figures": 212,
+      "skipped_figures": 0,
+      "vector_text_count": 176,
+      "raster_or_outlined_count": 36,
+      "vector_text_pct": 83.02,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 59,
+          "share_pct": 33.52
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 40,
+          "share_pct": 22.73
+        },
+        {
+          "family": "Other",
+          "count": 29,
+          "share_pct": 16.48
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 24,
+          "share_pct": 13.64
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 12,
+          "share_pct": 6.82
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 6,
+          "share_pct": 3.41
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 5,
+          "share_pct": 2.84
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 1,
+          "share_pct": 0.57
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 72,
+        "[6,8)": 75,
+        "[8,10)": 28,
+        "[10,12)": 1,
+        ">=12": 0
+      }
+    },
+    "eurosp": {
+      "total_figures": 175,
+      "analyzed_figures": 175,
+      "skipped_figures": 0,
+      "vector_text_count": 129,
+      "raster_or_outlined_count": 46,
+      "vector_text_pct": 73.71,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 44,
+          "share_pct": 34.11
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 31,
+          "share_pct": 24.03
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 20,
+          "share_pct": 15.5
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 11,
+          "share_pct": 8.53
+        },
+        {
+          "family": "Other",
+          "count": 7,
+          "share_pct": 5.43
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 4,
+          "share_pct": 3.1
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 4,
+          "share_pct": 3.1
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 3,
+          "share_pct": 2.33
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 3,
+          "share_pct": 2.33
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 2,
+          "share_pct": 1.55
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 53,
+        "[6,8)": 44,
+        "[8,10)": 27,
+        "[10,12)": 5,
+        ">=12": 0
+      }
+    },
+    "acsac": {
+      "total_figures": 200,
+      "analyzed_figures": 200,
+      "skipped_figures": 0,
+      "vector_text_count": 155,
+      "raster_or_outlined_count": 45,
+      "vector_text_pct": 77.5,
+      "top_fonts": [
+        {
+          "family": "Helvetica / Arial",
+          "count": 41,
+          "share_pct": 26.45
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 38,
+          "share_pct": 24.52
+        },
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 36,
+          "share_pct": 23.23
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 15,
+          "share_pct": 9.68
+        },
+        {
+          "family": "Other",
+          "count": 13,
+          "share_pct": 8.39
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 6,
+          "share_pct": 3.87
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 4,
+          "share_pct": 2.58
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 1,
+          "share_pct": 0.65
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 1,
+          "share_pct": 0.65
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 82,
+        "[6,8)": 62,
+        "[8,10)": 10,
+        "[10,12)": 1,
+        ">=12": 0
+      }
+    },
+    "raid": {
+      "total_figures": 118,
+      "analyzed_figures": 118,
+      "skipped_figures": 0,
+      "vector_text_count": 95,
+      "raster_or_outlined_count": 23,
+      "vector_text_pct": 80.51,
+      "top_fonts": [
+        {
+          "family": "Helvetica / Arial",
+          "count": 26,
+          "share_pct": 27.37
+        },
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 15,
+          "share_pct": 15.79
+        },
+        {
+          "family": "Other",
+          "count": 14,
+          "share_pct": 14.74
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 10,
+          "share_pct": 10.53
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 9,
+          "share_pct": 9.47
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 9,
+          "share_pct": 9.47
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 6,
+          "share_pct": 6.32
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 4,
+          "share_pct": 4.21
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 2,
+          "share_pct": 2.11
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 44,
+        "[6,8)": 39,
+        "[8,10)": 11,
+        "[10,12)": 1,
+        ">=12": 0
+      }
+    },
+    "asiaccs": {
+      "total_figures": 130,
+      "analyzed_figures": 130,
+      "skipped_figures": 0,
+      "vector_text_count": 98,
+      "raster_or_outlined_count": 32,
+      "vector_text_pct": 75.38,
+      "top_fonts": [
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 25,
+          "share_pct": 25.51
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 22,
+          "share_pct": 22.45
+        },
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 15,
+          "share_pct": 15.31
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 13,
+          "share_pct": 13.27
+        },
+        {
+          "family": "Other",
+          "count": 11,
+          "share_pct": 11.22
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 8,
+          "share_pct": 8.16
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 2,
+          "share_pct": 2.04
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 2,
+          "share_pct": 2.04
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 47,
+        "[6,8)": 44,
+        "[8,10)": 6,
+        "[10,12)": 0,
+        ">=12": 1
+      }
+    }
+  },
+  "by_visual_pattern": {
+    "data_chart": {
+      "total_figures": 1998,
+      "analyzed_figures": 1998,
+      "skipped_figures": 0,
+      "vector_text_count": 1741,
+      "raster_or_outlined_count": 257,
+      "vector_text_pct": 87.14,
+      "top_fonts": [
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 590,
+          "share_pct": 33.89
+        },
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 435,
+          "share_pct": 24.99
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 257,
+          "share_pct": 14.76
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 144,
+          "share_pct": 8.27
+        },
+        {
+          "family": "Other",
+          "count": 131,
+          "share_pct": 7.52
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 118,
+          "share_pct": 6.78
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 25,
+          "share_pct": 1.44
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 20,
+          "share_pct": 1.15
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 13,
+          "share_pct": 0.75
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 8,
+          "share_pct": 0.46
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 920,
+        "[6,8)": 603,
+        "[8,10)": 206,
+        "[10,12)": 11,
+        ">=12": 1
+      }
+    },
+    "framework": {
+      "total_figures": 699,
+      "analyzed_figures": 699,
+      "skipped_figures": 0,
+      "vector_text_count": 540,
+      "raster_or_outlined_count": 159,
+      "vector_text_pct": 77.25,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 177,
+          "share_pct": 32.78
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 137,
+          "share_pct": 25.37
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 75,
+          "share_pct": 13.89
+        },
+        {
+          "family": "Other",
+          "count": 67,
+          "share_pct": 12.41
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 39,
+          "share_pct": 7.22
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 18,
+          "share_pct": 3.33
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 8,
+          "share_pct": 1.48
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 8,
+          "share_pct": 1.48
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 8,
+          "share_pct": 1.48
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 3,
+          "share_pct": 0.56
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 196,
+        "[6,8)": 265,
+        "[8,10)": 70,
+        "[10,12)": 9,
+        ">=12": 0
+      }
+    },
+    "pipeline": {
+      "total_figures": 574,
+      "analyzed_figures": 574,
+      "skipped_figures": 0,
+      "vector_text_count": 444,
+      "raster_or_outlined_count": 130,
+      "vector_text_pct": 77.35,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 145,
+          "share_pct": 32.66
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 111,
+          "share_pct": 25.0
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 55,
+          "share_pct": 12.39
+        },
+        {
+          "family": "Other",
+          "count": 55,
+          "share_pct": 12.39
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 26,
+          "share_pct": 5.86
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 25,
+          "share_pct": 5.63
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 10,
+          "share_pct": 2.25
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 7,
+          "share_pct": 1.58
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 6,
+          "share_pct": 1.35
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 4,
+          "share_pct": 0.9
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 149,
+        "[6,8)": 217,
+        "[8,10)": 72,
+        "[10,12)": 6,
+        ">=12": 0
+      }
+    },
+    "conceptual": {
+      "total_figures": 551,
+      "analyzed_figures": 551,
+      "skipped_figures": 0,
+      "vector_text_count": 409,
+      "raster_or_outlined_count": 142,
+      "vector_text_pct": 74.23,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 140,
+          "share_pct": 34.23
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 93,
+          "share_pct": 22.74
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 44,
+          "share_pct": 10.76
+        },
+        {
+          "family": "Other",
+          "count": 43,
+          "share_pct": 10.51
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 33,
+          "share_pct": 8.07
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 31,
+          "share_pct": 7.58
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 9,
+          "share_pct": 2.2
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 7,
+          "share_pct": 1.71
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 7,
+          "share_pct": 1.71
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 2,
+          "share_pct": 0.49
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 156,
+        "[6,8)": 159,
+        "[8,10)": 80,
+        "[10,12)": 14,
+        ">=12": 0
+      }
+    },
+    "sequence": {
+      "total_figures": 108,
+      "analyzed_figures": 108,
+      "skipped_figures": 0,
+      "vector_text_count": 84,
+      "raster_or_outlined_count": 24,
+      "vector_text_pct": 77.78,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 24,
+          "share_pct": 28.57
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 18,
+          "share_pct": 21.43
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 12,
+          "share_pct": 14.29
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 9,
+          "share_pct": 10.71
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 8,
+          "share_pct": 9.52
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 6,
+          "share_pct": 7.14
+        },
+        {
+          "family": "Other",
+          "count": 4,
+          "share_pct": 4.76
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 2,
+          "share_pct": 2.38
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 1,
+          "share_pct": 1.19
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 22,
+        "[6,8)": 46,
+        "[8,10)": 15,
+        "[10,12)": 1,
+        ">=12": 0
+      }
+    },
+    "architecture": {
+      "total_figures": 529,
+      "analyzed_figures": 529,
+      "skipped_figures": 0,
+      "vector_text_count": 394,
+      "raster_or_outlined_count": 135,
+      "vector_text_pct": 74.48,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 124,
+          "share_pct": 31.47
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 95,
+          "share_pct": 24.11
+        },
+        {
+          "family": "Other",
+          "count": 41,
+          "share_pct": 10.41
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 41,
+          "share_pct": 10.41
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 28,
+          "share_pct": 7.11
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 18,
+          "share_pct": 4.57
+        },
+        {
+          "family": "Monospace / Code",
+          "count": 17,
+          "share_pct": 4.31
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 13,
+          "share_pct": 3.3
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 11,
+          "share_pct": 2.79
+        },
+        {
+          "family": "Liberation / Noto Sans",
+          "count": 6,
+          "share_pct": 1.52
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 137,
+        "[6,8)": 168,
+        "[8,10)": 84,
+        "[10,12)": 4,
+        ">=12": 1
+      }
+    },
+    "taxonomy": {
+      "total_figures": 38,
+      "analyzed_figures": 38,
+      "skipped_figures": 0,
+      "vector_text_count": 33,
+      "raster_or_outlined_count": 5,
+      "vector_text_pct": 86.84,
+      "top_fonts": [
+        {
+          "family": "Times / Nimbus Roman",
+          "count": 13,
+          "share_pct": 39.39
+        },
+        {
+          "family": "Linux Libertine / Biolinum",
+          "count": 6,
+          "share_pct": 18.18
+        },
+        {
+          "family": "Helvetica / Arial",
+          "count": 6,
+          "share_pct": 18.18
+        },
+        {
+          "family": "Other",
+          "count": 3,
+          "share_pct": 9.09
+        },
+        {
+          "family": "Calibri / Segoe UI",
+          "count": 2,
+          "share_pct": 6.06
+        },
+        {
+          "family": "Computer Modern (LaTeX)",
+          "count": 1,
+          "share_pct": 3.03
+        },
+        {
+          "family": "Math / Symbol",
+          "count": 1,
+          "share_pct": 3.03
+        },
+        {
+          "family": "DejaVu / Matplotlib Sans",
+          "count": 1,
+          "share_pct": 3.03
+        }
+      ],
+      "median_size_distribution_pt": {
+        "<6": 17,
+        "[6,8)": 10,
+        "[8,10)": 5,
+        "[10,12)": 0,
+        ">=12": 1
+      }
+    }
+  }
+}

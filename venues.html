@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SecFig Atlas · 安全顶会论文结构与篇幅解剖台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231e60d2' d='M1 8 16 0l15 8-15 8zm0 4 15 8 15-8v5l-15 8-15-8zm0 9 15 8 15-8v4l-15 7-15-7z'/%3E%3C/svg%3E">
+  <script>
+    // 首屏绘制前沿用画廊的主题，隐私模式下使用默认配色。
+    try {
+      if (localStorage.getItem('secfig.theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./web/styles/main.css">
+  <link rel="stylesheet" href="./web/styles/venues.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>
+      </symbol>
+      <symbol id="i-pages" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h5"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 17v-5m6 5V5m6 12V9" stroke-width="2"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.5L5 21V4.5A1.5 1.5 0 0 1 6.5 3Z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.5 14.2A9.6 9.6 0 0 1 9.8 2.5a9.6 9.6 0 1 0 11.7 11.7Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 20V4L3 8m14-4v16l4-4"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m0-9H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></symbol>
+      <symbol id="i-award" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 1 1-10 0V4Zm0 1H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-5 1h10"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.72 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.96c.85 0 1.71.12 2.5.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.42.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></symbol>
+      <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="masthead">
+    <div class="wrap topbar">
+      <a class="brand" href="./index.html" aria-label="SecFig Atlas">
+        <svg width="36" height="38" viewBox="0 0 36 38" aria-hidden="true">
+          <path fill="currentColor" d="M1 10 18 1l17 9-17 9zM1 14l17 9 17-9v5l-17 9-17-9z"/>
+          <path fill="var(--logo-base)" d="m1 23 17 9 17-9v5l-17 9-17-9z"/>
+          <path fill="white" d="m11 10 7-3.7 7 3.7-7 3.7z"/>
+        </svg>
+        <span>SecFig <b>Atlas</b></span>
+      </a>
+      <nav aria-label="主导航" id="tabs">
+        <a href="./index.html"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-en="Gallery">配图画廊</span></a>
+        <a href="./venues.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-pages"/></svg><span data-en="Venue Anatomy">会议结构解剖</span></a>
+        <a href="./charts.html"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span data-en="Chart studio">数据图形化工坊</span></a>
+        <a href="./index.html?saved=1"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span data-en="References">我的参考</span></a>
+      </nav>
+      <div class="tools">
+        <button class="plain" id="language" type="button"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>EN</span></button>
+        <button class="plain square" id="theme" type="button" aria-label="切换主题"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        <a class="star-pill topbar-star" href="https://github.com/syn796/secfig-atlas" target="_blank" rel="noopener noreferrer" title="Star syn796/secfig-atlas on GitHub">
+          <svg class="icon star-icon" aria-hidden="true"><use href="#i-star"/></svg>
+          <span class="star-label" data-en="Star">点个 Star</span>
+          <span class="star-count" data-star-count hidden></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <p class="eyebrow" lang="en">Security Paper Anatomy</p>
+          <h1 data-en="Paper Structure &amp; Length by Venue">安全顶会论文结构与篇幅解剖台</h1>
+          <p id="summary" data-en="Compare paper length, section order and page allocation across venues.">对比各会议的论文篇幅、章节顺序与正文分配。</p>
+          <dl class="stats" aria-live="polite" aria-atomic="true" hidden>
+            <div><dt data-en="Papers analyzed">分析论文</dt><dd id="total-papers"></dd></div>
+            <div><dt data-en="Venues">覆盖会议与期刊</dt><dd id="total-venues"></dd></div>
+            <div hidden><dt data-en="Figures indexed">收录配图</dt><dd id="total-figures"></dd></div>
+          </dl>
+          <div class="repo-actions">
+            <a class="repo-pill" href="https://github.com/syn796/secfig-atlas" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+              <span data-en="GitHub Repo">GitHub 仓库</span>
+              <svg class="icon arrow-ur" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- 双栏稿件的轴测分层图。投影、标注线与纸张共用坐标。 -->
+        <svg class="blueprint" viewBox="0 0 540 244" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sheet" x2=".75" y2="1">
+              <stop stop-color="var(--glass-top)"/><stop offset="1" stop-color="var(--glass-bottom)"/>
+            </linearGradient>
+            <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+              <path d="M0 5 5 0" stroke="currentColor" stroke-width=".9"/>
+            </pattern>
+            <g id="leaf" stroke="currentColor" stroke-linejoin="round">
+              <path d="M72 92l194 99 184-66v5l-184 66-194-99Z" fill="var(--glass-side)"/>
+              <path d="M72 92l184-66 194 99-184 66Z" fill="url(#sheet)" stroke-width="1.4"/>
+              <path d="M266 191v5"/>
+            </g>
+            <path id="lines" d="M0 0h72M0 6h70M0 12h72M0 18h67M0 24h72M0 30h43" stroke="currentColor" stroke-width="2.5" opacity=".62"/>
+            <path id="cross" d="M-6 0H6M0-6V6" stroke="currentColor"/>
+          </defs>
+          <g stroke="currentColor" stroke-width=".8" opacity=".62">
+            <path d="M18 111 303 9m-111 210 307-112M25 68l296 151M200 101l236 121M222 9l278 141" stroke-dasharray="4 4"/>
+            <path d="M72 105v65m194 32v33m184-92v49M52 137l194 99m-194-104v10m194 89v10M356 26h142m-93 10h93"/>
+            <use href="#cross" x="72" y="40"/><use href="#cross" x="158" y="195"/><use href="#cross" x="498" y="193"/>
+          </g>
+          <use href="#leaf" y="31"/><use href="#leaf" y="16"/>
+          <use href="#leaf"/>
+          <g transform="matrix(1 -.36 .94 .48 72 92)">
+            <path d="M12 11h160v183H12zM92 66v126" stroke="currentColor" stroke-dasharray="4 3" opacity=".48"/>
+            <path d="M31 25h122M50 37h84" stroke="var(--accent)" stroke-width="7"/>
+            <path d="M58 51h68M14 116h45m38 24h48" stroke="currentColor" stroke-width="5"/>
+            <use href="#lines" x="14" y="69"/><use href="#lines" x="14" y="129"/>
+            <use href="#lines" x="98" y="152"/>
+            <path d="M14 171h72m-72 6h72m-72 6h47" stroke="currentColor" stroke-width="2.5" opacity=".62"/>
+            <rect x="98" y="65" width="72" height="59" rx="2" fill="url(#hatch)" stroke="currentColor"/>
+            <path d="M110 114V95h10v19zm19 0V83h10v31zm19 0V73h10v41z" fill="var(--accent)"/>
+          </g>
+          <g stroke="currentColor" stroke-width="1.2">
+            <path d="M251 71l74-27h69m-84 50 65-23h77m-65 61 48-17h67M222 121l-95 38H36"/>
+            <g fill="var(--glass-top)" stroke-width="2">
+              <circle cx="251" cy="71" r="3.5"/><circle cx="310" cy="94" r="3.5"/>
+              <circle cx="387" cy="132" r="3.5"/><circle cx="222" cy="121" r="3.5"/>
+            </g>
+          </g>
+          <g fill="currentColor" font-size="13" font-weight="600">
+            <text x="402" y="48">§ 01</text><text x="460" y="75">FIG.</text>
+            <text x="504" y="119">§ 03</text><text x="36" y="152">§ 02</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <div class="wrap workspace">
+      <section class="empty" id="state" aria-live="polite">
+        <svg class="empty-art" viewBox="0 0 112 76" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 67h104M12 15h10m-5-5v10m72 4h12m-6-6v12" stroke-dasharray="3 2"/>
+          <path d="M26 18h39v49H26z" fill="var(--tint)"/>
+          <path d="M36 8h36l12 12v47H36z" fill="var(--surface)"/>
+          <path d="M72 8v12h12M45 21h17M45 28h30M45 35h22"/>
+          <path d="M45 56v-7h6v7zm11 0V43h6v13zm11 0V39h6v17z" fill="var(--glass-bottom)"/>
+        </svg>
+        <h2 id="state-title">正在读取论文统计…</h2>
+        <p id="state-hint" hidden></p>
+        <div class="commands" hidden>
+          <code>uv run python -m pipeline.anatomy</code>
+          <button class="square" type="button" id="copy" aria-label="复制命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>
+        </div>
+        <button class="outline empty-action" id="retry" type="button" hidden data-en="Reload data">重新加载数据</button>
+      </section>
+
+      <div id="anatomy" hidden>
+        <section aria-labelledby="overview-title">
+          <div class="section-heading">
+            <h2 id="overview-title"><span class="section-no" aria-hidden="true">01</span><span data-en="Venue comparison">跨会议指标总览</span></h2>
+            <p data-en="Page and section counts are per-paper averages. Select a trophy for award-winning papers.">页数与章节数按篇取平均 · 点击奖杯查看获奖论文配图</p>
+          </div>
+          <div class="tier-filters" role="group" id="overview-tiers"></div>
+          <div class="panel scroll-table" role="region" aria-labelledby="overview-title" tabindex="0">
+            <table id="metrics" aria-labelledby="overview-title">
+              <thead><tr></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="chart-title">
+          <div class="section-heading">
+            <h2 id="chart-title"><span class="section-no" aria-hidden="true">02</span><span data-en="Length by section">各章节篇幅对比</span></h2>
+            <div id="units" class="view-switch" role="group" aria-labelledby="chart-title">
+              <button type="button" data-unit="share" aria-pressed="true" data-en="Body share (%)">正文占比 %</button>
+              <button type="button" data-unit="pages" aria-pressed="false" data-en="Pages">绝对页数（页）</button>
+            </div>
+          </div>
+          <div class="tier-filters" role="group" id="chart-tiers"></div>
+          <div class="panel chart-panel">
+            <div id="legend"></div>
+            <div id="chart"></div>
+            <p class="note" id="chart-note"></p>
+          </div>
+        </section>
+
+        <section id="detail" aria-labelledby="detail-title" tabindex="-1">
+          <div class="section-heading">
+            <h2 id="detail-title"><span class="section-no" aria-hidden="true">03</span><span data-en="Inside a venue">单会议结构解剖</span></h2>
+            <a id="font-link" href="#typography" hidden><span data-en="Figure typography">配图字体与字号</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+          </div>
+          <div id="pills" role="group" aria-labelledby="detail-title"></div>
+          <div class="panel">
+            <div class="venue-summary">
+              <div>
+                <h3 id="venue-name" aria-live="polite"></h3>
+                <p id="venue-facts"></p>
+              </div>
+              <div id="venue-gallery"></div>
+            </div>
+            <div class="subsection">
+              <div class="subheading">
+                <h4 data-en="Section blueprint">推荐章节骨架</h4>
+                <span id="outline-count"></span>
+              </div>
+              <p class="note" id="outline-note"></p>
+              <ol id="flow"></ol>
+            </div>
+            <div class="subsection">
+              <h4 data-en="Section frequency">章节出现率</h4>
+              <div id="rates"></div>
+            </div>
+          </div>
+
+          <div class="panel papers">
+            <div class="subheading">
+              <h3 data-en="Sample papers">样本论文结构明细</h3>
+              <span class="counter" id="sample-count"></span>
+            </div>
+            <p id="no-papers" class="note" hidden data-en="No individual papers are available for this venue.">该会议暂无可展示的单篇论文。</p>
+            <div class="scroll-table" id="samples-wrap">
+              <table id="samples" aria-labelledby="venue-name">
+                <thead>
+                  <tr>
+                    <th scope="col" data-en="Paper">论文标题</th>
+                    <th scope="col" data-en="Year">年份</th>
+                    <th scope="col" data-en="Total pages">总页数</th>
+                    <th scope="col" data-en="Body pages">正文页数</th>
+                    <th scope="col" data-en="Sections in order">正文篇幅分布</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="typography" aria-labelledby="font-title" tabindex="-1">
+        <div class="section-heading">
+          <h2 id="font-title"><span class="section-no" aria-hidden="true">04</span><span data-en="Figure typography statistics">配图字体与字号统计</span></h2>
+          <p id="font-basis" hidden data-en="Each figure with vector text contributes one primary font family and one median size.">每张含矢量文字的配图，按主字体家族和中位字号各计一次。</p>
+        </div>
+        <div class="panel" id="font-state">
+          <p class="note" role="status" id="font-message">正在读取配图字体统计…</p>
+          <button type="button" class="outline" id="font-retry" hidden data-en="Retry">重试</button>
+        </div>
+        <div class="panel" id="font-report" hidden>
+          <dl id="font-metrics"></dl>
+          <div class="font-comparison">
+            <div>
+              <div class="subheading">
+                <h3 id="font-global-title"></h3>
+                <span class="counter" id="font-global-count"></span>
+              </div>
+              <div id="font-global"></div>
+            </div>
+            <div>
+              <div class="subheading">
+                <h3 id="font-venue-title" data-en="Top fonts by venue">会议主字体排行</h3>
+                <span class="counter" id="font-venue-count"></span>
+                <select id="font-venue" aria-labelledby="font-venue-title"></select>
+              </div>
+              <div id="font-local" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="subheading">
+            <h3 id="font-pattern-title"></h3>
+            <span class="note" id="font-pattern-scope"></span>
+          </div>
+          <table id="font-patterns" aria-labelledby="font-pattern-title">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col" data-en="Figures with vector text">矢量文字图数</th>
+                <th scope="col" data-en="1st family">第一位</th>
+                <th scope="col" data-en="2nd family">第二位</th>
+                <th scope="col" data-en="3rd family">第三位</th>
+                <th scope="col" data-en="Most common median size">最常见中位字号</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="figure-style" aria-labelledby="style-title" tabindex="-1">
+        <div class="section-heading">
+          <h2 id="style-title"><span class="section-no" aria-hidden="true">05</span><span data-en="Color Palettes &amp; Vector Stroke Specs">配图颜色组合与矢量线条粗细规范</span></h2>
+          <p id="style-scope" role="status"></p>
+        </div>
+        <div class="panel" id="style-state">
+          <p class="note" role="status" id="style-message">正在读取配色与线条统计…</p>
+          <button type="button" class="outline" id="style-retry" hidden data-en="Retry">重试</button>
+        </div>
+        <div id="style-report" hidden>
+          <div id="style-pills" role="group" aria-labelledby="style-title"></div>
+          <div class="style-columns">
+            <div class="panel">
+              <div class="style-block">
+                <div class="subheading">
+                  <h3 id="color-title" data-en="Most frequent colors">高频学术单色</h3>
+                  <span class="note" data-en="Select a swatch to copy its hex code">点击色块复制 Hex</span>
+                </div>
+                <p class="note" id="color-summary"></p>
+                <ol id="color-ranking" aria-labelledby="color-title"></ol>
+                <p class="note" id="color-ranking-empty" hidden data-en="No color counts available.">暂无单色统计。</p>
+                <button type="button" class="style-more" aria-controls="color-ranking" hidden></button>
+              </div>
+              <div class="style-block">
+                <div class="subheading">
+                  <h3 id="palette-title" data-en="Common palettes">高频配色组合</h3>
+                  <span class="note" data-en="Copy all hex codes in a palette">一键复制整套 Hex</span>
+                </div>
+                <ul id="palette-list" aria-labelledby="palette-title"></ul>
+                <p class="note" id="palette-list-empty" hidden data-en="No palette counts available.">暂无配色组合统计。</p>
+                <button type="button" class="style-more" aria-controls="palette-list" hidden></button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="subheading stroke-heading">
+                <h3 data-en="PDF vector strokes">PDF 矢量线条</h3>
+                <span class="note" id="stroke-count"></span>
+              </div>
+              <dl id="stroke-metrics"></dl>
+              <div class="style-block">
+                <div class="subheading">
+                  <h4 id="stroke-scale-title" data-en="Stroke widths &amp; distribution">线宽比例尺与分布</h4>
+                  <span class="note" id="stroke-mean"></span>
+                </div>
+                <div class="stroke-row stroke-labels">
+                  <span data-en="Width (pt)">线宽档位（pt）</span>
+                  <span data-en="Solid / dashed (pt)">实线 / 虚线示例（pt）</span>
+                  <span data-en="Share of strokes">线条占比</span>
+                </div>
+                <ul id="stroke-scale" aria-labelledby="stroke-scale-title"></ul>
+                <p class="note" id="stroke-empty" hidden data-en="No stroke width counts available.">暂无线宽分档统计。</p>
+              </div>
+              <div class="subheading stroke-heading">
+                <h4 id="stroke-pattern-title" data-en="Strokes by visual pattern">各图式线宽与虚线速查</h4>
+                <span class="note" data-en="Ordered by median width">按中位线宽从细到粗排列</span>
+                <p class="note" id="stroke-basis" data-en="The share of figures with dashes uses only figures with vector strokes (n).">含虚线配图占比以含矢量线条的配图数（n）为分母。</p>
+              </div>
+              <table id="stroke-patterns" aria-labelledby="stroke-pattern-title" aria-describedby="stroke-basis">
+                <thead>
+                  <tr>
+                    <th scope="col" data-en="Pattern">视觉图式</th>
+                    <th scope="col" aria-sort="ascending" data-en="Median (pt)">中位线宽 (pt)</th>
+                    <th scope="col">P25–P75 (pt)</th>
+                    <th scope="col" data-en="Figures with dashes">含虚线配图占比</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <p id="stroke-peak" class="note" hidden></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap footnote"><span>SecFig Atlas</span><span id="edition"></span></footer>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <noscript>请启用 JavaScript 以查看论文结构。 Enable JavaScript to view paper anatomy.</noscript>
+  <script type="module" src="./web/js/venues.js"></script>
+  <script type="module" src="./web/js/repo_meta.js"></script>
+</body>
+</html>

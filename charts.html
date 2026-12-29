@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SecChart Studio · 实验数据表格一键图形化工坊 | SecFig Atlas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231e60d2' d='M1 8 16 0l15 8-15 8zm0 4 15 8 15-8v5l-15 8-15-8zm0 9 15 8 15-8v4l-15 7-15-7z'/%3E%3C/svg%3E">
+  <script>
+    // 首屏绘制前沿用画廊的主题，隐私模式下使用默认配色。
+    try {
+      if (localStorage.getItem('secfig.theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./web/styles/main.css">
+  <link rel="stylesheet" href="./web/styles/charts.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/>
+      </symbol>
+      <symbol id="i-pages" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h5"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.5 14.2A9.6 9.6 0 0 1 9.8 2.5a9.6 9.6 0 1 0 11.7 11.7Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 17v-5m6 5V5m6 12V9" stroke-width="2"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.5L5 21V4.5A1.5 1.5 0 0 1 6.5 3Z"/></symbol>
+      <symbol id="i-table" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M3 14.5h18M10 9v11"/></symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m3 14 11-11 7 7-10 10H9zm5-5 7 7m-4 4h10"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 4v6h4V4zM13 14v6h4v-6z"/></symbol>
+      <symbol id="i-images" viewBox="0 0 24 24"><path d="M7 4h14v13H7zM3 8v13h14M7 15l5-5 3 3 2-2 4 4M17 7h.1"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+      <symbol id="i-grouped_bar" viewBox="0 0 24 24"><path d="M3 20h18M5 17V9h3v8m2 0V4h3v13m2 0V7h3v10"/></symbol>
+      <symbol id="i-stacked_bar" viewBox="0 0 24 24"><path d="M3 20h18M5 17V6h5v11zm0-6h5M14 17V3h5v14zm0-9h5"/></symbol>
+      <symbol id="i-line" viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></symbol>
+      <symbol id="i-cdf" viewBox="0 0 24 24"><path d="M3 4v16h18M5 17h3v-4h3V8h4V5h6"/></symbol>
+      <symbol id="i-heatmap" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
+      <symbol id="i-scatter" viewBox="0 0 24 24"><path d="M3 4v16h18M7 15h.3m2-5h.3m4 2h.3m1-6h.3m4 2h.3m0-5h.3"/></symbol>
+      <symbol id="i-preview" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM8 21h8m-4 0v-4M6 13l4-4 3 2 5-4"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-award" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 1 1-10 0V4Zm0 1H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-5 1h10"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.72 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.96c.85 0 1.71.12 2.5.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.42.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></symbol>
+      <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="masthead">
+    <div class="wrap topbar">
+      <a class="brand" href="./index.html" aria-label="SecFig Atlas">
+        <svg width="36" height="38" viewBox="0 0 36 38" aria-hidden="true">
+          <path fill="currentColor" d="M1 10 18 1l17 9-17 9zM1 14l17 9 17-9v5l-17 9-17-9z"/>
+          <path fill="var(--logo-base)" d="m1 23 17 9 17-9v5l-17 9-17-9z"/>
+          <path fill="white" d="m11 10 7-3.7 7 3.7-7 3.7z"/>
+        </svg>
+        <span>SecFig <b>Atlas</b></span>
+      </a>
+      <nav aria-label="主导航" id="tabs">
+        <a href="./index.html"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-en="Gallery">配图画廊</span></a>
+        <a href="./venues.html"><svg class="icon" aria-hidden="true"><use href="#i-pages"/></svg><span data-en="Venue Anatomy">会议结构解剖</span></a>
+        <a href="./charts.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span data-en="Chart studio">数据图形化工坊</span></a>
+        <a href="./index.html?saved=1"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span data-en="References">我的参考</span></a>
+      </nav>
+      <div class="tools">
+        <label class="asset-picker">
+          <span class="asset-caption" data-en="Assets">图源</span>
+          <span aria-hidden="true"><span class="asset-mode">…</span><span class="asset-active"></span></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+          <select id="asset-source" aria-label="图源" disabled></select>
+        </label>
+        <button class="plain" id="language" type="button"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>EN</span></button>
+        <button class="plain square" id="theme" type="button" aria-label="切换主题"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        <a class="star-pill topbar-star" href="https://github.com/syn796/secfig-atlas" target="_blank" rel="noopener noreferrer" title="Star syn796/secfig-atlas on GitHub">
+          <svg class="icon star-icon" aria-hidden="true"><use href="#i-star"/></svg>
+          <span class="star-label" data-en="Star">点个 Star</span>
+          <span class="star-count" data-star-count hidden></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <p class="eyebrow" lang="en">SecChart Studio</p>
+          <h1 data-en="Experimental Data Studio">实验数据图形化工坊</h1>
+          <p data-en="Paste a table, borrow a paper’s style and export your figure as SVG, Matplotlib or PGFPlots.">粘贴实验表格，选用顶会配图风格，导出 SVG 矢量图与绘图源码。</p>
+          <div class="repo-actions">
+            <a class="repo-pill" href="https://github.com/syn796/secfig-atlas" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+              <span data-en="GitHub Repo">GitHub 仓库</span>
+              <svg class="icon arrow-ur" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+            </a>
+          </div>
+        </div>
+        <!-- 轴测图的底板、柱体和折线在同一投影下绘制。 -->
+        <svg class="blueprint" viewBox="0 0 480 160" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="face" x2=".2" y2="1">
+              <stop stop-color="var(--glass-top)"/><stop offset="1" stop-color="var(--glass-bottom)"/>
+            </linearGradient>
+            <path id="plus" d="M-5 0H5M0-5V5" stroke="currentColor"/>
+            <g id="bar" stroke="currentColor" stroke-linejoin="round">
+              <path d="M0 0l24 8v-40l-24-8Z" fill="url(#face)"/>
+              <path d="M24 8l28-9v-40l-28 9Z" fill="var(--glass-side)"/>
+              <path d="M0-40l28-9 24 8-28 9Z" fill="var(--glass-top)"/>
+            </g>
+            <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+              <path d="M0 4 4 0" stroke="currentColor" opacity=".45"/>
+            </pattern>
+          </defs>
+          <g stroke="currentColor" stroke-width=".8" opacity=".62">
+            <path d="M24 94 285 8M140 154 461 51M41 54l293 97M170 11l274 91M122 28v97m80-99v126m135-142v110" stroke-dasharray="4 4"/>
+            <path d="M37 101l154 51m-152-56-4 11m158 40-4 11M363 39h82m-64 8h64M287 133h128m-82 7h82"/>
+            <use href="#plus" x="61" y="32"/><use href="#plus" x="110" y="127"/><use href="#plus" x="427" y="109"/>
+          </g>
+          <g stroke="currentColor" stroke-linejoin="round">
+            <path d="M84 83l118 39 177-57v7l-177 57L84 90Z" fill="var(--glass-side)"/>
+            <path d="M84 83l177-57 118 39-177 57Z" fill="url(#face)"/>
+            <path d="M113 93l177-57M142 102l177-57M172 112l177-57M128 69l118 39M172 55l118 39M216 41l118 39" opacity=".5"/>
+            <use href="#bar" transform="translate(139 84) scale(1 .46)"/>
+            <use href="#bar" transform="translate(184 88) scale(1 .88)"/>
+            <use href="#bar" transform="translate(229 83) scale(1 1.16)"/>
+            <use href="#bar" transform="translate(274 73) scale(1 1.38)"/>
+            <path d="M274 73l24 11V29l-24-11Z" fill="url(#hatch)"/>
+            <path d="M107 105l61-9 52-24 48-8 73-37" stroke-width="2.2"/>
+            <g fill="var(--glass-top)" stroke-width="1.8">
+              <circle cx="107" cy="105" r="3.4"/><circle cx="168" cy="96" r="3.4"/><circle cx="220" cy="72" r="3.4"/>
+              <circle cx="268" cy="64" r="3.4"/><circle cx="341" cy="27" r="3.4"/>
+            </g>
+            <path d="M209 46l-49-19h-49m230 0 22-9h46M263 116h72l25-18h38"/>
+          </g>
+          <g fill="currentColor" font-size="11" font-weight="600">
+            <text x="109" y="21">y</text><text x="415" y="21">f(x)</text><text x="402" y="101">x</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <div class="wrap workspace">
+      <div class="inputs">
+        <section class="panel data-panel" aria-labelledby="data-heading">
+          <div class="heading">
+            <h2 id="data-heading"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg><span data-en="Data table">实验数据</span></h2>
+            <button class="plain quiet" id="clear-data"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg><span data-en="Clear">清空</span></button>
+          </div>
+          <label class="preset field">
+            <span data-en="Example">示例数据</span>
+            <select id="preset" disabled><option data-en="Loading…">加载中…</option></select>
+            <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+          </label>
+          <label id="subtable-field" hidden>
+            <span data-en="LaTeX table">LaTeX 子表</span>
+            <select id="subtable"></select>
+          </label>
+          <div class="editor">
+            <pre id="line-numbers" aria-hidden="true"></pre>
+            <textarea id="data-input" aria-labelledby="data-heading" aria-describedby="data-status" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea>
+          </div>
+          <div class="data-meta">
+            <span id="data-status" role="status"></span>
+            <span id="formats">CSV / TSV / Markdown / LaTeX</span>
+          </div>
+        </section>
+
+        <section class="panel style-panel" aria-labelledby="style-heading">
+          <div class="heading">
+            <h2 id="style-heading"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span data-en="Figure style">图表样式</span></h2>
+            <button class="plain quiet" id="reset-style"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span data-en="Reset">恢复默认</span></button>
+          </div>
+          <button id="references" aria-haspopup="dialog" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#i-images"/></svg><span data-en="Styles from papers">顶会参考图</span><span class="count"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>
+          <div id="samples"></div>
+          <div id="reference-note" role="status" hidden></div>
+          <div class="swatches" id="swatches"></div>
+          <div class="style-fields">
+            <label><span data-en="Font family">字体家族</span><select id="font"></select></label>
+            <label><span data-en="Size (pt)">字号 (pt)</span><input id="font-size" type="number" min="6" max="16" step="0.5" value="9"></label>
+            <label><span data-en="Axis frame">轴框样式</span>
+              <select id="frame-style">
+                <option value="l_frame" data-en="Left and bottom">左下 L 框</option>
+                <option value="box_dark" data-en="Black box">四边黑框</option>
+                <option value="box_light" data-en="Light gray box">四边浅灰框</option>
+                <option value="minimal" data-en="No frame">极简无框</option>
+              </select>
+            </label>
+            <label><span data-en="Tick direction">刻度朝向</span>
+              <select id="tick-direction">
+                <option value="out" data-en="Outward">朝外</option>
+                <option value="in" data-en="Inward">朝内</option>
+                <option value="none" data-en="Hidden">隐藏</option>
+              </select>
+            </label>
+            <label><span data-en="Grid direction">网格方向</span>
+              <select id="grid-mode">
+                <option value="y_only" data-en="Horizontal">仅水平</option>
+                <option value="both" data-en="Both axes">双向网格</option>
+                <option value="none" data-en="No grid">无网格</option>
+              </select>
+            </label>
+            <label><span data-en="Grid style">网格线型</span>
+              <select id="grid">
+                <option value="dashed" data-en="Dashed">虚线</option>
+                <option value="solid" data-en="Solid">实线</option>
+                <option value="dashdot" data-en="Dash-dot">点划线</option>
+                <option value="none" data-en="No grid">无网格</option>
+              </select>
+            </label>
+            <label><span data-en="Legend position">图例位置</span>
+              <select id="legend">
+                <option value="top" data-en="Top">顶部</option>
+                <option value="inside" data-en="Inside, upper right">图内右上</option>
+                <option value="bottom" data-en="Bottom">底部</option>
+                <option value="right" data-en="Right">右侧</option>
+                <option value="none" data-en="Hidden">隐藏</option>
+              </select>
+            </label>
+            <label><span data-en="Legend style">图例样式</span>
+              <select id="legend-style">
+                <option value="frameless" data-en="Frameless">无框</option>
+                <option value="boxed" data-en="Thin border">细框图例盒</option>
+              </select>
+            </label>
+            <label hidden><span data-en="Bar edges">柱体描边</span>
+              <select id="bar-edge">
+                <option value="clean_flat" data-en="Flat">纯净扁平</option>
+                <option value="black_outline" data-en="Black outline">细黑描边</option>
+                <option value="hatched" data-en="Diagonal hatch">斜线纹理</option>
+              </select>
+            </label>
+            <label><span data-en="Line styles">折线线型</span>
+              <select id="line-style-mix">
+                <option value="solid" data-en="All solid">全实线</option>
+                <option value="mixed" data-en="Mixed dashes">实虚点线混合</option>
+              </select>
+            </label>
+            <label><span data-en="Markers">数据点</span>
+              <select id="marker-style">
+                <option value="filled" data-en="Filled">实心</option>
+                <option value="hollow" data-en="Hollow">空心</option>
+                <option value="none" data-en="None">无标记</option>
+              </select>
+            </label>
+            <label hidden><span data-en="Value labels">数值标注</span>
+              <select id="value-labels">
+                <option value="none" data-en="Hidden">隐藏</option>
+                <option value="inside_vertical" data-en="Inside, vertical">柱内竖排</option>
+                <option value="top" data-en="Above bars">柱顶</option>
+                <option value="cell" data-en="Cell center">格内居中</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <div class="outputs">
+        <section class="panel preview-panel" aria-labelledby="preview-heading">
+          <div class="heading">
+            <h2 id="preview-heading"><svg class="icon" aria-hidden="true"><use href="#i-preview"/></svg><span data-en="Live preview">实时预览</span></h2>
+            <div class="width-switch view-switch" role="group" id="width-switch">
+              <button data-width="3.35" aria-pressed="true"><span data-en="Single">单栏</span> 3.35 in</button>
+              <button data-width="7" aria-pressed="false"><span data-en="Double">双栏</span> 7.0 in</button>
+            </div>
+            <button class="primary" id="download-svg" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-en="Download SVG">下载 SVG</span></button>
+          </div>
+          <div class="chart-types" role="group" id="chart-types">
+            <button data-type="grouped_bar" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-grouped_bar"/></svg><span data-en="Grouped bar">分组柱状图</span></button>
+            <button data-type="stacked_bar" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-stacked_bar"/></svg><span data-en="Stacked bar">堆叠柱状图</span></button>
+            <button data-type="line" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg><span data-en="Line">折线图</span></button>
+            <button data-type="cdf" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-cdf"/></svg><span data-en="CDF">CDF</span></button>
+            <button data-type="heatmap" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-heatmap"/></svg><span data-en="Heatmap">热力图</span></button>
+            <button data-type="scatter" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-scatter"/></svg><span data-en="Scatter">散点图</span></button>
+          </div>
+          <label class="cdf-field" hidden>
+            <span data-en="CDF input">CDF 输入</span>
+            <select id="cdf-mode">
+              <option value="samples" data-en="Samples per series (first column is ID)">原始样本（首列为编号）</option>
+              <option value="cumulative" data-en="Cumulative values (0–1 or 0–100%)">已累计概率（0–1 或 0–100%）</option>
+            </select>
+          </label>
+          <div class="drawing-board">
+            <div id="sheet">
+              <div id="chart"></div>
+              <div class="ruler"><span id="measurement"></span></div>
+            </div>
+            <p id="chart-message" hidden></p>
+          </div>
+          <div class="axis-fields">
+            <label><span data-en="Title">图表标题</span><input type="text" id="chart-title"></label>
+            <label><span id="x-caption">横轴</span><input type="text" id="x-label"></label>
+            <label><span id="y-caption">纵轴</span><input type="text" id="y-label"></label>
+          </div>
+        </section>
+
+        <section class="panel source-panel" aria-label="绘图源码">
+          <div class="source-header">
+            <div role="tablist" id="engines">
+              <button id="python" role="tab" aria-controls="source" aria-selected="true">Python <span>Matplotlib</span></button>
+              <button id="latex" role="tab" aria-controls="source" aria-selected="false" tabindex="-1">LaTeX <span>PGFPlots</span></button>
+            </div>
+            <div class="actions">
+              <button class="plain" id="copy-code" disabled><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-en="Copy">复制</span></button>
+              <button class="outline" id="download-code" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>.py</span></button>
+            </div>
+          </div>
+          <pre id="source" tabindex="0" role="tabpanel" aria-labelledby="python"><code></code></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="library" aria-labelledby="library-title">
+    <div class="heading">
+      <h2 id="library-title"><svg class="icon" aria-hidden="true"><use href="#i-images"/></svg><span data-en="Styles from papers">顶会参考图</span><span id="matches" class="counter"></span></h2>
+      <button class="square" id="close-library"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p data-en="Choose a matching figure to reproduce its frame, grid, legend, series styling, colors and main font.">点击参考图，按同图型复刻它的轴框、网格、图例、元素细节、配色与主字体</p>
+    <div class="ref-filters">
+      <label class="query"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" autocomplete="off"></label>
+      <select id="venue"></select>
+      <select id="ref-subtype">
+        <option value="" data-en="All chart types">全部图型</option>
+        <option value="grouped_bar" data-en="Grouped bar">分组柱状图</option>
+        <option value="stacked_bar" data-en="Stacked bar">堆叠柱状图</option>
+        <option value="line" data-en="Line">折线图</option>
+        <option value="cdf" data-en="CDF">CDF</option>
+        <option value="heatmap" data-en="Heatmap">热力图</option>
+        <option value="scatter" data-en="Scatter">散点图</option>
+        <option value="box_violin" data-en="Box / violin">箱线图 / 小提琴图</option>
+        <option value="mixed" data-en="Mixed / other">混合 / 其他</option>
+      </select>
+      <label class="match-type"><input type="checkbox" id="match-type" checked><span data-en="Match current type">匹配当前图型</span></label>
+      <button class="outline" id="best" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg> Best Paper</button>
+    </div>
+    <div class="ref-scroll">
+      <div id="results"></div>
+      <button id="more" class="outline" data-en="Load more">加载更多</button>
+    </div>
+  </dialog>
+  <footer class="wrap footnote"><span>SecFig Atlas</span><span data-en="Examples use simulated data. Tables are processed locally.">示例采用模拟数据，表格仅在本地处理。</span></footer>
+  <div id="toast" role="status" hidden></div>
+  <noscript>请启用 JavaScript 以绘制图表。 Enable JavaScript to render charts.</noscript>
+  <script type="module" src="./web/js/charts.js"></script>
+  <script type="module" src="./web/js/repo_meta.js"></script>
+</body>
+</html>
