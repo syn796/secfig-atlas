@@ -5,8 +5,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { setImmediate: nextTurn } = require('node:timers/promises');
 const { formatStarText } = require('../web/js/repo_meta.js');
+const { figureLink } = require('../web/js/gallery.js');
+const { initHoverPreview, previewBox } = require('../web/js/hover_preview.js');
+const { recentDay, searchRecent } = require('../web/js/recent.js');
 const { createReferencePicker } = require('../web/js/studio_picker.js');
-const { VISUAL_PATTERNS, PAPER_TIERS, createSearch, readFilters } = require('../web/js/search.js');
+const {
+  VISUAL_PATTERNS, PAPER_TIERS, createSearch, readFilters, writeFilters, toggleChoice,
+} = require('../web/js/search.js');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 // 每次重新执行模块入口，隔离自动刷新、监听器、当前主图和草稿。
@@ -43,19 +48,18 @@ test('星标数量保留零值和合法字符串，千位四舍五入并去掉�
   }
 });
 
-const cacheKey = 'secfig.github.stars.v3';
+const cacheKey = 'secfig.github.stars.v4';
 const sources = [
   'https://api.github.com/repos/syn796/secfig-atlas',
-  'https://ungh.cc/repos/syn796/secfig-atlas',
   'https://img.shields.io/github/stars/syn796/secfig-atlas.json',
 ];
 const github = n => Response.json({ stargazers_count: n });
 
-async function starPage(t, replies, cached, age = 0) {
+async function starPage(t, replies, cached, age = 0, source = 'GitHub') {
   let now = 1700000000000;
   t.mock.method(Date, 'now', () => now);
   const sessionStorage = storage();
-  if (cached !== undefined) sessionStorage.setItem(cacheKey, JSON.stringify({ text: cached, ts: now - age }));
+  if (cached !== undefined) sessionStorage.setItem(cacheKey, JSON.stringify({ text: cached, ts: now - age, source }));
   const nodes = [{ hidden: true }, { hidden: true }];
   const document = Object.assign(new EventTarget(), {
     visibilityState: 'visible',
@@ -74,7 +78,7 @@ async function starPage(t, replies, cached, age = 0) {
   // 入口会主动请求一次，等当前轮次的异步回调执行完再核对渲染结果。
   await nextTurn();
   return {
-    calls, api, advance: ms => { now += ms; },
+    calls, api, nodes, advance: ms => { now += ms; },
     check(text, urls) {
       assert.deepEqual(calls.map(call => call.url), urls);
       for (const node of nodes) {
@@ -93,18 +97,33 @@ test('GitHub 返回 200 时更新所有星标节点，非零缓存命中后不�
   page.check('1.3k', [sources[0]]);
 });
 
-test('GitHub 返回 403 后只读取 ungh.cc 的 repo.stars', async t => {
+test('GitHub 限流后使用 Shields 的带来源缓存，不再向滞后的镜像取数', async t => {
   const page = await starPage(t, [
     Response.json({ stargazers_count: 99 }, { status: 403 }),
-    Response.json({ stars: 1, repo: { stars: 27 } }),
+    Response.json({ value: '7' }),
   ]);
-  page.check('27', sources.slice(0, 2));
+  page.check('7', sources);
+  assert.match(page.nodes[0].title, /Shields/);
+});
+
+test('短暂限流保留官方值，允许真实降星，持续限流不会无限延长缓存', async t => {
+  const limited = () => new Response(null, { status: 403 });
+  const page = await starPage(t, [limited(), github(6), limited(), limited(), Response.json({ value: '8' })], '7', 65000);
+  page.check('7', [sources[0]]);
+  await page.api.refreshStars({ bypassCache: true });
+  page.check('6', [sources[0], sources[0]]);
+  page.advance(590000);
+  await page.api.refreshStars();
+  page.check('6', Array(3).fill(sources[0]));
+  page.advance(11000);
+  await page.api.refreshStars();
+  page.check('8', [...Array(4).fill(sources[0]), sources[1]]);
 });
 
 for (const field of ['value', 'message']) {
-  test('前两站请求失败后读取 Shields 的 ' + field + ' 字段', async t => {
+  test('官方请求失败后读取 Shields 的 ' + field + ' 字段', async t => {
     const page = await starPage(t, [
-      new TypeError('请求失败'), new Response(null, { status: 503 }), Response.json({ [field]: '2.4k' }),
+      new TypeError('请求失败'), Response.json({ [field]: '2.4k' }),
     ]);
     page.check('2.4k', sources);
   });
@@ -119,10 +138,10 @@ test('命中零值缓存先显示 0，再静默刷新为最新数量', async t =
   page.check('8', [sources[0]]);
 });
 
-test('刷新遇到缺失字段、无效 JSON 和异常徽章值时保留已显示的数量', async t => {
+test('刷新遇到无效 JSON 和异常徽章值时保留已显示的数量', async t => {
   const page = await starPage(t, [
-    Response.json({}), new Response('无效响应'), Response.json({ message: 'unavailable' }),
-  ], '16');
+    new Response('无效响应'), Response.json({ message: 'unavailable' }),
+  ], '16', 0, 'Shields');
   page.check('16', []);
   assert.equal(await page.api.refreshStars({ bypassCache: true }), '');
   page.check('16', sources);
@@ -254,6 +273,7 @@ class Element extends EventTarget {
   }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
   closest(selector) {
+    if (selector.startsWith('[') && this.attributes.has(selector.slice(1, -1))) return this;
     return this.classList.contains(selector.slice(1)) ? this : this.parentNode?.closest(selector);
   }
   focus() { document.activeElement = this; }
@@ -291,6 +311,66 @@ const figures = n => Array.from({ length: n }, (_, i) => ({
   font_info: { primary_font: '字体 ' + i, font_style: 'serif', font_size_pt: { median: 8 + i / 2 } },
   palette: [{ hex: '#a0b1c2' }], column_layout: 'single_column',
 }));
+
+test('画廊多选链接兼容单值与旧别名，去重并保留外部参数和锚点', () => {
+  const catalog = { venues, categories: { system_arch: {}, threat_model: {} } };
+  const url = new URL('https://example.test/?venue=ndss&venue=acm_ccs,ndss&venue=unknown' +
+    '&year=2025&year=oops,2026&paper_tier=honorable_mention,spotlight,regular&venue_tier=big_4' +
+    '&category=system_arch,threat_model&visual_pattern=pipeline,framework&layout=single_column,double_column' +
+    '&hue=blue,teal&q=a,b&sort=year&award=1&saved=1#gallery');
+  const filters = readFilters(url.search, catalog);
+  assert.deepEqual(filters.venue, ['ndss', 'acm_ccs']);
+  assert.deepEqual(filters.year, ['2025', '2026']);
+  assert.deepEqual(filters.paper_tier, ['spotlight', 'poster']);
+  assert.deepEqual(filters.venue_tier, ['big4']);
+  assert.equal(filters.q, 'a,b');
+  const next = writeFilters(filters, url);
+  assert.deepEqual(next.searchParams.getAll('venue'), ['ndss', 'acm_ccs']);
+  assert.equal(next.hash, '#gallery');
+  assert.equal(next.searchParams.get('saved'), '1');
+  assert.deepEqual(readFilters(next.search, catalog), filters);
+  const remaining = toggleChoice(filters.venue, 'ndss');
+  assert.deepEqual(remaining, ['acm_ccs']);
+  assert.deepEqual(toggleChoice(remaining, 'ndss'), ['acm_ccs', 'ndss']);
+  assert.deepEqual(toggleChoice(remaining, 'acm_ccs'), []);
+  assert.deepEqual(toggleChoice(filters.venue, ''), []);
+  assert.equal(writeFilters({ venue: [] }, next).search, '?saved=1');
+});
+
+test('画廊同组取并集、不同组取交集，主次方向都匹配时只计一张', () => {
+  const data = figures(7);
+  Object.assign(data[0], { secondary_categories: ['threat_model'] });
+  Object.assign(data[1], { year: 2025, category: 'other', secondary_categories: ['threat_model'],
+    dominant_hue: 'teal', column_layout: 'double_column' });
+  data[2].year = 2024;
+  data[3].venue = 'other';
+  data[4].category = 'other';
+  data[5].dominant_hue = 'red';
+  data[6].column_layout = 'full_page';
+  const search = createSearch({ figures: data, venues, categories: {} });
+  const selection = {
+    venue: ['ndss', 'acm_ccs'], year: ['2025', '2026'], category: ['threat_model', 'system_arch'],
+    layout: ['single_column', 'double_column'], hue: ['teal', 'blue'],
+  };
+  assert.deepEqual(search(selection).map(f => f.figure_id), ['f0', 'f1']);
+  assert.deepEqual(search({ ...selection, venue: 'ndss' }).map(f => f.figure_id), ['f1']);
+  assert.deepEqual(search(selection, { saved: new Set(['f0', 'f3']) }).map(f => f.figure_id), ['f0']);
+});
+
+test('图式和荣誉计数仅忽略本组多选限制，保留其他条件', () => {
+  const data = figures(5);
+  data[0].paper_tier = data[2].paper_tier = 'best_paper';
+  data[1].paper_tier = 'artifact_certified';
+  data[3].visual_pattern = 'framework';
+  data[4].year = 2025;
+  const counts = {}, tierCounts = {};
+  const search = createSearch({ figures: data, venues, categories: {} });
+  const results = search({ year: ['2026'], paper_tier: ['best_paper', 'spotlight'],
+    visual_pattern: ['conceptual', 'framework'] }, { counts, tierCounts });
+  assert.deepEqual(results.map(f => f.figure_id), ['f0', 'f1']);
+  assert.deepEqual(counts, { conceptual: 1, framework: 1, pipeline: 1 });
+  assert.deepEqual(tierCounts, { best_paper: 1, spotlight: 1, poster: 1 });
+});
 
 async function openPicker(t, catalog, selectedIds = []) {
   const doc = browser(t);
@@ -463,7 +543,7 @@ test('仅看已选时移除末页最后一张回到有效页，清空后可以�
 });
 
 // 在同一页面挂载画廊和工坊，使用本地蓝图模板，并从模拟请求中读取实际生成的提示词。
-async function studioPage(t) {
+async function studioPage(t, { count = 8, query = '', data = figures(count) } = {}) {
   const requests = [];
   const doc = browser(t, async (url, options) => {
     if (options?.method === 'POST') {
@@ -472,25 +552,28 @@ async function studioPage(t) {
     }
     const pathname = new URL(url, document.baseURI).pathname;
     if (pathname === '/data/asset_config.json') return Response.json({});
-    if (pathname === '/data/figures.json') return Response.json({ figures: figures(8), venues });
+    if (pathname === '/data/figures.json') return Response.json({ figures: data, venues });
     if (pathname.endsWith('/web/templates/blueprints.json')) return Response.json(require('../web/templates/blueprints.json'));
     throw new Error('未配置的模拟请求 ' + url);
   });
   const $ = selector => doc.querySelector(selector);
   doc.body.innerHTML = read('index.html').match(/<body\b[^>]*>([\s\S]*)<\/body>/i)[1];
-  // 首页排序框在表单外，单选组会随筛选器重绘而改变。
+  // 首页排序框在表单外，筛选器会随索引和语言变化而重绘。
   const form = $('#filters');
   Object.defineProperty(form, 'elements', { get() {
     const fields = {};
     for (const el of [...form.descendants(), ...doc.querySelectorAll('[form="filters"]')]) {
       if (!el.name) continue;
-      if (el.type === 'radio') (fields[el.name] ??= []).push(el);
+      if (el.type === 'checkbox' && Array.isArray(fields[el.name])) fields[el.name].push(el);
+      else if (fields[el.name]) fields[el.name] = [fields[el.name], el];
       else fields[el.name] = el;
     }
     return fields;
   } });
+  const location = new URL(query, doc.baseURI);
+  const visit = (_, __, url) => { location.href = url; };
   globals(t, {
-    location: new URL(doc.baseURI), history: { replaceState() {} }, RadioNodeList: Array,
+    location, history: { replaceState: visit, pushState: visit },
     Option: class extends Element {
       constructor(text, value) { super('option'); this.text = text; this.value = String(value); }
     },
@@ -532,6 +615,357 @@ test('画廊公开七个工坊接口，收藏按顺序去重并过滤失效图�
   assert.deepEqual(JSON.parse(localStorage.getItem('secfig.references')), selected());
   const buttons = $('#gallery').querySelectorAll('[data-action="save"]');
   assert.deepEqual(buttons.slice(0, 3).map(el => el.getAttribute('aria-pressed')), ['false', 'true', 'true']);
+});
+
+test('加载第 3 页并在历史导航中恢复页码和勾选项，越界时回到末页', async t => {
+  const { $ } = await studioPage(t, { count: 88, query: '?page=3' });
+  const first = () => $('#gallery .card').dataset.index;
+  const navigate = query => {
+    location.search = query;
+    window.dispatchEvent(new Event('popstate'));
+  };
+  assert.equal(first(), '72');
+  assert.equal(location.search, '?page=3');
+  navigate('?venue=ndss');
+  assert.equal(first(), '0');
+  assert.deepEqual($('#filter-venue').querySelectorAll('input').filter(el => el.checked).map(el => el.value), ['ndss']);
+  navigate('?page=3&venue=ndss&venue=acm_ccs');
+  assert.equal(first(), '72');
+  assert.equal($('#filter-tags').childElementCount, 2);
+  $('#filter-tags button').click();
+  assert.equal(first(), '0');
+  assert.equal(location.search, '?venue=acm_ccs');
+  navigate('?page=99');
+  assert.equal(location.search, '?page=3');
+  assert.equal(first(), '72');
+});
+
+test('分享配图仅保留项目路径和编码后的稳定 ID，不泄露关键词、收藏和筛选条件', () => {
+  const url = figureLink('https://example.test/atlas/?saved=1&q=private&page=9&venue=ndss&fig=old#top', 'a&b #3');
+  assert.equal(url, 'https://example.test/atlas/?fig=a%26b+%233');
+});
+
+test('配图直达链接定位到正确页，翻图更新图号，关闭后保留页码，失效链接可继续浏览', async t => {
+  const { $ } = await studioPage(t, { count: 88, query: '?fig=f40' });
+  assert.ok($('#lightbox').open);
+  assert.equal($('#gallery .card').dataset.index, '36');
+  assert.equal($('#lightbox .stage img').getAttribute('data-asset-path'), 'assets/preview-40');
+  document.dispatchEvent(Object.assign(new Event('keydown'), { key: 'ArrowRight' }));
+  assert.equal(location.searchParams.get('fig'), 'f41');
+  $('#lightbox').close();
+  assert.equal(location.search, '?page=2');
+  location.search = '?venue=ndss&fig=missing';
+  window.dispatchEvent(new Event('popstate'));
+  assert.equal(location.search, '?venue=ndss');
+  assert.ok(!$('#lightbox').open && !$('#toast').hidden);
+  assert.deepEqual(JSON.parse(localStorage.getItem('secfig.recent')).map(row => row.id), ['f41', 'f40']);
+});
+
+function clickRecord(list, index, action) {
+  const target = list.querySelectorAll(`[data-action="${action}"]`)[index];
+  list.dispatchEvent(Object.defineProperty(new Event('click'), 'target', { value: target }));
+}
+
+test('最近浏览只保留 30 个有效图号，重复置顶，从历史翻图顺序稳定，清空不动收藏', async t => {
+  const { $, app } = await studioPage(t, { count: 44 });
+  const key = 'secfig.recent';
+  const ids = () => JSON.parse(localStorage.getItem(key))?.map(row => row.id) ?? null;
+  assert.equal(ids(), null);
+  localStorage.setItem(key, JSON.stringify(['missing', null, 'f0', ...figures(40).map(f => f.figure_id)]));
+  location.search = '?venue=ndss&fig=f8';
+  window.dispatchEvent(new Event('popstate'));
+  assert.equal(ids().length, 30);
+  assert.equal(new Set(ids()).size, 30);
+  assert.deepEqual(ids().slice(0, 3), ['f8', 'f0', 'f1']);
+  $('#lightbox').close();
+  assert.ok($('#recent').hidden);
+  $('#saved').click();
+  assert.ok(!$('#recent').hidden && !$('#library').hidden);
+  assert.equal($('#recent-list').querySelectorAll('.card').length, 30);
+  assert.equal($('#recent-list').querySelectorAll('.recent-day').length, 2);
+  clickRecord($('#recent-list'), 1, 'view');
+  assert.equal(location.searchParams.get('fig'), 'f0');
+  assert.deepEqual(ids().slice(0, 3), ['f0', 'f8', 'f1']);
+  document.dispatchEvent(Object.assign(new Event('keydown'), { key: 'ArrowLeft' }));
+  assert.equal(location.searchParams.get('fig'), 'f8');
+  $('#lightbox').close();
+  assert.equal(location.search, '?venue=ndss&saved=1');
+  app.setReferenceIds(['f2']);
+  window.confirm = () => false;
+  $('#clear-recent').click();
+  assert.equal(ids().length, 30);
+  window.confirm = () => true;
+  $('#clear-recent').click();
+  assert.equal(ids(), null);
+  assert.ok($('#clear-recent').hidden);
+  assert.deepEqual(JSON.parse(localStorage.getItem('secfig.references')), ['f2']);
+});
+
+test('最近浏览容忍损坏的记录和禁用本地存储，无法写入时可在当前页找回', async t => {
+  const { $ } = await studioPage(t);
+  localStorage.setItem('secfig.recent', '{broken');
+  $('#saved').click();
+  assert.ok($('#clear-recent').hidden);
+  $('#browse').click();
+  localStorage.setItem = () => { throw new Error('quota'); };
+  location.search = '?fig=f3';
+  window.dispatchEvent(new Event('popstate'));
+  $('#lightbox').close();
+  $('#saved').click();
+  assert.match($('#recent-list .recent-open').getAttribute('aria-label'), /论文 3/);
+});
+
+test('我的参考同页展示收藏和浏览记录，独立搜索、移除和撤销均保留收藏', async t => {
+  const { $, app, selected } = await studioPage(t, { query: '?saved=1' });
+  const key = 'secfig.recent';
+  const list = $('#recent-list');
+  app.setReferenceIds(['f1']);
+  localStorage.setItem(key, JSON.stringify(['f2', 'f1', 'f0']));
+  window.dispatchEvent(Object.assign(new Event('storage'), { key }));
+  assert.ok(!$('#recent').hidden && !$('#collection').hidden);
+  assert.equal($('#tabs').querySelectorAll('a').length, 2);
+  assert.equal($('#recent-count').textContent, '3');
+  $('#recent-q').value = 'NDSS 2026';
+  $('#recent-q').dispatchEvent(new Event('input'));
+  assert.equal(list.querySelectorAll('.card').length, 1);
+  assert.equal($('#gallery').childElementCount, 1);
+  clickRecord(list, 0, 'remove');
+  assert.equal($('#recent-count').textContent, '2');
+  assert.ok(!$('#recent-empty').hidden);
+  assert.deepEqual(selected(), ['f1']);
+  $('#toast button').click();
+  assert.deepEqual(JSON.parse(localStorage.getItem(key)).map(row => row.id), ['f2', 'f1', 'f0']);
+  assert.equal(list.querySelectorAll('.card').length, 1);
+  clickRecord(list, 0, 'save');
+  assert.deepEqual(selected(), []);
+  assert.equal($('#recent-count').textContent, '3');
+});
+
+test('历史按本地日期分组，跨年和无时间的旧记录分开处理，支持图号搜索', () => {
+  const now = new Date(2026, 0, 1, 0, 12);
+  const zh = value => value;
+  assert.equal(recentDay(+now, zh, now), '今天');
+  assert.equal(recentDay(+new Date(2025, 11, 31, 23, 58), zh, now), '昨天');
+  assert.match(recentDay(+new Date(2025, 5, 16), zh, now), /2025/);
+  assert.equal(recentDay(null, zh, now), '以往记录');
+  const entries = figures(4).map((figure, i) => ({ figure: { ...figure, figure_number: i + 1 } }));
+  assert.deepEqual(searchRecent(entries, 'ccs 图３', f => venues[f.venue].short), [entries[2]]);
+  entries[0].figure.figure_number = 6;
+  entries[1].figure.figure_number = 16;
+  entries[2].figure.caption = 'See Fig. 6';
+  for (const query of ['6', '图６', '图 6', 'Fig. 6', 'Figure 6', '2026 Fig. 6 CCS']) {
+    assert.deepEqual(searchRecent(entries, query, f => venues[f.venue].short), [entries[0]]);
+  }
+  assert.equal(searchRecent(entries, '2026', f => venues[f.venue].short).length, 4);
+});
+
+test('悬停预览避开卡片并限定在视口和原图内，已经足够大的图不重复弹出', () => {
+  const view = { width: 1440, height: 900, gridTop: 145 };
+  const left = { left: 50, right: 370, top: 145, height: 200 };
+  const right = { left: 1060, right: 1380, top: 790, height: 200 };
+  const a = previewBox(left, 120, view, 2, 810, 288);
+  assert.ok(a.left > left.right && a.top >= view.gridTop);
+  assert.equal(a.width, 810);
+  assert.equal(a.height, 405);
+  const b = previewBox(right, 1100, view, 0.6, 1400, 125);
+  assert.ok(b.left + b.width < right.left && b.top + b.height + 22 < view.height);
+  assert.equal(previewBox(left, 120, view, 2, 810, 790), null);
+});
+
+function hoverPage(t, savedDelay) {
+  const doc = browser(t);
+  doc.body.innerHTML = read('index.html').match(/<body\b[^>]*>([\s\S]*)<\/body>/i)[1];
+  const grid = doc.querySelector('#gallery');
+  grid.innerHTML = '<div class="card" data-index="0"><span class="thumbnail"><img></span></div>';
+  if (savedDelay !== undefined) localStorage.setItem('secfig.hover_delay', savedDelay);
+  const panel = doc.querySelector('#hover-preview');
+  const thumb = grid.querySelector('.thumbnail');
+  Object.defineProperty(panel, 'firstChild', { get: () => panel.children[0] });
+  Object.assign(thumb.querySelector('img'), { clientWidth: 280, clientHeight: 120 });
+  thumb.contains = node => node === thumb;
+  thumb.matches = selector => selector === ':hover';
+  thumb.getBoundingClientRect = () => ({ left: 20, right: 330, top: 105, height: 200 });
+  grid.getBoundingClientRect = () => ({ top: 105 });
+  doc.documentElement.clientWidth = 1440;
+  window.innerHeight = 900;
+  window.matchMedia = () => Object.assign(new EventTarget(), { matches: true });
+  const figure = { ...figures(1)[0], width: 1541, height: 600 };
+  initHoverPreview(grid, () => figure, f => f.width / f.height);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  function enter(pointerType = 'mouse') {
+    const event = Object.assign(new Event('pointerover'), { pointerType, clientX: 160 });
+    Object.defineProperty(event, 'target', { value: thumb });
+    grid.dispatchEvent(event);
+  }
+  return { doc, grid, panel, enter };
+}
+
+test('悬停 400 毫秒加载高清图，触屏和快速扫过不加载，滚动后迟到的高清图不会重开浮层', t => {
+  const { doc, grid, panel, enter } = hoverPage(t);
+  enter('touch');
+  t.mock.timers.tick(900);
+  assert.equal(panel.childElementCount, 0);
+  enter();
+  t.mock.timers.tick(350);
+  grid.dispatchEvent(new Event('pointerout'));
+  t.mock.timers.tick(100);
+  assert.equal(panel.childElementCount, 0);
+  enter();
+  t.mock.timers.tick(399);
+  assert.equal(panel.childElementCount, 0);
+  t.mock.timers.tick(1);
+  const img = panel.firstChild;
+  assert.equal(img.src, './assets/preview-0');
+  window.dispatchEvent(new Event('scroll'));
+  img.onload();
+  assert.ok(panel.hidden);
+  enter();
+  t.mock.timers.tick(400);
+  panel.firstChild.onerror();
+  assert.equal(panel.firstChild.src, './assets/thumb-0');
+  panel.firstChild.onload();
+  assert.ok(!panel.hidden);
+  doc.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
+  assert.ok(panel.hidden);
+  assert.equal(localStorage.getItem('secfig.recent'), null);
+});
+
+test('旧延迟设置不影响固定的 400 毫秒，保留独立的悬停预览开关', t => {
+  const { doc, panel, enter } = hoverPage(t, '0');
+  assert.equal(doc.querySelector('#hover-delay-button'), null);
+  assert.equal(doc.querySelector('#hover-delay'), null);
+  const toggle = doc.querySelector('#hover-toggle');
+  enter();
+  t.mock.timers.tick(399);
+  assert.equal(panel.childElementCount, 0);
+  toggle.click();
+  assert.equal(localStorage.getItem('secfig.hover'), 'off');
+  t.mock.timers.tick(1);
+  assert.equal(panel.childElementCount, 0);
+  toggle.click();
+  assert.equal(toggle.getAttribute('aria-pressed'), 'true');
+  enter();
+  t.mock.timers.tick(400);
+  assert.equal(panel.childElementCount, 1);
+});
+
+test('会议、年份和方向默认不勾选，清空只解除本组限制，取消最后一项恢复全部结果', async t => {
+  const { $ } = await studioPage(t);
+  for (const name of ['venue', 'year', 'category']) {
+    const menu = $('#filter-' + name);
+    const choices = menu.querySelectorAll('input');
+    assert.ok(choices.length && choices.every(input => input.name === name && input.value && !input.checked));
+    assert.match(menu.querySelector('.pick-name').textContent, /^全部/);
+    assert.ok(menu.querySelector('button').disabled);
+  }
+  assert.equal($('#gallery').childElementCount, 8);
+  assert.ok($('#filter-tags').hidden && $('#clear').hidden);
+  location.search = '?venue=ndss&year=2026&category=system_arch';
+  window.dispatchEvent(new Event('popstate'));
+  assert.equal($('#gallery').childElementCount, 4);
+  $('#filter-year button').click();
+  assert.equal(location.search, '?venue=ndss&category=system_arch');
+  $('#filter-category button').click();
+  assert.equal(location.search, '?venue=ndss');
+  assert.equal($('#gallery').childElementCount, 4);
+  $('#filter-tags button').click();
+  assert.equal(location.search, '');
+  assert.ok($('#filter-tags').hidden && $('#clear').hidden);
+  assert.equal($('#gallery').childElementCount, 8);
+});
+
+test('网格记住期望列数，窄屏暂时减少列数，列表视图不丢失选择', async t => {
+  const { $ } = await studioPage(t);
+  const control = $('#grid-columns');
+  assert.equal(control.value, 'auto');
+  control.value = '4';
+  control.dispatchEvent(new Event('change'));
+  assert.equal(localStorage.getItem('secfig.columns'), '4');
+  $('#list-view').click();
+  assert.ok(control.disabled && $('#gallery').classList.contains('list'));
+  $('#grid-view').click();
+  assert.ok(!control.disabled && !$('#gallery').classList.contains('list'));
+  window.innerWidth = 375;
+  window.dispatchEvent(new Event('resize'));
+  assert.equal($('#gallery').dataset.columns, '2');
+  window.innerWidth = 1366;
+  window.dispatchEvent(new Event('resize'));
+  assert.equal($('#gallery').dataset.columns, '4');
+});
+
+test('卡片按实际显示尺寸和像素密度切换图源，高清失败时回退且不会重复请求', async t => {
+  let resize;
+  const observed = new Set();
+  globals(t, { ResizeObserver: class {
+    constructor(callback) { resize = callback; }
+    observe(target) { observed.add(target); }
+    disconnect() { observed.clear(); }
+  } });
+  const data = figures(3);
+  Object.assign(data[0], { width: 1541, height: 600 });
+  Object.assign(data[1], { width: 800, height: 1600 });
+  Object.assign(data[2], { width: 520, height: 260 });
+  const { $ } = await studioPage(t, { data });
+  const [wide, tall, small] = observed;
+  assert.equal(observed.size, 3);
+  assert.equal(wide.getAttribute('src'), null);
+  assert.equal(wide.getAttribute('loading'), 'lazy');
+  const measure = (width, height, density = 1) => {
+    window.devicePixelRatio = density;
+    resize([...observed].map(target => ({ target, contentRect: { width, height } })));
+  };
+  measure(1324, 516);
+  assert.equal(wide.src, './assets/preview-0');
+  assert.equal(tall.src, './assets/thumb-1');
+  assert.equal(small.src, './assets/thumb-2');
+  measure(288, 137);
+  assert.equal(wide.src, './assets/thumb-0');
+  measure(288, 137, 2);
+  assert.equal(wide.src, './assets/preview-0');
+  const error = new Event('error');
+  Object.defineProperty(error, 'target', { value: wide });
+  $('#gallery').dispatchEvent(error);
+  assert.equal(wide.src, './assets/thumb-0');
+  measure(1324, 516);
+  assert.equal(wide.src, './assets/thumb-0');
+  $('#language').click();
+  assert.equal(observed.size, 3);
+  assert.ok(!observed.has(wide));
+});
+
+test('跨页收藏会读取最新增删，过期的工坊参考池不会覆盖其他标签页', async t => {
+  const { app, $, selected } = await studioPage(t);
+  const key = 'secfig.references';
+  localStorage.setItem(key, '["f1"]');
+  app.addReferenceIds(['f2']);
+  assert.deepEqual(selected(), ['f1', 'f2']);
+  localStorage.setItem(key, '["f2","f3","missing"]');
+  window.dispatchEvent(Object.assign(new Event('storage'), { key }));
+  assert.deepEqual(selected(), ['f2', 'f3']);
+  assert.equal($('#saved-count').textContent, '2');
+  app.setReferenceIds(['f1', 'f4'], ['f1', 'f2']);
+  assert.deepEqual(selected(), ['f4', 'f3']);
+  assert.deepEqual(JSON.parse(localStorage.getItem(key)), selected());
+  localStorage.removeItem(key);
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: null }));
+  assert.deepEqual(selected(), []);
+});
+
+test('工坊换参考图再打开同一模板，手改的 SVG 与参数仍保留', async t => {
+  const { app, studio, $ } = await studioPage(t);
+  await studio.open([]);
+  $('[data-kind="threat_model"]').click();
+  $('#sf-system').value = 'Example System';
+  $('#sf-system').oninput();
+  const manual = '<svg xmlns="http://www.w3.org/2000/svg"><text>Manual draft</text></svg>';
+  $('#sf-source').value = manual;
+  $('#sf-source').oninput();
+  studio.close();
+  app.addReferenceIds(['f1']);
+  await studio.open();
+  $('[data-kind="threat_model"]').click();
+  assert.equal($('#sf-system').value, 'Example System');
+  assert.equal($('#sf-source').value, manual);
 });
 
 test('工坊显式空数组显示空池，省略参数读取收藏，焦点图和对照选项可独立指定', async t => {

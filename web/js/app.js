@@ -1,8 +1,9 @@
 import {
-  createSearch, DEFAULT_FILTERS, readFilters, writeFilters, withFigureMetadata,
+  createSearch, DEFAULT_FILTERS, readFilters, writeFilters, toggleChoice, withFigureMetadata,
   PAPER_TIERS, VENUE_TIERS, VISUAL_PATTERNS,
 } from './search.js';
 import { createGallery, icon } from './gallery.js';
+import { createRecent, searchRecent } from './recent.js';
 import { initAssetLoader, renderAssetSource } from './asset_loader.js';
 
 const $ = selector => document.querySelector(selector);
@@ -68,22 +69,30 @@ let search = createSearch(catalog);
 let filters = readFilters(location.search, catalog);
 const savedView = () => new URLSearchParams(location.search).get('saved') === '1';
 let savedOnly = savedView();
+let savedFiltersOpen;
 let status = 'loading';
 const references = new Set();
 
 const toastElement = $('#toast');
 let toastTimer;
-function toast(message) {
+function toast(message, undo) {
   const el = toastElement;
   clearTimeout(toastTimer);
   // 原生对话框处于顶层，提示也要放进当前对话框。
   (document.querySelector('dialog[open]') ?? document.body).append(el);
   el.textContent = message;
+  if (undo) {
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.textContent = t('撤销', 'Undo');
+    action.onclick = () => { el.hidden = true; undo(); };
+    el.append(action);
+  }
   el.hidden = false;
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
+  toastTimer = setTimeout(() => { el.hidden = true; }, undo ? 6000 : 2400);
 }
 
-async function copy(text, message) {
+async function copy(text, message, manualLabel) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -98,6 +107,7 @@ async function copy(text, message) {
     try { copied = document.execCommand('copy'); } catch {}
     field.remove();
     active?.focus({ preventScroll: true });
+    if (!copied && manualLabel) return window.prompt(manualLabel, text);
     if (!copied) return toast(t('无法访问剪贴板，请手动复制', 'Clipboard unavailable. Please copy manually.'));
   }
   toast(message);
@@ -107,20 +117,46 @@ function selectedFigures() {
   return [...references].map(id => byId.get(id)).filter(Boolean);
 }
 
-function onReferenceChange() {
-  savePreference('references', JSON.stringify([...references]));
-  $('#saved-count').textContent = format(references.size);
-  gallery.syncReferences();
-  if (savedOnly) renderResults();
+function storedReferences() {
+  try {
+    const ids = JSON.parse(readPreference('references'));
+    if (Array.isArray(ids)) return new Set(ids.filter(id => byId.has(id)));
+  } catch {}
+  return null;
 }
 
-function setReferenceIds(ids) {
-  // 画廊持有同一个集合，原地替换内容以保持双向同步。
-  const validIds = [...ids].filter(id => byId.has(id));
+function showReferences(ids) {
   references.clear();
-  for (const id of validIds) references.add(id);
-  onReferenceChange();
+  for (const id of ids) references.add(id);
+  $('#saved-count').textContent = format(references.size);
+  gallery.syncReferences();
+  if (savedOnly) renderResults({ keepRecent: true });
 }
+
+function setReferenceIds(ids, previousIds) {
+  const next = new Set([...ids].filter(id => byId.has(id)));
+  if (previousIds) {
+    // 工坊打开时的快照可能已过时。只应用用户这次增删的图号。
+    const before = new Set(previousIds);
+    const latest = storedReferences() ?? references;
+    for (const id of before) if (!latest.has(id)) next.delete(id);
+    for (const id of latest) if (!before.has(id)) next.add(id);
+  }
+  savePreference('references', JSON.stringify([...next]));
+  showReferences(next);
+}
+
+function onReferenceChange(id, saved) {
+  const next = storedReferences() ?? new Set(references);
+  if (saved) next.add(id);
+  else next.delete(id);
+  setReferenceIds(next);
+}
+
+window.addEventListener('storage', event => {
+  if (status !== 'ready' || (event.key !== null && event.key !== 'secfig.references')) return;
+  showReferences(storedReferences() ?? []);
+});
 
 // 工坊可以直接替换 openStudio，也可以注册 window.SecFigStudio.open。
 let studioReady;
@@ -145,8 +181,8 @@ window.SecFigApp = {
   getAllFigures: () => catalog.figures.slice(),
   getCatalogMeta: () => ({ venues: catalog.venues, categories: catalog.categories }),
   setReferenceIds,
-  addReferenceIds: ids => setReferenceIds([...references, ...ids]),
-  removeReferenceId: id => setReferenceIds([...references].filter(savedId => savedId !== id)),
+  addReferenceIds: ids => setReferenceIds([...(storedReferences() ?? references), ...ids]),
+  removeReferenceId: id => onReferenceChange(id, false),
   openStudio,
 };
 
@@ -173,10 +209,23 @@ function patternName(id, compact = false) {
 function layoutName(id) {
   return t(...(layouts[id] ?? layouts.double_column));
 }
+const venueName = figure => catalog.venues[figure.venue]?.short || figure.venue_name;
+const recent = createRecent(id => byId.get(id), refreshRecent);
 const gallery = createGallery({
   t, toast, copy, categoryName, patternName, layoutName, references, onReferenceChange,
-  venueName: figure => catalog.venues[figure.venue]?.short || figure.venue_name,
+  venueName, recent, onRemoveRecent: removeRecent, onRecentClose: refreshRecent,
 });
+
+function openSharedFigure() {
+  if (status !== 'ready') return;
+  const url = new URL(location.href);
+  if (!url.searchParams.has('fig')) return;
+  const figure = byId.get(url.searchParams.get('fig'));
+  if (figure) return gallery.openShared(figure);
+  url.searchParams.delete('fig');
+  history.replaceState(history.state, '', url);
+  toast(t('这张配图不存在或已下架', 'This figure is no longer available.'));
+}
 
 function label(el, text) {
   el.title = text;
@@ -188,24 +237,86 @@ function updateTheme() {
   label($('#theme'), dark ? t('切换到浅色', 'Light theme') : t('切换到暗色蓝图', 'Dark blueprint'));
 }
 
-function options(name, title, choices, placeholder) {
-  const select = form.elements[name];
-  select.setAttribute('aria-label', title);
-  select.replaceChildren(...choices.map(([key, text]) => new Option(text, key)));
-  if (placeholder) select.prepend(new Option(placeholder, ''));
+const menus = new Map();
+function multiChoice(name, symbol, title, choices, placeholder) {
+  const el = $('#filter-' + name);
+  el.innerHTML = `<summary>${icon(symbol)}<span class="pick-name"></span><span class="counter"></span>
+    <svg class="icon caret" aria-hidden="true"><use href="#i-down"/></svg></summary>
+    <div class="filter-panel">
+      <div class="filter-head"><strong>${t('可多选', 'Select any')}</strong>
+        <button type="button" class="plain">${t('清空', 'Clear')}</button>
+      </div>
+      <div class="filter-options" role="group"></div>
+    </div>`;
+  const list = el.querySelector('.filter-options');
+  list.setAttribute('aria-label', title);
+  for (const [id, text] of choices) {
+    const item = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.name = name;
+    input.value = id;
+    const caption = document.createElement('span');
+    caption.textContent = text;
+    item.append(input, caption);
+    list.append(item);
+  }
+  el.querySelector('button').onclick = () => changeChoice(name, '');
+  menus.set(name, { el, title, placeholder, labels: new Map(choices) });
 }
 
-function radioGroup(container, name, choices) {
+function updateMenus() {
+  const tags = $('#filter-tags');
+  tags.replaceChildren();
+  for (const [name, { el, title, placeholder, labels }] of menus) {
+    const ids = filters[name];
+    const selected = ids.map(id => labels.get(id) ?? id);
+    el.classList.toggle('filtered', ids.length > 0);
+    el.querySelector('.pick-name').textContent = ids.length > 1 ? title : selected[0] || placeholder;
+    const count = el.querySelector('.counter');
+    count.hidden = ids.length < 2;
+    count.textContent = ids.length;
+    el.querySelector('button').disabled = !ids.length;
+    label(el.querySelector('summary'), [title, ...selected].join(' · '));
+    ids.forEach((id, index) => {
+      const tag = document.createElement('button');
+      tag.type = 'button';
+      tag.innerHTML = `<span></span>${icon('close')}`;
+      tag.querySelector('span').textContent = selected[index];
+      label(tag, t('移除 ', 'Remove ') + selected[index]);
+      tag.onclick = () => changeChoice(name, id);
+      tags.append(tag);
+    });
+  }
+  tags.hidden = !tags.childElementCount;
+}
+
+function closeMenusOutside(event) {
+  const current = event.target.closest('.multi');
+  for (const { el } of menus.values()) if (el !== current) el.open = false;
+}
+document.addEventListener('click', closeMenusOutside);
+document.addEventListener('focusin', closeMenusOutside);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  for (const { el } of menus.values()) {
+    if (!el.open) continue;
+    el.open = false;
+    el.querySelector('summary').focus();
+  }
+});
+
+function checkboxGroup(container, name, choices) {
   const fieldset = $(container);
   fieldset.replaceChildren(fieldset.querySelector('legend'));
   for (const [key, [zh, en, color]] of Object.entries({ '': [ '全部', 'All' ], ...choices })) {
     const caption = t(zh, en);
     const item = document.createElement('label');
-    const radio = document.createElement('input');
-    radio.type = 'radio';
-    radio.name = name;
-    radio.value = key;
-    radio.setAttribute('aria-label', caption);
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.name = name;
+    input.value = key;
+    input.setAttribute('aria-label', caption);
     const chip = document.createElement('span');
     if (color) {
       chip.style.setProperty('--hue', color);
@@ -213,7 +324,7 @@ function radioGroup(container, name, choices) {
     } else {
       chip.textContent = caption;
     }
-    item.append(radio, chip);
+    item.append(input, chip);
     fieldset.append(item);
   }
 }
@@ -224,20 +335,18 @@ function populateTiers() {
     const name = t(...tier.label);
     const hint = tier.hint ? t(...tier.hint) : name;
     return `<label data-paper-tier="${id}" title="${hint}">
-      <input type="radio" name="paper_tier" value="${id}">
+      <input type="checkbox" name="paper_tier" value="${id}">
       <span class="tier-chip">${icon(tier.icon)}
         <span class="tier-name">${name}</span><span class="tier-short">${t(...(tier.short ?? tier.label))}</span>
         <span class="counter"></span>
       </span>
     </label>`;
   }).join('');
-  options('venue_tier', $('#venue-tier-title').textContent,
-    Object.entries(VENUE_TIERS).map(([id, name]) => [id, t(...name)]), t('全部层级', 'All tiers'));
 }
 
 function updateTiers(counts) {
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-  for (const input of form.elements.paper_tier) {
+  for (const input of document.querySelectorAll('#paper-tiers input')) {
     const id = input.value;
     const name = id ? t(...PAPER_TIERS[id].label) : t('全部', 'All');
     const value = status === 'loading' ? '—' : format(id ? counts[id] ?? 0 : total);
@@ -266,7 +375,7 @@ function updatePatterns(counts) {
     const id = button.dataset.pattern;
     const count = id ? counts[id] ?? 0 : total;
     const value = status === 'loading' ? '—' : format(count);
-    button.setAttribute('aria-pressed', filters.visual_pattern === id);
+    button.setAttribute('aria-pressed', id ? filters.visual_pattern.includes(id) : !filters.visual_pattern.length);
     button.setAttribute('aria-label', `${patternName(id)} · ${value}`);
     button.querySelector('.counter').textContent = value;
   }
@@ -274,36 +383,60 @@ function updatePatterns(counts) {
 
 function populateFilters() {
   populateTiers();
-  options('venue', t('会议与期刊', 'Venue'),
+  multiChoice('venue', 'venue', t('会议与期刊', 'Venues'),
     Object.entries(catalog.venues).map(([id, info]) => [id, info.short || info.name || id]),
-    t('会议 / 期刊', 'All venues'));
-  const years = new Set(catalog.figures.map(f => f.year));
-  if (filters.year) years.add(+filters.year);
-  options('year', t('年份', 'Year'), [...years].sort((a, b) => b - a).map(y => [y, y]), t('全部年份', 'All years'));
-  options('category', t('研究方向', 'Security domain'),
+    t('全部会议与期刊', 'All venues'));
+  const years = new Set(catalog.figures.map(f => String(f.year)));
+  for (const year of filters.year) years.add(year);
+  multiChoice('year', 'calendar', t('年份', 'Years'),
+    [...years].sort((a, b) => b - a).map(y => [y, y]), t('全部年份', 'All years'));
+  multiChoice('category', 'category', t('研究方向', 'Domains'),
     Object.keys(catalog.categories).map(id => [id, categoryName(id)]), t('全部研究方向', 'All domains'));
-  options('sort', t('排序', 'Sort'), [
+  multiChoice('venue_tier', 'category', $('#venue-tier-title').textContent,
+    Object.entries(VENUE_TIERS).map(([id, name]) => [id, t(...name)]), t('全部层级', 'All tiers'));
+  form.elements.sort.setAttribute('aria-label', t('排序', 'Sort'));
+  form.elements.sort.replaceChildren(...[
     ['quality', t('质量分优先', 'Top quality')],
-    ['paper_tier', t('荣誉排序（论文奖优先）', 'Honors (paper awards first)')],
+    ['paper_tier', t('论文奖优先', 'Awards first')],
     ['year', t('最新年份', 'Newest first')],
     ['figure', t('图号顺序', 'Figure number')],
-  ]);
-  radioGroup('#layouts', 'layout', layouts);
-  radioGroup('#hues', 'hue', hues);
+  ].map(([key, text]) => new Option(text, key)));
+  checkboxGroup('#layouts', 'layout', layouts);
+  checkboxGroup('#hues', 'hue', hues);
   syncForm();
 }
 
 function syncForm() {
-  for (const [key, value] of Object.entries(filters)) {
-    if (key === 'visual_pattern') continue;
-    const control = form.elements[key];
-    // 给单选组赋空字符串不能可靠选中“全部”，重置与历史导航都显式同步选中项。
-    if (control instanceof RadioNodeList) {
-      for (const radio of control) radio.checked = radio.value === value;
-    } else if (typeof value === 'boolean') control.checked = value;
-    else control.value = value;
+  for (const input of form.querySelectorAll('input')) {
+    const value = filters[input.name];
+    if (Array.isArray(value)) input.checked = input.value ? value.includes(input.value) : !value.length;
+    else if (input.type === 'checkbox') input.checked = value;
+    else input.value = value;
   }
+  form.elements.sort.value = filters.sort;
+  updateMenus();
 }
+
+const columns = $('#grid-columns');
+const columnOptions = ['auto', '1', '2', '3', '4', '5'];
+let preferredColumns = readPreference('columns');
+if (!columnOptions.includes(preferredColumns)) preferredColumns = 'auto';
+
+function fitColumns() {
+  // 缩窄窗口时只调整实际列数，回到宽屏后恢复用户的选择。
+  const width = window.innerWidth;
+  const limit = width < 720 ? 2 : width < 1000 ? 3 : width < 1240 ? 4 : 5;
+  for (const option of columns.children) option.disabled = Number(option.value) > limit;
+  columns.value = preferredColumns === 'auto' ? 'auto' : String(Math.min(+preferredColumns, limit));
+  grid.dataset.columns = columns.value;
+  grid.style.setProperty('--gallery-columns', columns.value);
+}
+columns.addEventListener('change', () => {
+  preferredColumns = columns.value;
+  savePreference('columns', preferredColumns);
+  fitColumns();
+});
+window.addEventListener('resize', fitColumns);
 
 function renderShell() {
   root.lang = t('zh-CN', 'en');
@@ -311,7 +444,6 @@ function renderShell() {
     el.dataset.zh ??= el.textContent;
     el.textContent = t(el.dataset.zh, el.dataset.en);
   }
-  document.title = 'SecFig Atlas · ' + $('h1').textContent;
   $('#tabs').setAttribute('aria-label', t('主导航', 'Main navigation'));
   $('#language span').textContent = t('EN', '中文');
   label($('#language'), t('Switch to English', '切换到中文'));
@@ -322,7 +454,15 @@ function renderShell() {
   $('#q').setAttribute('aria-label', t('搜索配图', 'Search figures'));
   label($('#grid-view'), t('网格视图', 'Grid view'));
   label($('#list-view'), t('列表视图', 'List view'));
+  label(columns, t('网格列数', 'Grid columns'));
+  columns.replaceChildren(...columnOptions.map(n => new Option(n === 'auto'
+    ? t('自动列数', 'Auto') : t(`${n} 列`, n === '1' ? '1 col' : `${n} cols`), n)));
+  fitColumns();
   label($('#clear'), t('重置筛选', 'Reset filters'));
+  label($('#recent-q'), t('搜索最近浏览', 'Search recent figures'));
+  $('#recent-q').placeholder = t('搜索论文、会议或图号', 'Search papers, venues or figures');
+  label($('#hover-toggle'), t('鼠标悬停高清预览', 'High-resolution preview on hover'));
+  label($('#filter-saved'), t('筛选收藏', 'Filter saved figures'));
   $('#saved-count').textContent = format(references.size);
   const figures = catalog.figures;
   const numbers = [
@@ -386,49 +526,107 @@ function showEmpty() {
   if (copyButton) copyButton.onclick = () => copy($('.commands code').innerText, t('已复制命令', 'Commands copied'));
 }
 
-function renderResults() {
+function refreshRecent() {
+  // 翻图期间保持顺序稳定。关闭后再显示新的浏览时间和跨标签页的变动。
+  if (!savedOnly || status !== 'ready' || $('#lightbox').open) return;
+  const entries = recent.entries();
+  if (!entries.length) $('#recent-q').value = '';
+  const visible = searchRecent(entries, $('#recent-q').value, venueName);
+  $('#recent-count').textContent = format(entries.length);
+  $('#clear-recent').hidden = $('#recent-search').hidden = !entries.length;
+  $('#recent-empty').hidden = visible.length > 0;
+  $('#recent-empty').textContent = entries.length
+    ? t('没有匹配的记录，试试其他论文、会议或图号。', 'No matches. Try a different paper, venue or figure number.')
+    : t('打开过的配图会出现在这里。悬停预览不会留下记录。', 'Figures you open appear here. Hover previews stay out of your history.');
+  gallery.renderRecent(visible);
+}
+
+function removeRecent(id, index) {
+  const undo = recent.remove(id);
+  refreshRecent();
+  const actions = $('#recent-list').querySelectorAll('[data-action="remove"]');
+  (actions[index] || actions[index - 1] || $('#recent-title')).focus({ preventScroll: true });
+  if (undo) toast(t('已移除一条浏览记录', 'Removed from history'), () => { undo(); refreshRecent(); });
+}
+
+function showSavedFilters(open) {
+  savedFiltersOpen = open;
+  form.hidden = $('.patterns').hidden = savedOnly && !open;
+  $('#filter-saved').setAttribute('aria-expanded', open);
+}
+
+function markSection() {
+  if (!savedOnly || !$('#recent').getBoundingClientRect) return;
+  const top = $('#recent').getBoundingClientRect().top;
+  const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 2;
+  const active = top < window.innerHeight * .35 || (atBottom && top < window.innerHeight);
+  const links = $('#library').querySelectorAll('a');
+  links[active ? 1 : 0].setAttribute('aria-current', 'location');
+  links[active ? 0 : 1].removeAttribute('aria-current');
+}
+
+function renderResults({ keepRecent = false } = {}) {
   $('#browse').setAttribute('aria-pressed', !savedOnly);
   $('#saved').setAttribute('aria-pressed', savedOnly);
+  document.title = 'SecFig Atlas · ' + (savedOnly ? t('我的参考', 'References') : $('h1').textContent);
+  $('.workspace').classList.toggle('library-page', savedOnly);
+  $('.hero').hidden = savedOnly;
+  $('#library').hidden = $('#filter-saved').hidden = !savedOnly;
+  $('#recent').hidden = !savedOnly || status !== 'ready';
+  $('#collection-count').textContent = format(references.size);
+  grid.setAttribute('aria-busy', status === 'loading');
   const counts = {};
   const tierCounts = {};
   const items = search(filters, { saved: savedOnly ? references : null, counts, tierCounts });
   updateTiers(tierCounts);
   updatePatterns(counts);
-  const title = savedOnly ? t('我的参考', 'References') : t('全部配图', 'All figures');
-  const active = Object.keys(filters).some(k => k !== 'sort' && filters[k] !== DEFAULT_FILTERS[k]);
+  const title = savedOnly ? t('收藏配图', 'Saved figures') : t('全部配图', 'All figures');
+  const active = Object.entries(filters).some(([k, v]) => k !== 'sort' && (Array.isArray(v) ? v.length : v));
+  const emptyCollection = savedOnly && !references.size && !active;
+  $('#collection').classList.toggle('no-references', emptyCollection);
+  showSavedFilters(savedOnly && !emptyCollection && (savedFiltersOpen ?? active));
   const name = active && !savedOnly ? t('筛选结果', 'Results') : title;
   $('#results-title').innerHTML = `${name}<span class="counter">${format(items.length)}</span>`;
   $('#clear').hidden = !active;
-  const count = ['award', 'artifact', 'layout', 'hue'].filter(k => filters[k]).length;
+  const count = Number(filters.award) + Number(filters.artifact) + filters.layout.length + filters.hue.length;
   $('#advanced-count').hidden = !count;
   $('#advanced-count').textContent = count;
-  for (const select of form.querySelectorAll('select')) {
-    select.parentElement.classList.toggle('filtered', Boolean(filters[select.name]));
-    select.title = select.selectedOptions[0]?.text || '';
-  }
   form.elements.sort.title = form.elements.sort.selectedOptions[0].text;
-  grid.setAttribute('aria-busy', status === 'loading');
-  gallery.render(items);
   if (status === 'loading') {
     grid.innerHTML = '<div class="placeholder skeleton"></div>'.repeat(4);
-  } else if (!items.length) {
+  } else if (status !== 'ready') {
     showEmpty();
+  } else {
+    gallery.render(items, filters.category);
+    if (!items.length) showEmpty();
+    if (savedOnly) {
+      if (!keepRecent) refreshRecent();
+      requestAnimationFrame(markSection);
+    } else if ($('#recent-list').childElementCount) gallery.renderRecent([]);
   }
 }
 
 function setSaved(value) {
+  if (value !== savedOnly) {
+    $('#recent-q').value = '';
+    savedFiltersOpen = undefined;
+  }
   savedOnly = value;
   applyFilters();
+  window.scrollTo?.(0, 0);
 }
 
 function applyFilters(replace = false) {
+  const sameView = savedView() === savedOnly;
   const url = writeFilters(filters, new URL(location.href));
+  url.searchParams.delete('page');
+  if (url.hash === '#recent' || url.hash === '#collection') url.hash = '';
   if (savedOnly) url.searchParams.set('saved', '1');
   else url.searchParams.delete('saved');
   if (url.href !== location.href) {
     history[replace ? 'replaceState' : 'pushState'](null, '', url);
   }
-  renderResults();
+  renderResults({ keepRecent: sameView });
 }
 
 function resetFilters() {
@@ -438,9 +636,15 @@ function resetFilters() {
 }
 
 form.addEventListener('submit', event => event.preventDefault());
+function changeChoice(key, id) {
+  filters[key] = toggleChoice(filters[key], id);
+  syncForm();
+  applyFilters();
+}
 function changeFilter({ target }) {
   const key = target.name;
   if (!Object.hasOwn(filters, key)) return;
+  if (Array.isArray(filters[key])) return changeChoice(key, target.value);
   filters[key] = target.type === 'checkbox' ? target.checked : target.value;
   applyFilters(key === 'q');
 }
@@ -448,22 +652,28 @@ form.addEventListener('input', changeFilter);
 form.elements.sort.addEventListener('input', changeFilter);
 $('#pattern-chips').addEventListener('click', event => {
   const button = event.target.closest('[data-pattern]');
-  if (!button || filters.visual_pattern === button.dataset.pattern) return;
-  filters.visual_pattern = button.dataset.pattern;
-  applyFilters();
+  if (button) changeChoice('visual_pattern', button.dataset.pattern);
 });
-window.addEventListener('popstate', () => {
+function restoreView() {
+  if (savedOnly !== savedView()) savedFiltersOpen = undefined;
+  if ($('#lightbox').open) $('#lightbox').close();
   savedOnly = savedView();
   filters = readFilters(location.search, catalog);
   populateFilters();
   renderResults();
-});
+  openSharedFigure();
+}
+window.addEventListener('popstate', restoreView);
 document.addEventListener('keydown', event => {
   if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
       event.target.matches('input:not([type="checkbox"],[type="radio"]),textarea,[contenteditable]') || $('dialog[open]')) return;
   event.preventDefault();
-  $('#q').focus();
-  $('#q').select();
+  const historySearch = savedOnly && !$('#recent-search').hidden &&
+    $('#library').querySelectorAll('a')[1].getAttribute('aria-current') === 'location';
+  if (savedOnly && !historySearch) showSavedFilters(true);
+  const query = historySearch ? $('#recent-q') : $('#q');
+  query.focus();
+  query.select();
 });
 
 $('#studio').onclick = () => {
@@ -472,6 +682,18 @@ $('#studio').onclick = () => {
 };
 $('#browse').onclick = () => setSaved(false);
 $('#saved').onclick = () => setSaved(true);
+$('#filter-saved').onclick = () => showSavedFilters(!savedFiltersOpen);
+window.addEventListener('scroll', markSection, { passive: true });
+window.addEventListener('resize', markSection);
+$('#recent-q').addEventListener('input', refreshRecent);
+$('#clear-recent').onclick = () => {
+  if (!window.confirm(t('清空本浏览器的全部浏览记录？已收藏的配图会保留。',
+    'Clear all browsing history for this gallery? Your references will be kept.'))) return;
+  recent.clear();
+  toastElement.hidden = true;
+  refreshRecent();
+  $('#recent-title').focus({ preventScroll: true });
+};
 for (const button of [$('#advanced'), $('#pattern-guide')]) {
   button.onclick = () => {
     const panel = document.getElementById(button.getAttribute('aria-controls'));
@@ -493,6 +715,7 @@ $('#language').onclick = () => {
 for (const view of ['grid', 'list']) {
   $('#' + view + '-view').onclick = () => {
     grid.classList.toggle('list', view === 'list');
+    columns.disabled = view === 'list';
     $('#grid-view').setAttribute('aria-pressed', view === 'grid');
     $('#list-view').setAttribute('aria-pressed', view === 'list');
   };
@@ -536,13 +759,12 @@ async function loadIndex() {
   // 只补全内存中的配图对象，收藏、灯箱与工坊共用同一份图式和分级。
   catalog.figures = catalog.figures.map(withFigureMetadata);
   byId = new Map(catalog.figures.map(f => [f.figure_id, f]));
-  try {
-    const ids = JSON.parse(readPreference('references'));
-    if (Array.isArray(ids)) ids.forEach(id => { if (byId.has(id)) references.add(id); });
-  } catch {}
+  for (const id of storedReferences() ?? []) references.add(id);
   search = createSearch(catalog, index?.categories);
   filters = readFilters(location.search, catalog);
   renderShell();
+  if (savedOnly && location.hash === '#recent') requestAnimationFrame(() => $('#recent').scrollIntoView());
+  openSharedFigure();
 }
 
 renderShell();

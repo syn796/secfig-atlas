@@ -95,8 +95,8 @@ flowchart TB
 | `.cache/pdfs/` | 以 `paper_id` 命名的临时 PDF | 仅限本地，禁止托管 |
 | `data/figures.json` | `GalleryIndex`，包含版本、UTC 时间、两项目录、总数与 `FigureItem` 列表 | 画廊入口 |
 | `data/stats.json` | 按来源、年份、图式、论文分级和来源分级统计的配图数 | 汇总检查 |
-| `assets/thumbs/<venue>/<year>/<figure_id>.webp` | 宽度最多 640 px | 列表和网格 |
-| `assets/thumbs/previews/<venue>/<year>/<figure_id>.webp` | 宽度最多 1600 px，原图较小时不放大 | 详情与对比 |
+| `assets/thumbs/<venue>/<year>/<figure_id>.webp` | 宽度最多 640 px | 小尺寸卡片与高清加载失败时的回退 |
+| `assets/thumbs/previews/<venue>/<year>/<figure_id>.webp` | 宽度最多 1600 px，原图较小时不放大 | 详情、对比及需要更高分辨率的卡片 |
 
 `figure_id` 采用 `<paper_id>-fig<图号>`。`FigureItem` 继承与论文记录同名的字段，并加入页码、图号、图注、分类、色板和资源路径。`width`、`height` 是预览图的实际像素尺寸。`doi`、`oa_source` 不会自动作为独立字段进入条目。发布前须用 `paper_id` 回查并确认对外署名完整。
 
@@ -110,10 +110,16 @@ flowchart TB
 
 [`index.html`](../index.html) 加载 [`app.js`](../web/js/app.js)，浏览器预加载 `./data/figures.json` 并在模块请求时复用。Pages 打包时去除 JSON 的格式化空白，保留所有字段。浏览器按相对路径访问资源，适用于 GitHub Pages 的项目子目录。
 
-- [`search.js`](../web/js/search.js) 规范化中英文文本，按空白拆词并要求全部词命中。主次图式均参与筛选，排序可选质量、年份或图号。查询参数保存筛选条件。旧链接里的 `spotlight` 和 `poster` 仍对应原有分组，界面以实际荣誉和制品记录命名。
-- [`gallery.js`](../web/js/gallery.js) 渲染卡片、详情和双图对比。收藏以 `figure_id` 保存到浏览器本地。重新载入索引后，只恢复仍然存在的条目。
+- [`search.js`](../web/js/search.js) 规范化中英文文本，按空白拆词并要求全部词命中。多选条件组内取并集、组间取交集，空组不限制结果。研究方向匹配主次分类，每张图只计一次。获奖和 Artifact 徽章是两个独立条件，均勾选时需要同时满足。图式和论文荣誉的计数各自忽略本组限制。排序可选质量、荣誉、年份或图号。
+- 多选链接为每个值重复同名参数，如 `?venue=ndss&venue=usenix_sec&year=2025&page=3`。单值链接和旧别名仍然有效。浏览器在索引就绪后恢复并校正页码，更改筛选时回到第一页。`secfig.columns` 记录网格列数偏好，窄屏和列表视图保留原选择。
+- [`gallery.js`](../web/js/gallery.js) 渲染卡片、详情和双图对比。收藏以 `figure_id` 保存到浏览器本地，每次增删时读取最新集合，通过 `storage` 事件同步其他标签页。重新载入索引后，只恢复仍然存在的条目。
+- 单图分享保留站点子路径，只传 `?fig=<figure_id>`。索引加载完毕后按图号打开详情，关闭时移除该参数。
+- 「我的参考」在收藏下方直接显示最近浏览，页内定位地址为 `?saved=1#recent`。[`recent.js`](../web/js/recent.js) 在打开或切换详情时，将最多 30 个去重的图号和时间戳写入本机 `secfig.recent`。旧版图号数组可继续读取，无时间的条目归入「以往记录」。浏览器禁止存储时，仅在当前页保留记录。
+- [`hover_preview.js`](../web/js/hover_preview.js) 在鼠标悬停 400 毫秒后计算可用空间。有放大空间才请求预览图，复用图源回退逻辑。悬停不会写入最近浏览。关闭预览的偏好保存在 `secfig.hover`。
+- [`repo_meta.js`](../web/js/repo_meta.js) 优先读取 GitHub 的 `stargazers_count`。会话缓存有效期为一分钟。官方请求失败时，优先使用十分钟内的官方结果，否则查询 Shields 并标注缓存来源。
+- 画廊通过 `ResizeObserver` 获取卡片内图片的显示区域，按等比缩放后的实际宽度乘以屏幕像素密度，并为细线和文字预留 25% 的采样余量。需求超过 640 px 且预览图更宽时才选择高清文件。两种尺寸都使用浏览器原生懒加载。单列按索引中的尺寸限制放大并收紧横图留白。
 - 顶栏通过 `window.SecFigApp.openStudio` 传入收藏集合，详情页传入当前图。页面按需加载 [`studio.js`](../web/js/studio.js)。模板与配图索引分开加载，因此无论文数据时也可使用已安装的离线模板。
-- [模板文件](../web/templates/blueprints.json) 以图式为键。工坊将系统名称、组件、信任边界和颜色替换到各格式源码中。手改后的格式保留为独立草稿，恢复模板后再同步。仅 SVG 支持浏览器内实时预览。参考图片不会自动转换成可编辑矢量节点。
+- [模板文件](../web/templates/blueprints.json) 以图式为键。工坊将系统名称、组件、信任边界和颜色替换到各格式源码中。页面按模板和格式在内存中保留手改草稿，换参考图或关闭工坊后仍可继续，刷新或离开页面前请导出。恢复模板后再同步参数。仅 SVG 支持浏览器内实时预览。参考图片不会自动转换成可编辑矢量节点。
 
 ### 可选模型调用
 

@@ -1,7 +1,15 @@
+const all = Object.freeze([]);
 export const DEFAULT_FILTERS = Object.freeze({
-  q: '', venue: '', venue_tier: '', paper_tier: '', year: '', category: '', visual_pattern: '', award: false, artifact: false,
-  layout: '', hue: '', sort: 'quality',
+  q: '', venue: all, venue_tier: all, paper_tier: all, year: all, category: all, visual_pattern: all,
+  award: false, artifact: false, layout: all, hue: all, sort: 'quality',
 });
+
+// 空数组表示不限。兼容旧版直接传入单个筛选值的调用方。
+const values = value => Array.isArray(value) ? value : value ? [value] : [];
+export function toggleChoice(selected, id) {
+  if (!id) return all;
+  return selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id];
+}
 
 // 沿用旧链接的筛选键。按已记录的奖项与徽章分组，不推断会议报告形式。
 export const PAPER_TIERS = {
@@ -151,25 +159,20 @@ const orders = {
 export function readFilters(search, catalog) {
   const params = new URLSearchParams(search);
   const filters = { ...DEFAULT_FILTERS };
-  const venue = params.get('venue');
-  const tier = params.get('paper_tier');
-  const category = params.get('category');
-  const pattern = params.get('visual_pattern');
-  const year = params.get('year');
-  const layout = params.get('layout');
-  const hue = params.get('hue');
+  const read = (key, parse) => [...new Set(params.getAll(key)
+    .flatMap(value => value.split(',')).map(value => parse(value.trim())).filter(Boolean))];
+  const known = options => value => Object.hasOwn(options, value) && value;
   const sort = params.get('sort');
 
   filters.q = params.get('q') ?? '';
-  if (venue && Object.hasOwn(catalog.venues, venue)) filters.venue = venue;
-  filters.venue_tier = venueTier(params.get('venue_tier'));
-  const normalizedTier = normalizePaperTier(tier);
-  if (normalizedTier) filters.paper_tier = normalizedTier;
-  if (category && Object.hasOwn(catalog.categories, category)) filters.category = category;
-  if (pattern && Object.hasOwn(VISUAL_PATTERNS, pattern)) filters.visual_pattern = pattern;
-  if (/^\d{4}$/.test(year) && +year >= 2015 && +year <= 2030) filters.year = year;
-  if (layouts.includes(layout)) filters.layout = layout;
-  if (hues.includes(hue)) filters.hue = hue;
+  filters.venue = read('venue', known(catalog.venues));
+  filters.venue_tier = read('venue_tier', venueTier);
+  filters.paper_tier = read('paper_tier', normalizePaperTier);
+  filters.category = read('category', known(catalog.categories));
+  filters.visual_pattern = read('visual_pattern', known(VISUAL_PATTERNS));
+  filters.year = read('year', y => /^\d{4}$/.test(y) && +y >= 2015 && +y <= 2030 && y);
+  filters.layout = read('layout', id => layouts.includes(id) && id);
+  filters.hue = read('hue', id => hues.includes(id) && id);
   if (Object.hasOwn(orders, sort)) filters.sort = sort;
   filters.award = ['1', 'true'].includes(params.get('award'));
   filters.artifact = ['1', 'true'].includes(params.get('artifact'));
@@ -181,7 +184,10 @@ export function writeFilters(filters, url) {
   const next = new URL(url);
   for (const [key, initial] of Object.entries(DEFAULT_FILTERS)) {
     const value = filters[key] ?? initial;
-    if (value === initial) next.searchParams.delete(key);
+    if (Array.isArray(initial)) {
+      next.searchParams.delete(key);
+      for (const id of new Set(values(value))) next.searchParams.append(key, id);
+    } else if (value === initial) next.searchParams.delete(key);
     else next.searchParams.set(key, value === true ? '1' : value);
   }
   return next;
@@ -214,7 +220,11 @@ export function createSearch(catalog, categoryAliases = {}) {
   // 按需缓存稳定排序。改变关键词或筛选项时只做一遍扫描。
   const sorted = new Map();
   return (filters = DEFAULT_FILTERS, { saved, counts, tierCounts } = {}) => {
-    const { q, venue, venue_tier, paper_tier, year, category, visual_pattern, award, artifact, layout, hue, sort } = filters;
+    const { q, award, artifact, sort } = filters;
+    const venues = values(filters.venue), venueTiers = values(filters.venue_tier);
+    const years = values(filters.year).map(Number), categoriesWanted = values(filters.category);
+    const tiers = values(filters.paper_tier), patterns = values(filters.visual_pattern);
+    const layoutsWanted = values(filters.layout), huesWanted = values(filters.hue);
     const order = Object.hasOwn(orders, sort) ? sort : DEFAULT_FILTERS.sort;
     if (!sorted.has(order)) {
       const compare = orders[order];
@@ -225,21 +235,21 @@ export function createSearch(catalog, categoryAliases = {}) {
     const results = [];
     for (const { figure, categories, text } of sorted.get(order)) {
       if (saved && !saved.has(figure.figure_id)) continue;
-      if (venue && figure.venue !== venue) continue;
-      if (venue_tier && figure.venue_tier !== venue_tier) continue;
-      if (year && figure.year !== Number(year)) continue;
-      if (category && !categories.includes(category)) continue;
+      if (venues.length && !venues.includes(figure.venue)) continue;
+      if (venueTiers.length && !venueTiers.includes(figure.venue_tier)) continue;
+      if (years.length && !years.includes(figure.year)) continue;
+      if (categoriesWanted.length && !categories.some(id => categoriesWanted.includes(id))) continue;
       if (award && !figure.awards?.length) continue;
       if (artifact && !figure.artifact_badges?.length) continue;
-      if (layout && (figure.column_layout ?? 'double_column') !== layout) continue;
-      if (hue && (figure.dominant_hue ?? 'blue') !== hue) continue;
+      if (layoutsWanted.length && !layoutsWanted.includes(figure.column_layout ?? 'double_column')) continue;
+      if (huesWanted.length && !huesWanted.includes(figure.dominant_hue ?? 'blue')) continue;
       if (terms.length && !terms.every(term => text.includes(term))) continue;
       // 每组计数只忽略本组限制，切换前即可看到保留其他条件时的配图数。
       const pattern = figure.visual_pattern;
-      const matchesPattern = !visual_pattern || pattern === visual_pattern;
+      const matchesPattern = !patterns.length || patterns.includes(pattern);
       const tier = figure.paper_tier;
       if (tierCounts && matchesPattern) tierCounts[tier] = (tierCounts[tier] ?? 0) + 1;
-      if (paper_tier && tier !== paper_tier) continue;
+      if (tiers.length && !tiers.includes(tier)) continue;
       if (counts) counts[pattern] = (counts[pattern] ?? 0) + 1;
       if (matchesPattern) results.push(figure);
     }

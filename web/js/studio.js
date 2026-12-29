@@ -289,13 +289,14 @@ function renderReferencePool() {
 
 // 仅用户修改参考池时写回画廊。浏览、切图和打开工坊不改变收藏顺序。
 function replaceReferences(next, focus, reveal = false) {
+  const previousIds = figures.map(f => f.figure_id).filter(Boolean);
   figures = next;
   reference = Math.max(0, focus);
   if (!figures.length) compareOpen = false;
   renderReferencePool();
   if (reveal && figures.length) focusComparison();
   else setView($('#sf-panel').dataset.view);
-  window.SecFigApp?.setReferenceIds?.(figures.map(f => f.figure_id).filter(Boolean));
+  window.SecFigApp?.setReferenceIds?.(figures.map(f => f.figure_id).filter(Boolean), previousIds);
 }
 
 function applyPickedReferences(next) {
@@ -1134,7 +1135,7 @@ async function open(selectedFigures = [], options = {}) {
     Math.max(0, figures.findIndex(fig => fig.figure_id === options.focusFigureId));
   compareOpen = options?.openCompare === true || (figures.length > 0 && options?.openCompare !== false);
   if (!same) {
-    drafts.clear();
+    // 参考池变化只调整初始模板。每个模板的参数和各格式草稿保留至离开页面。
     const category = figures[reference]?.category;
     current = Object.hasOwn(categories, category) ? category :
       figures.find(fig => Object.hasOwn(categories, fig.category))?.category ?? 'threat_model';

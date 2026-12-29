@@ -1,0 +1,180 @@
+/* 我的参考。目录仅在页内定位，收藏与浏览记录沿用各自的排列和搜索条件。 */
+.library-page {
+  display: grid;
+  grid-template-columns: clamp(160px, 14vw, 212px) minmax(0, 1fr);
+  column-gap: clamp(28px, 3vw, 48px);
+  align-items: start;
+  padding-top: 38px;
+}
+#library { grid-row: 1 / 3; position: sticky; top: 28px; }
+#library-title { color: var(--ink); font-size: 26px; letter-spacing: -.5px; line-height: 1.35; }
+#library nav { margin-top: 26px; border-left: 1px solid var(--line); }
+#library a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  color: var(--muted);
+  padding: 11px 0 11px 16px;
+  font-weight: 500;
+}
+#library a:hover, #library a[aria-current] { color: var(--accent); }
+#library a[aria-current] { font-weight: 650; }
+#library a[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 9px auto 9px -2px;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+#library a span:last-child { margin-left: auto; font: 500 13px var(--mono); }
+#collection, #recent { min-width: 0; scroll-margin-top: 25px; }
+.library-page #collection { grid-column: 2; display: flex; flex-direction: column; }
+.library-page .results-bar { order: -1; margin-top: 0; }
+.library-page #results-title, #recent-title { color: var(--ink); font-size: 21px; font-weight: 680; }
+.library-page .patterns { margin-bottom: 20px; }
+.library-page .empty { min-height: 155px; padding: 20px; }
+.library-page .empty-art { display: none; }
+.library-page .empty h3 { font-size: 16px; }
+.library-page .empty-action { margin-top: 12px; }
+.library-page #collection.no-references :is(.pick.sort,.pick.columns,.view-switch,#filter-saved) { display: none; }
+.library-page #pagination:not(:has(.page-nav:enabled)) { display: none; }
+#filter-saved[aria-expanded="true"] { color: var(--accent); }
+#toast button { color: #9ec6ff; margin-left: 16px; font-weight: 650; }
+
+/* 时间线沿用画廊图片加载器、灯箱和收藏状态。 */
+#recent { grid-column: 2; border-top: 1px solid var(--line); margin-top: 32px; padding-top: 26px; }
+.recent-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.recent-heading > div { margin-right: auto; }
+.recent-heading p { color: var(--muted); font-size: 13px; margin-top: 3px; }
+#recent-search { height: 38px; width: clamp(240px, 24vw, 330px); padding: 0 11px; }
+#recent-search input { font-size: 14px; }
+#recent-search .icon { width: 17px; height: 17px; }
+#clear-recent { color: var(--muted); font-size: 13px; gap: 6px; }
+#clear-recent .icon { width: 16px; height: 16px; }
+#clear-recent:hover, .recent-actions [data-action="remove"]:hover { color: #d75050; }
+#recent-empty { text-align: center; color: var(--muted); padding: 32px 0; }
+#recent-list { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.recent-day { display: flex; align-items: center; gap: 12px; color: var(--text); font-size: 15px; }
+.recent-day::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.recent-day:not(:first-child) { margin-top: 16px; }
+.recent-entry { display: flex; align-items: center; overflow: visible; }
+.recent-entry:has(time) { margin-left: 86px; }
+.recent-entry time {
+  position: absolute;
+  top: 50%;
+  left: -86px;
+  transform: translateY(-50%);
+  display: flex;
+  width: 64px;
+  align-items: center;
+  color: var(--muted);
+  font: 500 13px var(--mono);
+}
+.recent-entry time .icon { display: none; }
+.recent-entry time::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-left: auto;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--tint);
+}
+.recent-entry:has(time)::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  inset-block: -7px;
+  width: 1px;
+  background: var(--line);
+}
+.recent-day + .recent-entry::before { top: 50%; }
+.recent-entry:has(+ .recent-day)::before, .recent-entry:last-child::before { bottom: 50%; }
+.recent-open { min-width: 0; align-self: stretch; flex: 1; gap: 0; text-align: left; border-radius: inherit; overflow: hidden; }
+.recent-entry .thumbnail {
+  width: clamp(180px, 18vw, 255px);
+  aspect-ratio: 1.95;
+  align-self: stretch;
+  background: white;
+  padding: 10px;
+  border: none;
+  border-right: 1px solid var(--fine);
+}
+.recent-copy { flex: 1; min-width: 0; padding: 14px 18px; }
+.recent-copy .meta { gap: 8px; }
+.recent-pattern { display: inline-flex; gap: 4px; align-items: center; color: var(--muted); font-size: 12px; }
+.recent-pattern .icon { width: 15px; height: 15px; }
+.recent-copy strong, .recent-caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.recent-copy strong { color: var(--ink); font-size: 16px; margin-top: 7px; font-weight: 620; -webkit-line-clamp: 2; }
+.recent-caption { margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 400; -webkit-line-clamp: 1; }
+.recent-actions { display: flex; gap: 4px; padding-right: 14px; color: var(--muted); }
+.recent-actions .square:not([aria-pressed="true"]) { color: inherit; }
+.recent-actions .square[aria-pressed="true"] { background: var(--tint); color: var(--accent); }
+.recent-actions [data-action="save"]:hover { color: var(--accent); }
+
+@media (min-width: 1001px) and (max-width: 1340px) {
+  .library-page .results-bar { gap: 7px; }
+  .library-page #hover-toggle span { display: none; }
+  .library-page .search-row { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) var(--domain-width) auto; }
+  .library-page .query { grid-column: 1 / -1; }
+  .library-page #pattern-chips > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1000px) {
+  .library-page { display: block; padding-top: 22px; }
+  #library { top: 0; z-index: 6; background: var(--bg); display: flex; align-items: center; gap: 30px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+  .library-page :is(#collection, #recent, .recent-entry, .results-bar, input) { scroll-margin-top: 58px; }
+  #library-title { font-size: 21px; }
+  #library nav { display: flex; gap: 24px; margin-top: 0; border-left: none; }
+  #library a { gap: 6px; padding: 12px 0; }
+  #library a[aria-current]::before { inset: auto 0 -1px; width: auto; height: 2px; }
+  .library-page #results-title, #recent-title { font-size: 18px; }
+}
+@media (max-width: 830px) {
+  .library-page .results-bar { gap: 6px; }
+  .recent-caption { display: none; }
+  .recent-entry:has(time) { margin-left: 0; }
+  .recent-entry time::after, .recent-entry:has(time)::before { display: none; }
+  .recent-entry time { top: 14px; left: auto; right: 14px; width: auto; transform: none; font-size: 12px; gap: 4px; }
+  .recent-entry time .icon { display: block; width: 14px; height: 14px; }
+  .recent-actions { gap: 0; align-self: end; padding: 0 8px 8px 0; }
+  .recent-copy { padding: 12px; }
+  .recent-copy strong { font-size: 14px; }
+  .recent-heading { gap: 8px; }
+}
+@media (max-width: 680px) {
+  .library-page .gallery-tools { grid-area: 1 / 3; }
+  #library { gap: 16px; flex-wrap: wrap; }
+  #library nav { margin-left: auto; gap: 16px; }
+  #library a { font-size: 13px; }
+  #library .icon { display: none; }
+  .library-page #results-title { font-size: 17px; }
+  .recent-heading { display: grid; grid-template-columns: 1fr auto; gap: 12px 6px; margin-bottom: 14px; }
+  #recent { margin-top: 24px; padding-top: 20px; }
+  #recent-search { grid-area: 2 / 1 / 3 / 3; width: 100%; }
+  #clear-recent { padding: 0; align-self: start; height: 28px; }
+  .recent-heading p { font-size: 12px; }
+  .recent-entry { display: grid; grid-template-columns: 35% 1fr auto; grid-template-rows: auto 36px; overflow: hidden; }
+  .recent-open { grid-area: 1 / 1 / 3 / 4; display: grid; grid-template-columns: 35% 1fr; align-items: stretch; }
+  .recent-open:focus-visible { outline-offset: -3px; }
+  .recent-entry .thumbnail { width: 100%; height: 100%; aspect-ratio: auto; padding: 6px; }
+  .recent-entry time { grid-area: 2 / 2; position: static; padding-left: 10px; }
+  .recent-actions { grid-area: 2 / 3; padding: 0 4px 0 0; }
+  .recent-copy { padding: 10px 10px 38px; }
+  .recent-copy .meta { gap: 4px; }
+  .recent-copy strong { font-size: 13px; margin-top: 6px; }
+  .recent-pattern { display: none; }
+}
+@media (max-width: 420px) {
+  #library { display: block; top: -32px; margin-bottom: 16px; }
+  #library nav { margin-top: 4px; gap: 24px; }
+  .recent-entry time .icon { display: none; }
+  .recent-actions .square { width: 32px; }
+}

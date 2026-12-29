@@ -25,8 +25,13 @@
 [**4,497 figures · 1,605 papers · 12 sources · 2023–2027**](../data/stats.json) · [View coverage by venue](#coverage)
 
 - Browse [**7 visual patterns**](#patterns), from trust boundary diagrams to curves showing false positive rates.
+- Select multiple venues, years, domains, venue tiers, honors, visual patterns, column layouts or colors. All figures appear by default. A figure must match at least one choice in each active group. Click × to remove a tag. Click **Clear** or uncheck the last item to remove that group's restriction.
 - Filter by **Paper awards / Mentions & artifacts / No record**. The second group includes honorable mentions, runners-up, artifact awards and badges. These labels describe the available metadata. Open a figure to see the original awards and badges.
-- Page through the grid with long titles hidden, switch to list view to read titles, or compare two [single-column threat models](https://syn796.github.io/secfig-atlas/?category=threat_model&layout=single_column) side by side.
+- Let the grid fit the screen or choose **1–5 columns**. The browser remembers your choice and reduces the column count on narrow screens. The URL keeps your filters and page number. Switch to list view to read titles or compare two [single-column threat models](https://syn796.github.io/secfig-atlas/?category=threat_model&layout=single_column) side by side.
+- The gallery chooses thumbnails or high-resolution previews based on the displayed image size and screen pixel density. In one column, the image area adapts to the figure's aspect ratio. If the preview fails to load, the thumbnail remains available.
+- Hover over a thumbnail for 0.4 seconds to see a larger preview when space permits. Move away, scroll or press Esc to dismiss it. Use **Hover preview** in the toolbar to turn this off.
+- Open a figure and click **Share** to copy a direct link with just the figure ID.
+- **References** shows recently viewed figures by date below your saved figures. Search by paper, venue or figure number, save a figure, remove individual visits or clear history. This browser keeps only the IDs and opening times of the 30 most recent figures. Hovering adds no entries.
 - Zoom and pan in the full-screen lightbox. Inspect fonts, point sizes and red–green color blindness warnings, then click **Download high-res figure** to save a WebP.
 
 ### Blueprint Studio BETA
@@ -43,7 +48,7 @@
 ### Chart Studio & AI Agent Skill
 
 - Paste a CSV, TSV, Markdown or LaTeX `tabular` table. Choose a matching reference from **1,998 experimental charts** to reuse its axes, grid, legend, fonts and palette.
-- In cumulative CDF mode, values marked with `%` are percentages. Unmarked values in each column use the 0–100 scale if its header contains `%` or any unmarked value in it exceeds 1. Otherwise they use the 0–1 scale. Write small percentages explicitly, e.g. `0.5%`.
+- In cumulative CDF mode, values marked with `%` are percentages. Unmarked values in each column use the 0–100 scale if its header specifies a percentage unit such as `CDF (%)` or any unmarked value in it exceeds 1. Otherwise they use the 0–1 scale. A condition such as `Loss=1%` does not specify a unit. Write small percentages explicitly, e.g. `0.5%`.
 - Preview your data live, download the **SVG** or export **Matplotlib / PGFPlots** code. Try [the grouped bars from SafeFetch, Fig. 9](https://syn796.github.io/secfig-atlas/charts.html?ref=usenix_sec-2024-duta-fig9).
 - Give your coding assistant [`skills/secfig-atlas/SKILL.md`](../skills/secfig-atlas/SKILL.md) to look up figures, section lengths, fonts and palettes from the command line. This example finds 3 line charts.
 

@@ -1,5 +1,7 @@
 import { PAPER_TIERS, VENUE_TIERS } from './search.js';
-import { resolveAssetUrl } from './asset_loader.js';
+import { bindImageFallback, resolveAssetUrl } from './asset_loader.js';
+import { recentDay } from './recent.js';
+import { initHoverPreview } from './hover_preview.js';
 
 const icons = {
   fullscreen: 'M9 9 3 3m0 5V3h5M15 9l6-6m-5 0h5v5M9 15l-6 6m0-5v5h5M15 15l6 6m-5 0h5v-5',
@@ -40,8 +42,40 @@ function chips(items) {
   return items.map(value => `<span class="chip">${escape(value)}</span>`).join('');
 }
 
-export function createGallery({ t, categoryName, patternName, venueName, layoutName, references, onReferenceChange, toast, copy }) {
+// 与 pipeline.build_index 的缩略图上限一致。细线和小字号文字预留 25% 采样余量。
+const THUMB_WIDTH = 640;
+function figureRatio(figure) {
+  const ratio = figure.width / figure.height;
+  return Number.isFinite(ratio) && ratio > 0 ? ratio : 1.6;
+}
+
+function cardImagePath(figure, width, height, density = 1) {
+  // object-fit: contain 下，竖图只占据容器的一部分宽度。
+  const pixels = Math.min(width, height * figureRatio(figure)) * density;
+  return figure.preview_path && figure.width > THUMB_WIDTH && pixels * 1.25 > THUMB_WIDTH
+    ? figure.preview_path : figure.thumb_path;
+}
+
+// 分享时保留部署子路径，去掉当前用户的搜索、筛选、分页和收藏视图。
+export function figureLink(href, id) {
+  const url = new URL(href);
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('fig', id);
+  return url.href;
+}
+
+function syncFigureUrl(id) {
+  const url = new URL(location.href);
+  if (id) url.searchParams.set('fig', id);
+  else url.searchParams.delete('fig');
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
+export function createGallery({ t, categoryName, patternName, venueName, layoutName, references, onReferenceChange,
+  toast, copy, recent, onRemoveRecent, onRecentClose }) {
   const grid = document.querySelector('#gallery');
+  const recentList = document.querySelector('#recent-list');
   const pager = document.querySelector('#pagination');
   const anchor = document.querySelector('.results-bar') || grid;
   const bar = document.querySelector('#comparison');
@@ -58,11 +92,14 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     return 36;
   })();
   let results = [];
-  let page = (() => {
-    const p = Number(new URLSearchParams(location.search).get('page'));
-    return Number.isInteger(p) && p >= 1 ? p : 1;
-  })();
-  let lastKey = '';
+  // 从最近浏览进入时，翻图使用打开前的顺序，不影响原有筛选结果。
+  let viewing = [];
+  let recentResults = [];
+  const figuresFor = target => target.closest('.recent-entry') ? recentResults : results;
+  const cancelPreview = initHoverPreview(document.querySelector('.workspace'),
+    (index, thumb) => figuresFor(thumb)[index], figureRatio);
+  let categoryFilter = [];
+  let page = 1;
   let current = 0;
   let zoom = 1;
   let isFullscreen = false;
@@ -115,11 +152,42 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   }
 
   function imageSource(path) {
-    return `data-asset-path="${escape(path)}" src="${escape(resolveAssetUrl(path))}" referrerpolicy="no-referrer"`;
+    const src = path ? `data-asset-path="${escape(path)}" src="${escape(resolveAssetUrl(path))}" ` : '';
+    return src + 'referrerpolicy="no-referrer"';
   }
 
+  // 等布局完成再设置首个 src，避免大图首屏同时下载两份 WebP。
+  const failedPreviews = new WeakSet();
+  const imageSizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+      if (!target.isConnected || !contentRect.width || !contentRect.height) continue;
+      const figure = figuresFor(target)[target.closest('.card').dataset.index];
+      const path = failedPreviews.has(target) ? figure.thumb_path
+        : cardImagePath(figure, contentRect.width, contentRect.height, window.devicePixelRatio);
+      if (target.dataset.assetPath !== path) bindImageFallback(target, path);
+    }
+  });
+
+  function observeImages() {
+    if (!imageSizes) return;
+    imageSizes.disconnect();
+    for (const container of [grid, recentList]) {
+      for (const img of container.querySelectorAll('.thumbnail img')) imageSizes.observe(img);
+    }
+  }
+
+  // 在不同缩放比例的屏幕之间移动窗口，卡片的 CSS 宽度可能保持不变。
+  function watchDensity() {
+    if (!imageSizes || !window.matchMedia) return;
+    window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change', () => {
+      observeImages();
+      watchDensity();
+    }, { once: true });
+  }
+  watchDensity();
+
   function image(figure, preview = false) {
-    const path = (preview && figure.preview_path) || figure.thumb_path;
+    const path = preview ? figure.preview_path || figure.thumb_path : imageSizes ? null : figure.thumb_path;
     const alt = preview ? escape(figure.caption || figure.title) : '';
     return `<span class="media skeleton">
       <img ${imageSource(path)} alt="${alt}" loading="${preview ? 'eager' : 'lazy'}" decoding="async">
@@ -131,10 +199,19 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   function imageDone(event) {
     const media = event.target.closest?.('.media');
     if (!media) return;
+    // 高清预览在所有图源都失败后，保留缩略图，并避免窗口缩放时反复重试。
+    if (event.type === 'error' && (event.currentTarget === grid || event.currentTarget === recentList)) {
+      const figure = figuresFor(event.target)[event.target.closest('.card').dataset.index];
+      if (figure?.thumb_path && figure.preview_path === event.target.dataset.assetPath && figure.thumb_path !== figure.preview_path) {
+        failedPreviews.add(event.target);
+        bindImageFallback(event.target, figure.thumb_path);
+        return;
+      }
+    }
     media.classList.remove('skeleton');
     media.classList.toggle('failed', event.type === 'error');
   }
-  for (const container of [grid, compare, lightbox]) {
+  for (const container of [grid, recentList, compare, lightbox]) {
     container.addEventListener('load', imageDone, true);
     container.addEventListener('error', imageDone, true);
   }
@@ -142,10 +219,14 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   function card(f, i) {
     const saved = references.has(f.figure_id);
     const checked = selected.has(f.figure_id);
+    const maxWidth = Number.isFinite(f.width) && f.width > 0 ? f.width + 'px' : '100%';
+    // 仅次要方向命中筛选时，卡片显示命中的方向。详情页仍列出所有方向。
+    const category = [f.category, ...(f.secondary_categories ?? [])]
+      .find(id => categoryFilter.includes(id)) ?? f.category;
     const swatches = colors(f).map(c => `<i style="background:${c.hex}"></i>`).join('');
     return `<article class="card" data-index="${i}" data-paper-tier="${f.paper_tier}">
       <button class="open-figure" type="button" data-action="view" aria-label="Fig. ${escape(f.figure_number)} · ${escape(patternName(f.visual_pattern))} · ${tierName(f)} · ${escape(f.title)}">
-        <span class="thumbnail">
+        <span class="thumbnail" style="--figure-ratio:${figureRatio(f)};--figure-width:${maxWidth}">
           ${patternBadge(f, true)}
           ${image(f)}
         </span>
@@ -156,7 +237,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
             ${cardBadges(f)}
           </span>
           <span class="card-title">${escape(f.title)}</span>
-          <span class="card-foot"><span class="category">${escape(categoryName(f.category))}</span>
+          <span class="card-foot"><span class="category">${escape(categoryName(category))}</span>
             <span class="mini-palette">${swatches}</span>
           </span>
         </span>
@@ -169,13 +250,53 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     </article>`;
   }
 
+  function recentCard({ figure: f, at }, index) {
+    const saved = references.has(f.figure_id);
+    const date = at && new Date(at);
+    const time = date && date.toTimeString().slice(0, 5);
+    return `<article class="card recent-entry" data-index="${index}">
+      <button class="recent-open" type="button" data-action="view" aria-label="Fig. ${escape(f.figure_number)} · ${escape(f.title)}">
+        <span class="thumbnail">${image(f)}</span>
+        <span class="recent-copy">
+          <span class="meta">
+            <span class="venue">${escape(venueName(f))} ${escape(f.year)}</span>
+            <span class="number">Fig. ${escape(f.figure_number)}</span>
+            <span class="recent-pattern">${icon(f.visual_pattern)}${escape(patternName(f.visual_pattern, true))}</span>
+          </span>
+          <strong title="${escape(f.title)}">${escape(f.title)}</strong>
+          ${f.caption ? `<span class="recent-caption">${escape(f.caption)}</span>` : ''}
+        </span>
+      </button>
+      ${date ? `<time datetime="${date.toISOString()}" title="${date.toLocaleString(t('zh-CN', 'en-US'))}">${icon('clock')}${time}</time>` : ''}
+      <div class="recent-actions">
+        ${button('save', 'bookmark', referenceLabel(saved), saved)}
+        ${button('remove', 'close', t('从最近浏览中移除', 'Remove from history'))}
+      </div>
+    </article>`;
+  }
+
+  // 最近浏览不受画廊分页影响。搜索后，灯箱沿着当前可见的时间顺序翻图。
+  function renderRecent(entries) {
+    cancelPreview();
+    recentResults = entries.map(entry => entry.figure);
+    const today = new Date();
+    let day;
+    recentList.innerHTML = entries.map((entry, i) => {
+      const label = recentDay(entry.at, t, today);
+      const heading = label !== day ? `<h3 class="recent-day">${escape(label)}</h3>` : '';
+      day = label;
+      return heading + recentCard(entry, i);
+    }).join('');
+    observeImages();
+  }
+
   // 同步当前页码到 URL，便于分享与刷新后停留在同一页。
-  function syncPageUrl() {
+  function syncPageUrl(push) {
     try {
       const url = new URL(location.href);
       if (page > 1) url.searchParams.set('page', String(page));
       else url.searchParams.delete('page');
-      history.replaceState(null, '', url);
+      if (url.href !== location.href) history[push ? 'pushState' : 'replaceState'](null, '', url);
     } catch {}
   }
 
@@ -235,16 +356,18 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
       </div>`;
   }
 
-  function renderPage(scroll = false) {
+  function renderPage(navigate = false) {
+    cancelPreview();
     const totalPages = Math.max(1, Math.ceil(results.length / pageSize));
     page = Math.min(Math.max(1, page), totalPages);
     const start = (page - 1) * pageSize;
     const end = Math.min(start + pageSize, results.length);
     const cards = results.slice(start, end).map((item, i) => card(item, start + i));
     grid.innerHTML = cards.join('');
+    observeImages();
     renderPagination(start, end, totalPages);
-    syncPageUrl();
-    if (scroll) {
+    syncPageUrl(navigate);
+    if (navigate) {
       const top = anchor.getBoundingClientRect().top + window.scrollY - 84;
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
@@ -300,15 +423,16 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     for (const card of grid.querySelectorAll('[data-index]')) {
       syncButton(card, results[card.dataset.index]);
     }
-    if (lightbox.open) syncButton(lightbox, results[current]);
+    for (const card of recentList.querySelectorAll('[data-index]')) {
+      syncButton(card, recentResults[card.dataset.index]);
+    }
+    if (lightbox.open) syncButton(lightbox, viewing[current]);
   }
 
   function toggleReference(figure) {
     const id = figure.figure_id;
     const saved = !references.has(id);
-    if (saved) references.add(id);
-    else references.delete(id);
-    onReferenceChange();
+    onReferenceChange(id, saved);
     toast(saved ? t('已加入蓝图参考', 'Reference saved') : t('已移出蓝图参考', 'Reference removed'));
   }
 
@@ -332,17 +456,21 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     renderBar();
   }
 
-  grid.addEventListener('click', event => {
+  function cardAction(event) {
     const control = event.target.closest('[data-action]');
     if (!control) return;
     const index = Number(control.closest('[data-index]').dataset.index);
+    const items = figuresFor(control);
     switch (control.dataset.action) {
-      case 'save': toggleReference(results[index]); break;
-      case 'compare': toggleComparison(results[index], control); break;
-      case 'studio': openFigureInStudio(results[index]); break;
-      case 'view': showFigure(index); break;
+      case 'save': toggleReference(items[index]); break;
+      case 'remove': onRemoveRecent(items[index].figure_id, index); break;
+      case 'compare': toggleComparison(items[index], control); break;
+      case 'studio': openFigureInStudio(items[index]); break;
+      case 'view': showFigure(index, items); break;
     }
-  });
+  }
+  grid.addEventListener('click', cardAction);
+  recentList.addEventListener('click', cardAction);
 
   function palette(figure) {
     const entries = colors(figure);
@@ -525,21 +653,28 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     }
   }
 
-  function showFigure(index) {
-    current = (index + results.length) % results.length;
-    const f = results[current];
+  function showFigure(index, sequence = viewing) {
+    cancelPreview();
+    viewing = sequence;
+    current = (index + viewing.length) % viewing.length;
+    const f = viewing[current];
     const saved = references.has(f.figure_id);
-    const locked = results.length < 2 ? 'disabled' : '';
+    const locked = viewing.length < 2 ? 'disabled' : '';
     const action = lightbox.open ? document.activeElement?.dataset.action : '';
     lightbox.innerHTML = `
       <div class="modal-bar">
         <div class="pager">
           ${button('prev', 'left', t('上一张', 'Previous'), undefined, locked)}
-          <span>${current + 1} / ${results.length}</span>
+          <span>${current + 1} / ${viewing.length}</span>
           ${button('next', 'right', t('下一张', 'Next'), undefined, locked)}
         </div>
         <strong>Fig. ${escape(f.figure_number)} · ${t('第 ' + escape(f.page_number) + ' 页', 'p. ' + escape(f.page_number))}</strong>
-        ${button('close', 'close', t('关闭', 'Close'), undefined, 'autofocus')}
+        <div class="figure-actions">
+          <button type="button" class="plain" data-action="share" title="${t('复制配图链接', 'Copy figure link')}">
+            ${icon('share')}${t('分享', 'Share')}
+          </button>
+          ${button('close', 'close', t('关闭', 'Close'), undefined, 'autofocus')}
+        </div>
       </div>
       <div class="lightbox-body">
         <div class="viewer">
@@ -567,6 +702,8 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     if (!lightbox.open) lightbox.showModal();
     else lightbox.querySelector(`[data-action="${action || 'close'}"]`)?.focus({ preventScroll: true });
     setZoom(1);
+    syncFigureUrl(f.figure_id);
+    recent.record(f.figure_id);
     const stage = lightbox.querySelector('.stage');
     stage.onpointerdown = event => {
       if (zoom === 1 || event.pointerType === 'touch' || event.button !== 0) return;
@@ -579,14 +716,14 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   }
 
   document.addEventListener('keydown', event => {
-    if (!lightbox.open || event.altKey || event.ctrlKey || event.metaKey || results.length < 2) return;
+    if (!lightbox.open || event.altKey || event.ctrlKey || event.metaKey || viewing.length < 2) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     showFigure(current + (event.key === 'ArrowLeft' ? -1 : 1));
   });
   lightbox.addEventListener('click', async event => {
     const control = event.target.closest('[data-action]');
-    const f = results[current];
+    const f = viewing[current];
     switch (control?.dataset.action) {
       case 'prev': showFigure(current - 1); break;
       case 'next': showFigure(current + 1); break;
@@ -595,6 +732,10 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
       case 'fit': setZoom(1); break;
       case 'fullscreen': await setFullscreen(!isFullscreen); break;
       case 'download': await downloadFigure(f); break;
+      case 'share':
+        await copy(figureLink(location.href, f.figure_id), t('已复制配图链接', 'Figure link copied'),
+          t('请手动复制配图链接', 'Copy the figure link manually'));
+        break;
       case 'save': toggleReference(f); break;
       case 'studio':
         if (await openFigureInStudio(f) !== false) lightbox.close();
@@ -658,7 +799,12 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     });
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
-      if (dialog === lightbox && isFullscreen) setFullscreen(false);
+      if (dialog === lightbox) {
+        if (isFullscreen) setFullscreen(false);
+        syncFigureUrl(null);
+        viewing = [];
+        onRecentClose();
+      }
       const toastEl = dialog.querySelector('#toast');
       if (toastEl) document.body.append(toastEl);
       dialog.replaceChildren();
@@ -667,15 +813,27 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
 
   return {
     syncReferences,
-    render(items) {
-      if (lightbox.open) lightbox.close();
-      // 仅当筛选/排序后的结果集实际发生变化时重置回第 1 页；语言切换等重绘保留当前页码。
-      const nextKey = items.length
-        ? `${items.length}:${items[0].figure_id}:${items[items.length - 1].figure_id}`
-        : '0';
-      if (lastKey && nextKey !== lastKey) page = 1;
-      lastKey = nextKey;
+    renderRecent,
+    openShared(figure) {
+      if (location.hash === '#recent' && !recentList.parentElement.hidden) {
+        const index = recentResults.findIndex(item => item.figure_id === figure.figure_id);
+        if (index !== -1) return showFigure(index, recentResults);
+      }
+      const index = results.findIndex(item => item.figure_id === figure.figure_id);
+      if (index < 0) return showFigure(0, [figure]);
+      const target = Math.floor(index / pageSize) + 1;
+      if (page !== target) {
+        page = target;
+        renderPage();
+      }
+      showFigure(index, results);
+    },
+    render(items, categories = []) {
+      // 刷新、前进和后退都从地址恢复，等实际结果就绪再校正页码。
+      const requested = Number(new URLSearchParams(location.search).get('page'));
+      page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
       results = items;
+      categoryFilter = categories;
       renderPage(false);
       renderBar();
     },

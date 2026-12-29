@@ -169,6 +169,13 @@ function groupLabels(rows, headers) {
   return key;
 }
 
+// 表头里的 Loss=1% 或 95% CI 描述实验条件。只把明确的单位标记用于整列换算。
+function hasPercentUnit(name) {
+  const header = name.normalize('NFKC').trim();
+  return /\(\s*%\s*\)|\[\s*%\s*\]/.test(header) ||
+    (header.endsWith('%') && !/\d\s*%$/.test(header));
+}
+
 function parseTable(text, { index = 0, type = 'heatmap' } = {}) {
   text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/^(?:[ \t]*\n)+/, '');
   const first = text.split('\n', 1)[0];
@@ -260,7 +267,7 @@ function parseTable(text, { index = 0, type = 'heatmap' } = {}) {
       name = name.replace(/\s*\[[^\]]*(?:CI|置信区间)[^\]]*\]/i, '');
     }
     // 记录原始单位。计数比自动补上的显示后缀不改变同列其他数值的含义。
-    const percentHeader = /[%％]/.test(name);
+    const percentHeader = hasPercentUnit(name);
     for (let k = 0; k < count; k++) {
       const marked = cells.map(c => c.percentParts?.[k] ?? c.percent);
       percentUnits[names.length - 1 + k] = { percentHeader, marked };
@@ -536,14 +543,18 @@ function numericScale([low, high], count, pad = true) {
   if (high !== 0) high += margin;
   if (pad && low > 0 && low < step * .5) low = 0;
   if (pad && high < 0 && high > -step * .5) high = 0;
+  // 同一轴共用精度，保留间距的两位有效数字（包括 2.5 倍的刻度）。
+  const magnitude = Math.max(Math.abs(low), Math.abs(high));
+  const digits = Math.min(17, Math.max(5, 2 + Math.floor(Math.log10(magnitude)) - Math.floor(Math.log10(step))));
+  const format = value => String(+value.toPrecision(digits));
   const ticks = [];
   const start = Math.ceil(low / step - 1e-9);
   for (let i = 0; i <= count + 2; i++) {
-    const n = +((start + i) * step).toPrecision(12);
+    const n = +format((start + i) * step);
     if (n > high + step * 1e-8) break;
-    ticks.push(n);
+    if (n !== ticks.at(-1)) ticks.push(n);
   }
-  return { low, high, ticks };
+  return { low, high, ticks, format };
 }
 
 function barRange(values, stacked) {
@@ -734,9 +745,9 @@ function drawChart(m) {
       xScale = numericScale(extent(xs), m.width === 7 ? 9 : 6, type === 'scatter');
     }
   }
-  const tickWidth = () => Math.min(w * .24, longest(heat ? labels : yScale.ticks.map(formatNumber)));
+  const tickWidth = () => Math.min(w * .24, longest(heat ? labels : yScale.ticks.map(yScale.format)));
   const leftPad = 5 + (heat ? 4 : 6) + ((heat ? m.xLabel : m.yLabel) ? rowHeight : 0);
-  const right = w - legendW - (xScale ? Math.min(w * .1, Math.max(10, longest(xScale.ticks.map(formatNumber)) / 2 + 5)) : 8);
+  const right = w - legendW - (xScale ? Math.min(w * .1, Math.max(10, longest(xScale.ticks.map(xScale.format)) / 2 + 5)) : 8);
   const labelLength = Math.min(longest(columns), w * .24);
   const insetHeight = inside ? legendH + 7 : 0;
   const minPlot = Math.max(8 * size, heat ? labels.length * rowHeight : 0, side ? legendH + 10 : 0) + insetHeight;
@@ -841,7 +852,7 @@ function drawChart(m) {
   let prev = -Infinity;
   xTicks.forEach((v, i) => {
     const x = m.categorical ? categoryX(i) : X(v);
-    const str = m.categorical ? v : formatNumber(v);
+    const str = m.categorical ? v : xScale.format(v);
     const half = Math.min(textWidth(str) / 2, w * .1);
     if (i % stride || (!m.categorical && x - half < prev + 3)) return;
     prev = x + half;
@@ -873,7 +884,7 @@ function drawChart(m) {
   }
   yScale.ticks.forEach(v => {
     const y = Y(v);
-    text(left - 5, y, formatNumber(v), tick, 'end', 0, labelWidth);
+    text(left - 5, y, yScale.format(v), tick, 'end', 0, labelWidth);
     tickPaths.push('M' + left + ' ' + y + 'h' + -tickLength);
     gridLine('y', y);
   });

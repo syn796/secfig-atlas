@@ -152,6 +152,19 @@ function cdf(csv) {
   return sources(parseTable(csv, cumulative), cumulative);
 }
 
+test('折线图两轴在大基数、小跨度下保留可区分的刻度', () => {
+  const table = parseTable('Batch,Latency\n200001,100001\n200002,100002\n200003,100003', { type: 'line' });
+  const { elements } = sources(table, { type: 'line' });
+  const values = elements.filter(el => el.tag === 'text').map(el => Number(el.textContent));
+  for (const base of [100000, 200000]) {
+    const ticks = values.filter(value => value >= base && value < base + 10);
+    assert.ok(ticks.length >= 2, JSON.stringify(ticks));
+    assert.equal(new Set(ticks).size, ticks.length);
+    assert.ok(ticks.every(value => value >= base + 1 && value <= base + 3));
+    assert.ok(ticks.some(value => !Number.isInteger(value)));
+  }
+});
+
 test('TEE 示例的一个 1 改写为 100% 后，预览与两种源码保持一致', () => {
   const raw = presets.find(p => p.id === 'enclave').data;
   assert.ok(raw.endsWith(',1'));
@@ -169,6 +182,18 @@ test('累计概率分列识别比例、百分号、表头单位、数值百分�
   assert.equal((result.tex.match(/\(1,0\.5\) \(2,1\)/g) || []).length, 5);
   assert.deepEqual(cdf('x,A (%)\n1,0.5\n2,1').m.table.values, [[.005], [.01]]);
   assert.deepEqual(cdf('x,A\n1,25%\n2,0.5\n3,100%').m.table.values, [[.25], [.5], [1]]);
+});
+
+test('CDF 区分表头里的实验条件和百分比单位', () => {
+  for (const header of ['Loss=1%', 'Load 10 %', '模型 ５％', 'Model [95% CI]', 'p99 (5% loss)']) {
+    const result = cdf('x,' + header + '\n1,0.2\n2,1');
+    assert.deepEqual(result.m.table.values, [[.2], [1]], header);
+    assert.match(result.tex, /\(1,0\.2\) \(2,1\)/, header);
+    assert.match(result.py.replace(/\s/g, ''), /\[\[0\.2\],\[1\]\]/, header);
+  }
+  for (const header of ['CDF (%)', '模型（％）', 'A [%]', 'Rate %', 'Rate%', 'Loss=1% (%)']) {
+    assert.deepEqual(cdf('x,' + header + '\n1,0.2\n2,1').m.table.values, [[.002], [.01]], header);
+  }
 });
 
 test('累计概率的拆列、计数比后缀和置信区间不会改变其他数值的单位', () => {
