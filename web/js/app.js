@@ -222,9 +222,7 @@ function populateTiers() {
   const all = { icon: 'grid', label: ['全部', 'All'] };
   $('#paper-tiers').innerHTML = Object.entries({ '': all, ...PAPER_TIERS }).map(([id, tier]) => {
     const name = t(...tier.label);
-    const hint = id === 'spotlight'
-      ? 'Spotlight · Honorable Mention / Distinguished Artifact / Artifact Evaluated'
-      : name;
+    const hint = tier.hint ? t(...tier.hint) : name;
     return `<label data-paper-tier="${id}" title="${hint}">
       <input type="radio" name="paper_tier" value="${id}">
       <span class="tier-chip">${icon(tier.icon)}
@@ -286,7 +284,7 @@ function populateFilters() {
     Object.keys(catalog.categories).map(id => [id, categoryName(id)]), t('全部研究方向', 'All domains'));
   options('sort', t('排序', 'Sort'), [
     ['quality', t('质量分优先', 'Top quality')],
-    ['paper_tier', t('荣誉分级优先（Best Paper 置顶）', 'Honors (Best Paper first)')],
+    ['paper_tier', t('荣誉排序（论文奖优先）', 'Honors (paper awards first)')],
     ['year', t('最新年份', 'Newest first')],
     ['figure', t('图号顺序', 'Figure number')],
   ]);

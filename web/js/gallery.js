@@ -80,7 +80,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
       ${icon(id)}${escape(patternName(id, compact))}</span>`;
   }
 
-  // 统一使用 Best Paper / Spotlight / Poster 三档英文学术等级。
   function tierName(f) {
     return t(...PAPER_TIERS[f.paper_tier].label);
   }
@@ -95,7 +94,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   }
 
   function cardBadges(f) {
-    // 仅 Best Paper 在画廊小卡片上显示英文金标标签，其余等级在卡片上不显示标签以保持清爽。
+    // 小卡片只标记论文奖，详情保留原始奖项与研究制品徽章。
     return f.paper_tier === 'best_paper' ? tierBadge(f, true) : '';
   }
 
@@ -107,7 +106,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
       return `<span class="badge artifact">${icon('artifact')}${escape(text)}</span>`;
     });
     return `<dl class="figure-labels paper-details">
-      <dt>${t('荣誉分级', 'Paper tier')}</dt><dd class="chips">${tierBadge(f)}</dd>
+      <dt>${t('荣誉与制品', 'Honors & artifacts')}</dt><dd class="chips">${tierBadge(f)}</dd>
       ${f.awards?.length ? `<dt>${t('奖项名称', 'Awards')}</dt>
         <dd class="award-names">${f.awards.map(name => `<span>${escape(name)}</span>`).join('')}</dd>` : ''}
       <dt>${t('会议与期刊层级', 'Venue tier')}</dt><dd>${venue ? t(...venue) : t('未分级', 'Unclassified')}</dd>

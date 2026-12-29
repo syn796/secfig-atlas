@@ -6,7 +6,7 @@ const path = require('node:path');
 const { setImmediate: nextTurn } = require('node:timers/promises');
 const { formatStarText } = require('../web/js/repo_meta.js');
 const { createReferencePicker } = require('../web/js/studio_picker.js');
-const { VISUAL_PATTERNS, PAPER_TIERS } = require('../web/js/search.js');
+const { VISUAL_PATTERNS, PAPER_TIERS, createSearch, readFilters } = require('../web/js/search.js');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 // 每次重新执行模块入口，隔离自动刷新、监听器、当前主图和草稿。
@@ -378,6 +378,20 @@ test('七种视觉图式的选项与画廊一致，各自只返回该图式的�
   for (const [i, id] of patterns.entries()) {
     view.filter('visual_pattern', id);
     assert.deepEqual(view.ids(), ['f' + i, 'f' + (i + 7)], id);
+  }
+});
+
+test('旧报告形式链接保持筛选范围，画廊不再将其作为荣誉名称', () => {
+  const data = figures(4);
+  ['best_paper', 'honorable_mention', 'artifact_certified', 'main_track']
+    .forEach((key, i) => { data[i].paper_tier = key; });
+  const catalog = { figures: data, venues: {}, categories: {} };
+  const search = createSearch(catalog);
+  for (const [key, ids] of Object.entries({ spotlight: ['f1', 'f2'], poster: ['f3'] })) {
+    const results = search(readFilters('?paper_tier=' + key, catalog));
+    assert.deepEqual(results.map(f => f.figure_id).sort(), ids);
+    const tier = PAPER_TIERS[key];
+    for (const label of [...tier.label, ...tier.short]) assert.doesNotMatch(label, /spotlight|poster/i);
   }
 });
 

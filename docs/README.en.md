@@ -25,7 +25,7 @@
 [**4,497 figures · 1,605 papers · 12 sources · 2023–2027**](../data/stats.json) · [View coverage by venue](#coverage)
 
 - Browse [**7 visual patterns**](#patterns), from trust boundary diagrams to curves showing false positive rates.
-- Filter by **Best Paper / Spotlight / Poster**. The gallery groups honorable mentions, distinguished artifacts and artifact certifications under Spotlight. Poster covers regular papers.
+- Filter by **Paper awards / Mentions & artifacts / No record**. The second group includes honorable mentions, runners-up, artifact awards and badges. These labels describe the available metadata. Open a figure to see the original awards and badges.
 - Page through the grid with long titles hidden, switch to list view to read titles, or compare two [single-column threat models](https://syn796.github.io/secfig-atlas/?category=threat_model&layout=single_column) side by side.
 - Zoom and pan in the full-screen lightbox. Inspect fonts, point sizes and red–green color blindness warnings, then click **Download high-res figure** to save a WebP.
 
@@ -43,6 +43,7 @@
 ### Chart Studio & AI Agent Skill
 
 - Paste a CSV, TSV, Markdown or LaTeX `tabular` table. Choose a matching reference from **1,998 experimental charts** to reuse its axes, grid, legend, fonts and palette.
+- In cumulative CDF mode, values marked with `%` are percentages. Unmarked values in each column use the 0–100 scale if its header contains `%` or any unmarked value in it exceeds 1. Otherwise they use the 0–1 scale. Write small percentages explicitly, e.g. `0.5%`.
 - Preview your data live, download the **SVG** or export **Matplotlib / PGFPlots** code. Try [the grouped bars from SafeFetch, Fig. 9](https://syn796.github.io/secfig-atlas/charts.html?ref=usenix_sec-2024-duta-fig9).
 - Give your coding assistant [`skills/secfig-atlas/SKILL.md`](../skills/secfig-atlas/SKILL.md) to look up figures, section lengths, fonts and palettes from the command line. This example finds 3 line charts.
 
@@ -98,7 +99,8 @@ Open the [local gallery](http://127.0.0.1:8000/) and select **EN**. **Auto** mod
 | Download the offline bundle (add `--mirror` to try the mirror first) | `uv run python -m pipeline.assets pull` |
 | Validate the index and any local images | `uv run python -m pipeline.validate --allow-remote-assets` |
 | Require every image locally | `uv run python -m pipeline.validate` |
-| Run unit tests | `uv run pytest` |
+| Run Python tests | `uv run pytest` |
+| Run front-end tests (Node.js 22.12+) | `node --test tests/test_charts_studio.cjs tests/test_studio_and_stars.cjs` |
 
 <details>
 <summary><strong>Collect papers and build a sample index</strong></summary>
@@ -118,7 +120,7 @@ uv run python -m pipeline.validate --root .cache/demo
 
 ## 📊 Coverage Across 12 Top Security Venues & Journals
 
-| Venue / Journal | Type | Years | Papers | Figures | Best Paper Figures | Median Total Pages |
+| Venue / Journal | Type | Years | Papers | Figures | Figures from award-winning papers | Median Total Pages |
 | --- | --- | :---: | ---: | ---: | ---: | ---: |
 | [USENIX Security](https://syn796.github.io/secfig-atlas/?venue=usenix_sec) | Conference | 2023–2026 | 362 | 975 | 90 | 19 |
 | [NDSS](https://syn796.github.io/secfig-atlas/?venue=ndss) | Conference | 2023–2026 | 217 | 643 | 71 | 18 |
@@ -134,11 +136,11 @@ uv run python -m pipeline.validate --root .cache/demo
 | [RAID](https://syn796.github.io/secfig-atlas/?venue=raid) | Conference | 2024–2026 | 47 | 118 | 0 | 17 |
 | **Total** | — | **2023–2027** | **1,605** | **4,497** | **419** | — |
 
-**Papers** counts distinct `paper_id` values in the [gallery index](../data/figures.json). [Best Paper Figures](https://syn796.github.io/secfig-atlas/?paper_tier=best_paper) counts figures with `paper_tier == 'best_paper'`, including those from Distinguished Papers. [Venue Anatomy](../data/venue_anatomy.json) reports page medians by source only, using a separate sample of 1,776 papers.
+**Papers** counts distinct `paper_id` values in the [gallery index](../data/figures.json). [Figures from award-winning papers](https://syn796.github.io/secfig-atlas/?paper_tier=best_paper) counts figures with `paper_tier == 'best_paper'`, including both Best and Distinguished Papers. [Venue Anatomy](../data/venue_anatomy.json) reports page medians by source only, using a separate sample of 1,776 papers.
 
 <a name="patterns"></a>
 
-## 🧭 Visual Pattern Taxonomy & Collapsible Big-4 Best Paper Showcase
+## 🧭 Visual patterns and award-winning papers at the four major security conferences
 
 | Visual pattern | Figures (share) | Typical section and use |
 | :--- | ---: | :--- |
@@ -150,7 +152,7 @@ uv run python -m pipeline.validate --root .cache/demo
 | [`taxonomy`](https://syn796.github.io/secfig-atlas/?visual_pattern=taxonomy) | 38 (0.85%) | **Related work** · Compare defenses in a matrix of threat assumptions and protection goals. |
 | [`data_chart`](https://syn796.github.io/secfig-atlas/?visual_pattern=data_chart) | 1,998 (44.43%) | **Evaluation** · Plot the tradeoff between detection and false positive rates on an ROC curve. |
 
-<details><summary><strong>🏆 Preview: Selected Big-4 Best Paper Figures (8 Examples)</strong></summary>
+<details><summary><strong>🏆 Eight figures from award-winning papers</strong></summary>
 
 <table>
   <tr>
@@ -230,7 +232,7 @@ Caption counts exclude the figure label and number. After Unicode NFKC normaliza
 | [`data/`](../data/) · [`data/awards_manifest.jsonl`](../data/awards_manifest.jsonl) | Paper records, figure index, statistics, image source settings and awards manifest |
 | [`docs/audits/awards-coverage.md`](./audits/awards-coverage.md) | Award coverage audit |
 | [`skills/secfig-atlas/`](../skills/secfig-atlas/) | Search and drawing instructions for coding assistants |
-| [`tests/`](../tests/) | Python unit tests |
+| [`tests/`](../tests/) | Python and front-end tests |
 
 [Architecture](./ARCHITECTURE.md) · [Contributing](../CONTRIBUTING.md) · [Image policy](./IMAGES_POLICY.md) · [Takedowns and corrections](./IMAGES_POLICY.md#下架与更正流程)
 

@@ -1,5 +1,5 @@
 // 用 Node 22.12 及以上版本执行 node --test tests/test_charts_studio.cjs。
-// 原表在其他位置时可设置 SECFIG_TABLES，测试始终读取原文件，不以样例替代。
+// 默认使用仓库内自制的测试表。设置 SECFIG_TABLES 可对外部原表运行同一组断言。
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -11,8 +11,7 @@ const {
   drawChart, pythonSource, pgfSource,
 } = require('../web/js/charts.js');
 
-const tables = process.env.SECFIG_TABLES ||
-  String.raw`E:\Project\智能体安全（身份验证方向）\auth-paper-bundle\paper\tables\v2_4_zh`;
+const tables = process.env.SECFIG_TABLES || path.join(__dirname, 'fixtures', 'tables');
 const paper = (n, index = 0, type = 'heatmap') =>
   parseTable(fs.readFileSync(path.join(tables, 'tab' + n + '.tex'), 'utf8'), { index, type });
 const figures = require('../data/figures.json').figures.filter(f => f.visual_pattern === 'data_chart');
@@ -67,7 +66,7 @@ const dimensions = {
   2: [[12, 8]], 3: [[12, 8]], 4: [[3, 9], [12, 7]], 5: [[4, 7], [7, 6]], 6: [[3, 3], [6, 8], [5, 5]],
 };
 for (const [n, sizes] of Object.entries(dimensions)) {
-  test('原表 tab' + n + '.tex 的全部 ' + sizes.length + ' 个子表均可解析并导出', () => {
+  test('tab' + n + '.tex 的全部 ' + sizes.length + ' 个子表均可解析并导出', () => {
     const raw = fs.readFileSync(path.join(tables, 'tab' + n + '.tex'), 'utf8');
     assert.equal(tabularBlocks(raw).length, sizes.length);
     assert.equal(parseTable(raw).subtableCount, sizes.length);
@@ -146,6 +145,47 @@ x\&y & 6/12 (50.00%) \\ % 注释
   assert.throws(() => parseTable('X,Y\nA,1/0'), /分母/);
   assert.throws(() => parseTable('X,Y\nA,1\nB,'), /数值/);
   for (const p of presets) assert.ok(parseTable(p.data, { type: p.type }).values.length);
+});
+
+const cumulative = { type: 'cdf', cdfMode: 'cumulative' };
+function cdf(csv) {
+  return sources(parseTable(csv, cumulative), cumulative);
+}
+
+test('TEE 示例的一个 1 改写为 100% 后，预览与两种源码保持一致', () => {
+  const raw = presets.find(p => p.id === 'enclave').data;
+  assert.ok(raw.endsWith(',1'));
+  const original = cdf(raw), changed = cdf(raw.slice(0, -1) + '100%');
+  assert.deepEqual(changed.m.series.map(s => s.points.at(-1)), [[2, 1], [2, 1], [2, 1]]);
+  assert.match(changed.m.table.warnings.join(''), /SGX/);
+  for (const key of ['svg', 'py', 'tex']) assert.equal(changed[key], original[key], key);
+});
+
+test('累计概率分列识别比例、百分号、表头单位、数值百分比和计数比', () => {
+  const result = cdf('x,A,B,C (%),D,E\n1,0.5,50％,50,50,1/2\n2,1,100%,100,100,2/2');
+  assert.deepEqual(result.m.table.values, [[.5, .5, .5, .5, .5], [1, 1, 1, 1, 1]]);
+  assert.match(result.py, /\[0\.5,0\.5,0\.5,0\.5,0\.5\]/);
+  assert.doesNotMatch(result.py, /data \/= 100/);
+  assert.equal((result.tex.match(/\(1,0\.5\) \(2,1\)/g) || []).length, 5);
+  assert.deepEqual(cdf('x,A (%)\n1,0.5\n2,1').m.table.values, [[.005], [.01]]);
+  assert.deepEqual(cdf('x,A\n1,25%\n2,0.5\n3,100%').m.table.values, [[.25], [.5], [1]]);
+});
+
+test('累计概率的拆列、计数比后缀和置信区间不会改变其他数值的单位', () => {
+  assert.deepEqual(cdf('x,A,B\n1,0.5,1/2\n2,2/2,1').m.table.values, [[.5, .5], [1, 1]]);
+  assert.deepEqual(cdf('x,A\n1,0.25/50%\n2,1/100%').m.table.values, [[.25, .5], [1, 1]]);
+  assert.deepEqual(cdf('x,A [95% CI]\n1,"0.5 [0.2,0.8]"\n2,1').m.table.values, [[.5], [1]]);
+  assert.deepEqual(cdf('x,A\n1,1\n2,50\n3,100').m.table.values, [[.01], [.5], [1]]);
+});
+
+test('按换算后的概率验证单调性和范围，复用表格时保留原始样本', () => {
+  for (const csv of ['1,0.8\n2,50%', '1,-5%', '1,101%', '1,120']) {
+    assert.throws(() => cdf('x,A\n' + csv), /累计概率/);
+  }
+  const raw = parseTable('x,A\n1,0.25\n2,50%');
+  assert.deepEqual(model(raw, cumulative).table.values, [[.25], [.5]]);
+  assert.deepEqual(model(raw, { type: 'cdf' }).series[0].points, [[.25, 0], [.25, .5], [50, 1]]);
+  assert.deepEqual(model(raw, { type: 'line' }).table.values, [[.25], [50]]);
 });
 
 test('新老索引均按图型匹配四张快捷参考，部分元数据优先覆盖推断', () => {

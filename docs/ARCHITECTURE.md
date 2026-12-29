@@ -14,7 +14,7 @@ flowchart TB
     D --> E{"核实版本与获取权限"}
     E -->|待核| F["仅保留书目与原文入口"]
     E -->|通过| G["本地 PDF 缓存"]
-    G --> H["PyMuPDF · 前 6 页定位并裁切 Figure 1–3"]
+    G --> H["PyMuPDF · 前 14 页定位 Figure 1–12，每篇至多选 4 张"]
     H --> I["质量过滤 · 色板提取 · 图式与栏宽标注"]
     I --> J["感知哈希去重 · FigureItem"]
     J --> K["GalleryIndex 与统计 JSON"]
@@ -34,7 +34,7 @@ flowchart TB
     class O,P,R studio
 ```
 
-图中的两次权限核验由维护者负责。采集器返回的开放链接和脚本生成的 WebP 都是候选材料。发布前按[图片政策](IMAGES_POLICY.md)核对实际版本。一次构建可以从一篇论文得到零至三张图。
+图中的两次权限核验由维护者负责。采集器返回的开放链接和脚本生成的 WebP 都是候选材料。发布前按[图片政策](IMAGES_POLICY.md)核对实际版本。每篇最多选取 4 张候选图，其中图表候选最多 2 张。质量筛选和去重后实际入库的配图可能更少。
 
 ## 1. 来源路由与断点续采
 
@@ -62,7 +62,7 @@ flowchart TB
 
 | 步骤 | 规则与边界 |
 | --- | --- |
-| 找图注 | 读取前六页文本行及坐标，识别行首的 `Fig.` 或 `Figure` 编号，合并同一文本块的相邻续行。仅处理 1、2、3，每号最多保留一次，PDF 页码从 1 起算 |
+| 找图注 | 读取前 14 页的文本行及坐标，识别行首的 `Fig.` 或 `Figure` 编号，合并同一文本块的相邻续行。只考察图号 1 至 12，按候选评分选取，每个图号最多保留一次，PDF 页码从 1 起算 |
 | 判断栏位 | 同高度并排图注优先分栏，跨中线的图注或附近图元可以扩大到通栏。以正文、表题和其他图注限定范围 |
 | 组装边界 | 先看图注上方，再看下方。合并相邻位图和矢量笔画，补入邻近短标签、坐标轴与图例 |
 | 渲染 | 通过 PyMuPDF 按区域渲染 RGB 图像，默认 `--dpi 220`。收紧留白，保存图注与图像占页面宽高的比例 |
@@ -96,19 +96,21 @@ flowchart TB
 | `data/figures.json` | `GalleryIndex`，包含版本、UTC 时间、两项目录、总数与 `FigureItem` 列表 | 画廊入口 |
 | `data/stats.json` | 按来源、年份、图式、论文分级和来源分级统计的配图数 | 汇总检查 |
 | `assets/thumbs/<venue>/<year>/<figure_id>.webp` | 宽度最多 640 px | 列表和网格 |
-| `assets/previews/<venue>/<year>/<figure_id>.webp` | 宽度最多 1600 px，原图较小时不放大 | 详情与对比 |
+| `assets/thumbs/previews/<venue>/<year>/<figure_id>.webp` | 宽度最多 1600 px，原图较小时不放大 | 详情与对比 |
 
 `figure_id` 采用 `<paper_id>-fig<图号>`。`FigureItem` 继承与论文记录同名的字段，并加入页码、图号、图注、分类、色板和资源路径。`width`、`height` 是预览图的实际像素尺寸。`doi`、`oa_source` 不会自动作为独立字段进入条目。发布前须用 `paper_id` 回查并确认对外署名完整。
 
 `total_papers` 只计至少有一张保留图的不同论文，`total_figures` 等于 `figures` 的长度。按主类统计时每张图只计一次。按图式检索会匹配次类，因此筛选结果数可以高于同一主类的统计值。
 
+月更显式指定 `--previews-dir assets/thumbs/previews`，两种图片均在图包允许的目录下。独立构建在嵌套目录不存在时默认使用同级 `assets/previews/`，如需打包到 Hugging Face，请同样显式传入上述参数。
+
 两份 JSON 各自通过临时文件替换。一次构建会重写索引，目录中未再引用的旧图片可能仍然存在。自定义输出时，图片路径相对于索引目录、缩略图目录与预览图目录的共同根目录。完整发布前应从干净的站点目录检查索引与实际文件，尤其要检查撤下图片的旧直链。
 
 ## 5. 画廊与矢量工坊
 
-[`index.html`](../index.html) 加载 [`app.js`](../web/js/app.js)，后者请求 `./data/figures.json`。浏览器按相对路径访问资源，适用于 GitHub Pages 的项目子目录。
+[`index.html`](../index.html) 加载 [`app.js`](../web/js/app.js)，浏览器预加载 `./data/figures.json` 并在模块请求时复用。Pages 打包时去除 JSON 的格式化空白，保留所有字段。浏览器按相对路径访问资源，适用于 GitHub Pages 的项目子目录。
 
-- [`search.js`](../web/js/search.js) 规范化中英文文本，按空白拆词并要求全部词命中。主次图式均参与筛选，排序可选质量、年份或图号。查询参数保存筛选条件。
+- [`search.js`](../web/js/search.js) 规范化中英文文本，按空白拆词并要求全部词命中。主次图式均参与筛选，排序可选质量、年份或图号。查询参数保存筛选条件。旧链接里的 `spotlight` 和 `poster` 仍对应原有分组，界面以实际荣誉和制品记录命名。
 - [`gallery.js`](../web/js/gallery.js) 渲染卡片、详情和双图对比。收藏以 `figure_id` 保存到浏览器本地。重新载入索引后，只恢复仍然存在的条目。
 - 顶栏通过 `window.SecFigApp.openStudio` 传入收藏集合，详情页传入当前图。页面按需加载 [`studio.js`](../web/js/studio.js)。模板与配图索引分开加载，因此无论文数据时也可使用已安装的离线模板。
 - [模板文件](../web/templates/blueprints.json) 以图式为键。工坊将系统名称、组件、信任边界和颜色替换到各格式源码中。手改后的格式保留为独立草稿，恢复模板后再同步。仅 SVG 支持浏览器内实时预览。参考图片不会自动转换成可编辑矢量节点。
@@ -126,7 +128,8 @@ flowchart TB
 ```sh
 uv sync --locked --group dev
 uv run pytest -q
-uv run python -m pipeline.validate --allow-missing-data
+node --test tests/test_charts_studio.cjs tests/test_studio_and_stars.cjs
+uv run python -m pipeline.validate --allow-missing-data --allow-remote-assets
 ```
 
 生成索引后执行严格校验，再从本地 HTTP 服务检查前端。
@@ -142,8 +145,10 @@ uv run python -m http.server 8000 --bind 127.0.0.1
 
 | 工作流 | 触发与行为 | 维护注意事项 |
 | --- | --- | --- |
-| [CI](../.github/workflows/ci.yml) | 推送或提交 PR 时运行测试及 `uv run python -m pipeline.validate --allow-remote-assets` | 必须提供索引，允许缺少本地图片，不检查远程图源是否可用 |
-| [Update gallery](../.github/workflows/update-gallery.yml) | 支持手动运行与月度调度。年份留空时使用上一完整年度。更新任务可以把 `papers.jsonl`、索引、统计和图片提交到分支，默认分支有新提交时可调用 Pages | 此处的年份默认值与本地 CLI 不同。现有检查会阻止旧图 ID 意外消失，未设置逐图版权审核 |
+| [CI](../.github/workflows/ci.yml) | 推送或提交 PR 时运行 Python、Node.js 测试及 `uv run python -m pipeline.validate --allow-remote-assets` | 必须提供索引，允许缺少本地图片，不检查远程图源是否可用 |
+| [Update gallery](../.github/workflows/update-gallery.yml) | 支持手动运行与月度调度。年份留空时使用上一完整年度。书目无变化且已有索引时允许使用远程图包。有新增时重建索引、字体和风格统计，严格校验本地资产并检查旧图是否缺失 | 只有默认分支在配置专用密钥且图包发布验证成功后才提交书目、索引、统计和配置并触发 Pages |
 | [GitHub Pages](../.github/workflows/pages.yml) | 从默认分支的目标版本打包 `index.html` 及 `web/`、`data/`、`assets/`、`docs/` 中符合条件的文件，校验 `_site/` 后部署 | 排除 PDF、JSONL、`.cache` 和符号链接。标准缩略图与预览图目录只打包索引引用的文件。仓库中已提交的 JSONL 仍对仓库读者可见 |
+
+默认分支可配置 Actions 密钥 `SECFIG_HF_TOKEN`，仅授予目标数据集写入权限。发布目标由 `data/asset_config.json` 的 `hf_repo_id` 指定。没有密钥或在其他分支手动运行时，工作流将候选索引、统计和图片校验清单保存为 `gallery-review` 附件，保留 7 天。附件排除原始书目、PDF 和图片，站点与 Git 分支不变。推送或校验失败会中止任务。
 
 在获取和展示范围获得确认前，暂停会自动提交或发布相关内容的更新任务。下架时通过单独审核的变更同步移除输入、条目和图片，按[下架流程](IMAGES_POLICY.md#下架与更正流程)检查旧直链，避免后续采集重新引入。

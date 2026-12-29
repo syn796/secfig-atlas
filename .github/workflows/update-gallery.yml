@@ -66,13 +66,23 @@ jobs:
             done
           fi
       - name: 重建索引并校验
+        id: build
         run: |
-          git add -- data/papers.jsonl
-          if ! git diff --cached --quiet || [[ ! -f data/figures.json || ! -f data/stats.json ]]; then
-            uv run python -m pipeline.build_index --input data/papers.jsonl --output data/figures.json
+          if [[ -f data/figures.json && -f data/stats.json ]] && \
+             git ls-files --error-unmatch data/papers.jsonl >/dev/null 2>&1 && \
+             git diff --quiet HEAD -- data/papers.jsonl; then
+            # 干净检出没有 WebP。沿用现有远程图源，不触发重建或发布。
+            uv run --locked python -m pipeline.validate --allow-remote-assets
+            exit 0
           fi
-          uv run python -m pipeline.validate
+          uv run --locked python -m pipeline.build_index --input data/papers.jsonl \
+            --output data/figures.json --previews-dir assets/thumbs/previews
+          uv run --locked python -m pipeline.font_analyzer --in-place
+          uv run --locked python -m pipeline.style_analyzer
+          uv run --locked python -m pipeline.validate
+          echo "rebuilt=true" >> "$GITHUB_OUTPUT"
       - name: 防止下载失败导致已有配图丢失
+        if: steps.build.outputs.rebuilt == 'true'
         shell: python
         run: |
           import json
@@ -87,13 +97,40 @@ jobs:
               missing = figure_ids(previous) - figure_ids(Path("data/figures.json").read_bytes())
               if missing:
                   raise SystemExit(f"重建后缺少 {len(missing)} 张旧图，已停止提交。示例 {sorted(missing)[:5]}")
-      - name: 仅提交画廊数据和图片
+      - name: 先同步并校验远端图片
+        if: steps.build.outputs.rebuilt == 'true' && github.ref_name == github.event.repository.default_branch
+        id: assets
+        env:
+          HF_TOKEN: ${{ secrets.SECFIG_HF_TOKEN }}
+        run: |
+          if [[ -z "$HF_TOKEN" ]]; then
+            echo "::notice::未配置 SECFIG_HF_TOKEN，仅生成候选索引、统计与图片清单，站点不变。"
+            exit 0
+          fi
+          repo=$(jq -er '.hf_repo_id | select(type == "string" and contains("/"))' data/asset_config.json)
+          uv run --locked python -m pipeline.assets push --repo-id "$repo"
+          echo "published=true" >> "$GITHUB_OUTPUT"
+      - name: 为未发布的构建生成图片清单
+        if: steps.build.outputs.rebuilt == 'true' && steps.assets.outputs.published != 'true'
+        run: uv run --locked python -m pipeline.assets pack --staging-dir gallery-review
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.build.outputs.rebuilt == 'true' && steps.assets.outputs.published != 'true'
+        with:
+          name: gallery-review
+          # 原始书目、图包和 PDF 不进入公开工作流附件。
+          path: |
+            gallery-review/manifest.json
+            data/figures.json
+            data/stats.json
+            data/font_stats.json
+            data/style_stats.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: 仅提交书目、索引、统计与图源配置
+        if: steps.assets.outputs.published == 'true'
         id: commit
         run: |
-          git add -- data/figures.json data/stats.json
-          for dir in assets/thumbs assets/previews; do
-            if [[ -d "$dir" ]]; then git add -- "$dir"; fi
-          done
+          git add -- data/papers.jsonl data/figures.json data/stats.json data/font_stats.json data/style_stats.json data/asset_config.json
           if git diff --cached --quiet; then
             echo "没有新增或变更的数据。"
             exit 0

@@ -3,11 +3,20 @@ export const DEFAULT_FILTERS = Object.freeze({
   layout: '', hue: '', sort: 'quality',
 });
 
-// 筛选、排序和徽章统一收敛为三档英文学术等级，按优先级从高到低排列。
+// 沿用旧链接的筛选键。按已记录的奖项与徽章分组，不推断会议报告形式。
 export const PAPER_TIERS = {
-  best_paper: { icon: 'award', label: ['Best Paper', 'Best Paper'], short: ['Best Paper', 'Best Paper'] },
-  spotlight: { icon: 'medal', label: ['Spotlight', 'Spotlight'], short: ['Spotlight', 'Spotlight'] },
-  poster: { icon: 'pages', label: ['Poster', 'Poster'], short: ['Poster', 'Poster'] },
+  best_paper: {
+    icon: 'award', label: ['论文奖', 'Paper awards'], short: ['论文奖', 'Awards'],
+    hint: ['最佳、杰出、最佳学生论文或时间考验奖', 'Best, distinguished, best student or test-of-time paper'],
+  },
+  spotlight: {
+    icon: 'medal', label: ['提名与研究制品', 'Mentions & artifacts'], short: ['提名/制品', 'HM / AE'],
+    hint: ['荣誉提名、亚军、研究制品奖或认证', 'Honorable mentions, runners-up, artifact awards or badges'],
+  },
+  poster: {
+    icon: 'pages', label: ['未记录奖项或认证', 'No record'], short: ['未记录', 'No record'],
+    hint: ['当前索引未记录上述奖项或研究制品徽章', 'No listed award or artifact badge in this index'],
+  },
 };
 const tierOrder = Object.keys(PAPER_TIERS);
 const paperTierAliases = {
@@ -15,8 +24,10 @@ const paperTierAliases = {
   spotlight: 'spotlight',
   honorable_mention: 'spotlight',
   artifact_certified: 'spotlight',
+  artifact_evaluated: 'spotlight',
   poster: 'poster',
   main_track: 'poster',
+  regular: 'poster',
 };
 function normalizePaperTier(value) {
   if (typeof value !== 'string') return '';
@@ -49,16 +60,16 @@ function venueTier(value) {
   return Object.hasOwn(venueAliases, id) ? venueAliases[id] : '';
 }
 
-function paperTier({ paper_tier, awards, artifact_badges }) {
+export function paperTier({ paper_tier, awards, artifact_badges }) {
   const mapped = normalizePaperTier(paper_tier);
   if (mapped) return mapped;
-  // 同一奖名中的提名或亚军归入 Spotlight，独立 Best/Distinguished 论文奖归入 Best Paper。
+  // 同一奖名中的提名或亚军不计入论文奖。
   let spotlight = false;
-  for (const award of awards ?? []) {
+  for (const award of [awards ?? []].flat()) {
     const name = normalize(String(award)).replace(/[\W_]+/g, ' ');
     if (/\b(?:honou?rable mention|runner ?up)\b/.test(name)) spotlight = true;
     else if (/\b(?:best (?:student )?paper|distinguished paper|test of time)\b/.test(name)) return 'best_paper';
-    else if (/\b(?:distinguished|best) artifact\b/.test(name)) spotlight = true;
+    else if (/\b(?:spotlight|(?:distinguished|best) artifact|artifact (?:evaluated|certified))\b/.test(name)) spotlight = true;
   }
   if (spotlight || artifact_badges?.length) return 'spotlight';
   return 'poster';

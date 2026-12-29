@@ -43,7 +43,13 @@ jobs:
           from pathlib import Path
 
           site = Path("_site")
-          figures = json.loads((site / "data/figures.json").read_text(encoding="utf-8-sig"))["figures"]
+          index = site / "data/figures.json"
+          if index.is_symlink() or index.parent.is_symlink():
+              raise SystemExit("发布索引不能是符号链接")
+          data = json.loads(index.read_bytes())
+          # 只压缩发布副本。保留原始字段、顺序和公开 JSON 接口。
+          index.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+          figures = data["figures"]
           images = {Path(item[key]) for item in figures for key in ("thumb_path", "preview_path")}
           for path in site.rglob("*"):
               relative = path.relative_to(site)

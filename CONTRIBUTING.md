@@ -17,7 +17,7 @@
 
 例如，推荐威胁模型图时，可以写“图中把客户端和服务端分置于虚线两侧。三条跨界请求都经过同一个策略节点，缩到单栏仍能看清箭头方向”。这比只写“配色好看”更方便读者判断是否值得参考。
 
-自动提图目前查找前六页的 Figure 1–3。超出范围的推荐请注明位置，供维护者人工评估。**请只提交链接和说明，不要上传论文 PDF、整页截图或未经授权的裁图。** 权利不明时可推荐书目，等授权核实后再展示图片。
+自动提图扫描前 14 页的 Figure 1–12，每篇最多选取 4 张候选图，其中图表候选最多 2 张。超出范围的推荐请注明位置，供维护者人工评估。**请只提交链接和说明，不要上传论文 PDF、整页截图或未经授权的裁图。** 权利不明时可推荐书目，等授权核实后再展示图片。
 
 ## 准备开发环境
 
@@ -27,8 +27,11 @@
 uv python install 3.12
 uv sync --locked --group dev
 uv run pytest -q
-uv run python -m pipeline.validate --allow-missing-data
+uv run python -m pipeline.validate --allow-missing-data --allow-remote-assets
+node --test tests/test_charts_studio.cjs tests/test_studio_and_stars.cjs
 ```
+
+前端测试需要 Node.js 22.12+。默认读取 `tests/fixtures/tables/` 下的自制表格，测试 Matplotlib 导出时由 uv 准备 matplotlib 和 numpy。可以设置 `SECFIG_TABLES` 指向外部原表目录，对 tab2.tex 至 tab6.tex 运行相同检查。
 
 首次采集前可以缺少 `data/figures.json`。若索引已经存在，`--allow-missing-data` 仍会检查它。需要新增依赖时请随改动说明用途，并同步提交 `pyproject.toml` 与 `uv.lock`。仅改文档或模板无需调整依赖。
 
@@ -84,7 +87,7 @@ uv run python -m pipeline.collect --venues usenix_sec --years 2025 --limit-per-v
 ### 验收模板
 
 ```sh
-uv run python -m pipeline.validate --allow-missing-data
+uv run python -m pipeline.validate --allow-missing-data --allow-remote-assets
 uv run python -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -99,6 +102,9 @@ uv run python -m http.server 8000 --bind 127.0.0.1
 
 ```sh
 uv run pytest -q
+node --test tests/test_charts_studio.cjs tests/test_studio_and_stars.cjs
+uv run python -m pipeline.validate --allow-remote-assets
+# 提交画廊数据时，另用本地完整图包执行严格校验
 uv run python -m pipeline.validate
 ```
 

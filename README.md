@@ -27,7 +27,7 @@
 [**4,497 张配图 · 1,605 篇论文 · 12 个来源 · 2023–2027**](data/stats.json)　[查看收录矩阵](#coverage)
 
 - 按[**7 种视觉图式**](#patterns)找图，从威胁模型里的信任边界到实验评估中的误报率曲线。
-- 按 **Best Paper / Spotlight / Poster** 筛选。画廊将荣誉提名、杰出 Artifact 和 Artifact 认证归入 Spotlight，常规论文归入 Poster。
+- 按 **论文奖 / 提名与研究制品 / 未记录奖项或认证** 筛选。第二组包括荣誉提名、亚军、研究制品奖和认证。分组只反映当前索引中的记录，详情保留具体奖项名称与徽章。
 - 分页浏览时，网格模式隐藏长标题，列表模式显示题名。选两张[单栏威胁模型图](https://syn796.github.io/secfig-atlas/?category=threat_model&layout=single_column)即可并排对比。
 - 在灯箱中全屏看图、缩放和拖动，查看图内字体、字号及色盲友好性检查结果（红绿区分）。点击「下载高清原图」即可保存 WebP。
 
@@ -46,6 +46,7 @@
 
 - 粘贴 CSV、TSV、Markdown 或 LaTeX `tabular` 表格。从 **1,998 张实验数据图**中选择同图型参考，沿用轴框、网格、图例、字体和配色。
 - 用自己的数据实时预览并下载 **SVG**，导出 **Matplotlib / PGFPlots** 源码。试试 [SafeFetch 图 9 的分组柱状图](https://syn796.github.io/secfig-atlas/charts.html?ref=usenix_sec-2024-duta-fig9)。
+- CDF 选择「已累计概率」后，带 `%` 的值按百分数换算。未标单位的值按列识别，表头含 `%` 或该列有未标单位的值大于 1 时按 0–100 处理，否则按 0–1 处理。小于 1% 的百分数建议显式写成 `0.5%`。
 - 让 AI 编程助手读取 [`skills/secfig-atlas/SKILL.md`](skills/secfig-atlas/SKILL.md)，从命令行检索参考图、篇幅、字体与色板。下例查找 3 张折线图。
 
 ```sh
@@ -100,7 +101,8 @@ uv run python -m http.server 8000 --bind 127.0.0.1
 | 下载离线图包，可加 `--mirror` 优先走镜像 | `uv run python -m pipeline.assets pull` |
 | 校验索引和已有图片，允许缺少本地图包 | `uv run python -m pipeline.validate --allow-remote-assets` |
 | 严格校验索引和全部本地图片 | `uv run python -m pipeline.validate` |
-| 运行单元测试 | `uv run pytest` |
+| 运行 Python 测试 | `uv run pytest` |
+| 运行前端测试（Node.js 22.12+） | `node --test tests/test_charts_studio.cjs tests/test_studio_and_stars.cjs` |
 
 <details>
 <summary><strong>采集论文与构建示例索引</strong></summary>
@@ -120,7 +122,7 @@ uv run python -m pipeline.validate --root .cache/demo
 
 ## 📊 安全顶会顶刊收录矩阵 · 12 个来源
 
-| 会议 / 期刊 | 类别 | 年份跨度 | 论文数 | 配图数 | Best Paper 配图数 | 中位总页数 |
+| 会议 / 期刊 | 类别 | 年份跨度 | 论文数 | 配图数 | 获奖论文配图数 | 中位总页数 |
 | :--- | :---: | :---: | ---: | ---: | ---: | ---: |
 | [USENIX Security](https://syn796.github.io/secfig-atlas/?venue=usenix_sec) | 顶会 | 2023–2026 | 362 | 975 | 90 | 19 |
 | [NDSS](https://syn796.github.io/secfig-atlas/?venue=ndss) | 顶会 | 2023–2026 | 217 | 643 | 71 | 18 |
@@ -136,7 +138,7 @@ uv run python -m pipeline.validate --root .cache/demo
 | [RAID](https://syn796.github.io/secfig-atlas/?venue=raid) | 顶会 | 2024–2026 | 47 | 118 | 0 | 17 |
 | **合计** | — | **2023–2027** | **1,605** | **4,497** | **419** | — |
 
-[画廊论文](data/figures.json)按 `paper_id` 去重。[Best Paper](https://syn796.github.io/secfig-atlas/?paper_tier=best_paper) 列统计 `paper_tier == 'best_paper'` 的配图，含杰出论文。[篇幅统计](data/venue_anatomy.json)另取 1,776 篇论文，仅按来源给出中位总页数。
+[画廊论文](data/figures.json)按 `paper_id` 去重。[论文奖](https://syn796.github.io/secfig-atlas/?paper_tier=best_paper)列统计 `paper_tier == 'best_paper'` 的配图，包括最佳论文和杰出论文等。[篇幅统计](data/venue_anatomy.json)另取 1,776 篇论文，仅按来源给出中位总页数。
 
 <a name="patterns"></a>
 
@@ -152,7 +154,7 @@ uv run python -m pipeline.validate --root .cache/demo
 | [分类矩阵](https://syn796.github.io/secfig-atlas/?visual_pattern=taxonomy) `taxonomy` | 38 (0.85%) | **相关工作** · 按威胁假设和防护目标交叉排列，比较各方案的覆盖范围 |
 | [数据图表](https://syn796.github.io/secfig-atlas/?visual_pattern=data_chart) `data_chart` | 1,998 (44.43%) | **实验评估** · 用 ROC 曲线展示检出率与误报率的权衡 |
 
-<details><summary><strong>🏆 展开预览：安全四大 Best Paper 代表配图精选（8 张）</strong></summary>
+<details><summary><strong>🏆 安全四大会议获奖论文配图精选（8 张）</strong></summary>
 
 <table>
   <tr>
@@ -224,7 +226,7 @@ uv run python -m pipeline.validate --root .cache/demo
 | [`data/`](data/) · [`data/awards_manifest.jsonl`](data/awards_manifest.jsonl) | 书目、配图索引、统计、图源配置与获奖论文清单 |
 | [`docs/audits/awards-coverage.md`](docs/audits/awards-coverage.md) | 奖项覆盖核验记录 |
 | [`skills/secfig-atlas/`](skills/secfig-atlas/) | AI 编程助手的检索与绘图指南 |
-| [`tests/`](tests/) | Python 单元测试 |
+| [`tests/`](tests/) | Python 与前端测试 |
 
 [技术架构](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [图片使用政策](docs/IMAGES_POLICY.md) · [下架与更正](docs/IMAGES_POLICY.md#下架与更正流程)
 

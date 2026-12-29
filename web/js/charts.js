@@ -131,11 +131,13 @@ function measurement(cell, header) {
   if (estimate && estimate.slice(1).every(s => Number.isFinite(numericCell(s)))) {
     return { numbers: [numericCell(estimate[1])], percent: estimate[1].endsWith('%'), estimate: true };
   }
-  const range = raw.split(/\s*(?:--|–|—|至)\s*/).map(numericCell);
+  const bounds = raw.split(/\s*(?:--|–|—|至)\s*/);
+  const range = bounds.map(numericCell);
   if (range.length === 2 && range.every(Number.isFinite)) {
-    return { numbers: range, range: true, percent: raw.includes('%') };
+    return { numbers: range, range: true, percentParts: bounds.map(s => s.endsWith('%')) };
   }
-  const parts = raw.split('/').map(numericCell);
+  const tokens = raw.split(/\s*\/\s*/);
+  const parts = tokens.map(numericCell);
   if (parts.length > 1 && parts.every(Number.isFinite)) {
     // 整数计数比按百分点换算。百分位对和有序多元组逐项拆列，不把时延当分子分母。
     if (parts.length === 2 && !/P50\s*\/\s*P95/i.test(header) && /^[\d,]+\s*\/\s*[\d,]+$/.test(raw)) {
@@ -143,7 +145,7 @@ function measurement(cell, header) {
       if (!Number.isFinite(percent)) throw new Error(t('分母不能为零。', 'The denominator cannot be zero.'));
       return { numbers: [percent], percent: true, fraction: true };
     }
-    return { numbers: parts, percent: raw.includes('%') };
+    return { numbers: parts, percentParts: tokens.map(s => s.endsWith('%')) };
   }
   return { text: cell };
 }
@@ -216,7 +218,8 @@ function parseTable(text, { index = 0, type = 'heatmap' } = {}) {
     throw new Error(t('这是一张分类矩阵，请切换至热力图显示原标签。', 'Switch to Heatmap to display categorical labels.'));
   }
 
-  let hasPercent = false, ignoredColumns = 0, hiddenCategories = false, estimates = false, mixedRange = false;
+  let ignoredColumns = 0, hiddenCategories = false, estimates = false, mixedRange = false;
+  const percentUnits = [];
   const names = [headers[0]];
   const values = data.map(() => []);
   for (let j = 1; j < headers.length; j++) {
@@ -256,8 +259,13 @@ function parseTable(text, { index = 0, type = 'heatmap' } = {}) {
       estimates = true;
       name = name.replace(/\s*\[[^\]]*(?:CI|置信区间)[^\]]*\]/i, '');
     }
-    if (cells.some(c => c.fraction) && !/[%％]/.test(name)) name += ' (%)';
-    hasPercent ||= cells.some(c => c.percent);
+    // 记录原始单位。计数比自动补上的显示后缀不改变同列其他数值的含义。
+    const percentHeader = /[%％]/.test(name);
+    for (let k = 0; k < count; k++) {
+      const marked = cells.map(c => c.percentParts?.[k] ?? c.percent);
+      percentUnits[names.length - 1 + k] = { percentHeader, marked };
+    }
+    if (cells.some(c => c.fraction) && !percentHeader) name += ' (%)';
     if (count === 1) names.push(name);
     else {
       const base = name.replace(/\s*\(?P50\s*\/\s*P95\)?/i, '').trim();
@@ -271,7 +279,7 @@ function parseTable(text, { index = 0, type = 'heatmap' } = {}) {
   if (estimates) warnings.push(t('置信区间仅取点估计', 'Used point estimates without confidence intervals'));
   if (mixedRange) warnings.push(t('区间列中的单值同时用作上下界', 'Single values in range columns serve as both bounds'));
   return {
-    format, headers: names, labels: data.map(r => r.label), values, hasPercent,
+    format, headers: names, labels: data.map(r => r.label), values, percentUnits,
     ignoredColumns, warnings, discrete, subtableCount: blocks.length || 1,
   };
 }
@@ -434,10 +442,36 @@ function chartLayout(width, size, legend, keys, labels, metrics) {
   return { columns: columns || 1, rotate, plotWidth };
 }
 
+// 在绘制前只换算一次。显式百分号只作用于该值，表头单位或 0–100 数值只影响所在列。
+function cumulativeTable(table) {
+  const warnings = [...(table.warnings ?? [])];
+  const values = table.values.map(() => []);
+  table.headers.slice(1).forEach((name, j) => {
+    const { percentHeader = false, marked = [] } = table.percentUnits?.[j] ?? {};
+    const bare = table.values.filter((_, i) => !marked[i]).map(row => row[j]);
+    const percentScale = percentHeader || bare.some(y => y > 1);
+    if (!percentHeader && bare.some(y => y > 0 && y <= 1) && (marked.some(Boolean) || percentScale)) {
+      const unit = percentScale ? '0–100' : '0–1';
+      warnings.push(t(name + ' 未标 % 的值按 ' + unit + ' 处理', name + ': unmarked values use ' + unit));
+    }
+    table.values.forEach((row, i) => {
+      const y = percentScale || marked[i] ? row[j] / 100 : row[j];
+      if (!Number.isFinite(y) || y < 0 || y > 1 || (i && y < values[i - 1][j])) {
+        throw new Error(t('「' + name + '」累计概率须单调不减且在 0–1 内，请检查百分号和单位。',
+          name + ': cumulative probabilities must be nondecreasing in [0, 1]. Check percent signs and units.'));
+      }
+      values[i].push(y);
+    });
+  });
+  return { ...table, values, warnings };
+}
+
 function model(table, {
   type = 'line', width = 3.35, colors = defaultColors, font = defaultFont, size = 9,
   cdfMode = 'samples', title = '', xLabel = '', yLabel = '', style: overrides,
 } = {}) {
+  const cumulative = type === 'cdf' && cdfMode === 'cumulative';
+  if (cumulative) table = cumulativeTable(table);
   const { headers, labels, values } = table;
   font ||= defaultFont;
   const style = normalizeStyle(type, overrides);
@@ -449,8 +483,6 @@ function model(table, {
   const rawX = labels.map(numericCell);
   const categorical = type !== 'cdf' && (type.endsWith('_bar') || type === 'heatmap' || !rawX.every(Number.isFinite));
   const xValues = categorical ? labels.map((_, i) => i) : rawX;
-  const cumulative = type === 'cdf' && cdfMode === 'cumulative';
-  const divisor = cumulative && (table.hasPercent || values.some(row => row.some(n => n > 1))) ? 100 : 1;
   if (cumulative && (!rawX.every(Number.isFinite) || rawX.some((x, i) => i && x < rawX[i - 1]))) {
     throw new Error(t('累计概率表的首列应为递增的数值横轴。', 'Cumulative data needs a nondecreasing numeric first column.'));
   }
@@ -461,16 +493,13 @@ function model(table, {
       ys.sort((a, b) => a - b);
       return { name, points: [[ys[0], 0], ...ys.map((y, i) => [y, (i + 1) / ys.length])] };
     }
-    if (cumulative && ys.some((y, i) => y < 0 || y > divisor || (i && y < ys[i - 1]))) {
-      throw new Error(t('各列累计概率应单调不减，范围为 0–1 或 0–100%。', 'Cumulative columns must be nondecreasing, within 0–1 or 0–100%.'));
-    }
-    return { name, points: heat ? [] : ys.map((y, i) => [xValues[i], y / divisor]) };
+    return { name, points: heat ? [] : ys.map((y, i) => [xValues[i], y]) };
   });
   const legend = style.legend_style === 'none' ? 'none' : style.legend_pos;
   const metrics = legendMetrics(type, size);
   const layout = chartLayout(width, size, legend, heat ? heat.categories : series, heat ? headers.slice(1) : categorical ? labels : [], metrics);
   return {
-    table, series, type, categorical, xValues, cdfMode, divisor, colors, font, fonts: families[font] || [font], size,
+    table, series, type, categorical, xValues, cdfMode, colors, font, fonts: families[font] || [font], size,
     width, height: width === 7 ? 3.3 : 2.25,
     title, xLabel, yLabel, heat, style, grid: style.grid_style, legend, layout, metrics,
   };
@@ -1060,7 +1089,6 @@ bar.solids.set_edgecolor("face")`);
   } else {
     if (!samples) code.push(m.categorical ? 'x = np.arange(len(labels))' : `x = np.array(${q(m.xValues)})`);
     if (stacked) code.push('pos, neg = np.zeros(len(x)), np.zeros(len(x))');
-    if (m.divisor === 100) code.push('data /= 100');
     if (type === 'line' || type === 'cdf') code.push(`linestyles = ${style.line_style_mix === 'mixed' ? '["-", "--", "-.", ":"]' : '["-"]'}`);
     code.push(`for i, y in enumerate(data.T):
     color = colors[i % len(colors)]
@@ -1637,7 +1665,7 @@ function render(dataChanged = false) {
       const summary = [table.format, table.values.length + t(' 行 × ', ' rows × ') + table.headers.length + t(' 列', ' cols')];
       if (table.ignoredColumns) summary.push(t('已自动忽略 ' + table.ignoredColumns + ' 列文本列',
         'Skipped ' + table.ignoredColumns + ' text column(s)'));
-      status.textContent = [...summary, ...table.warnings].join(' · ');
+      status.textContent = [...summary, ...m.table.warnings].join(' · ');
       current = m;
     } catch (err) {
       error = err.message;
@@ -1859,7 +1887,7 @@ function referenceCard(f, compact = false) {
   const info = element('span', 'ref-info');
   info.append(element('b', '', f.venue_name + ' ' + f.year));
   if (f.paper_tier === 'best_paper') {
-    const award = svgNode(info, 'svg', { class: 'icon', 'aria-label': 'Best Paper', role: 'img' });
+    const award = svgNode(info, 'svg', { class: 'icon', 'aria-label': t('论文奖', 'Paper award'), role: 'img' });
     svgNode(award, 'use', { href: '#i-award' });
   }
   info.append('Fig. ' + f.figure_number);

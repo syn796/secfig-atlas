@@ -1,3 +1,5 @@
+import { PAPER_TIERS, paperTier } from './search.js';
+
 const PAGE_SIZE = 24;
 const patterns = {
   conceptual: ['概念对比', 'Conceptual'],
@@ -8,25 +10,7 @@ const patterns = {
   taxonomy: ['分类矩阵', 'Taxonomy'],
   data_chart: ['数据图表', 'Data Chart'],
 };
-const tiers = { best_paper: 'Best Paper', spotlight: 'Spotlight', poster: 'Poster' };
 const normalize = text => text.normalize('NFKC').toLowerCase();
-
-// 主页传入归并后的分级，独立加载时则会读到原始分级。仅在分级缺失或未知时参考奖项。
-function paperTier({ paper_tier, awards, artifact_badges }) {
-  const tier = normalize(String(paper_tier ?? '')).trim().replace(/[\s-]+/g, '_');
-  if (tier === 'best_paper') return tier;
-  if (['spotlight', 'honorable_mention', 'artifact_evaluated', 'artifact_certified'].includes(tier)) return 'spotlight';
-  if (['poster', 'regular', 'main_track'].includes(tier)) return 'poster';
-
-  let spotlight = false;
-  for (const award of [awards ?? []].flat()) {
-    const name = normalize(String(award)).replace(/[\W_]+/g, ' ');
-    if (/\b(honou?rable mention|runner ?up)\b/.test(name)) spotlight = true;
-    else if (/\b(best (student )?paper|distinguished paper|test of time)\b/.test(name)) return 'best_paper';
-    else if (/\b(spotlight|(distinguished|best) artifact|artifact (evaluated|certified))\b/.test(name)) spotlight = true;
-  }
-  return spotlight || artifact_badges?.length ? 'spotlight' : 'poster';
-}
 
 async function fetchCatalog() {
   const response = await fetch(new URL('../../data/figures.json', import.meta.url));
@@ -116,7 +100,8 @@ function buildView(t, close) {
   const venue = dropdown('venue', t('全部会议 / 期刊', 'All venues'));
   const pattern = dropdown('visual_pattern', t('全部图式', 'All patterns'),
     Object.fromEntries(Object.entries(patterns).map(([id, labels]) => [id, t(...labels)])));
-  const tier = dropdown('paper_tier', t('全部分级', 'All tiers'), tiers);
+  const tier = dropdown('paper_tier', t('全部荣誉与制品', 'All honors & artifacts'),
+    Object.fromEntries(Object.entries(PAPER_TIERS).map(([id, item]) => [id, t(...item.label)])));
   const only = button(t('仅看已选 (0)', 'Selected only (0)'));
   only.setAttribute('aria-pressed', 'false');
   only.disabled = true;
@@ -158,7 +143,7 @@ function markSelected(card, selected) {
   card.querySelector('.sf-picker-check').textContent = selected ? '✓' : '';
 }
 
-function figureCard({ fig, id, name, tier }, selected, bindImageFallback) {
+function figureCard({ fig, id, name, tier }, selected, bindImageFallback, t) {
   const card = button('', 'sf-picker-card');
   card.dataset.id = id;
   const thumb = element('span', 'sf-picker-thumb');
@@ -174,7 +159,7 @@ function figureCard({ fig, id, name, tier }, selected, bindImageFallback) {
   const venueYear = [name, fig.year].filter(Boolean).join(' ');
   const number = fig.figure_number == null ? '' : `Fig. ${fig.figure_number}`;
   const meta = element('span', 'sf-picker-meta', [venueYear, number].filter(Boolean).join(' · '));
-  if (tier === 'best_paper') meta.append(element('span', 'sf-picker-badge is-best', tiers.best_paper));
+  if (tier === 'best_paper') meta.append(element('span', 'sf-picker-badge is-best', t(...PAPER_TIERS[tier].short)));
   const title = element('span', 'sf-picker-title', fig.title || fig.caption);
   card.title = [fig.title, fig.caption].filter(Boolean).join('\n');
   const swatches = element('span', 'sf-picker-swatches');
@@ -218,7 +203,7 @@ function connectView(view, index, selectedIds, { t, bindImageFallback, onApply }
     page = Math.max(1, Math.min(target, pages));
     const start = (page - 1) * PAGE_SIZE;
     const cards = results.slice(start, start + PAGE_SIZE).map((entry, i) => {
-      const card = figureCard(entry, selected.has(entry.id), bindImageFallback);
+      const card = figureCard(entry, selected.has(entry.id), bindImageFallback, t);
       card.onclick = () => {
         if (selected.has(entry.id)) selected.delete(entry.id);
         else selected.add(entry.id);
