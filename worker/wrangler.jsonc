@@ -1,0 +1,17 @@
+{
+  "name": "secfig-atlas-likes",
+  "main": "likes.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "SITE": "https://syn796.github.io/secfig-atlas/" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "secfig-atlas-likes",
+    "database_id": "115044c9-687b-4953-ab58-7449c196ebf7"
+  }],
+  "ratelimits": [
+    { "name": "WRITES", "namespace_id": "79601", "simple": { "limit": 30, "period": 60 } },
+    { "name": "NETWORK", "namespace_id": "79602", "simple": { "limit": 120, "period": 60 } }
+  ]
+}

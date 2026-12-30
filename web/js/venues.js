@@ -1,4 +1,7 @@
 import { VISUAL_PATTERNS } from './search.js';
+import { initRankingNav } from './likes.js';
+
+initRankingNav();
 
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;

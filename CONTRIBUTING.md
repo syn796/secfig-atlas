@@ -28,10 +28,10 @@ uv python install 3.12
 uv sync --locked --group dev
 uv run pytest -q
 uv run python -m pipeline.validate --allow-missing-data --allow-remote-assets
-node --test tests/test_charts_studio.cjs tests/test_studio_and_stars.cjs
+node --test tests/*.cjs
 ```
 
-前端测试需要 Node.js 22.12+。默认读取 `tests/fixtures/tables/` 下的自制表格，测试 Matplotlib 导出时由 uv 准备 matplotlib 和 numpy。可以设置 `SECFIG_TABLES` 指向外部原表目录，对 tab2.tex 至 tab6.tex 运行相同检查。
+全套测试推荐使用与 CI 一致的 Node.js 24，点赞测试使用内置 SQLite。默认读取 `tests/fixtures/tables/` 下的自制表格，测试 Matplotlib 导出时由 uv 准备 matplotlib 和 numpy。可以设置 `SECFIG_TABLES` 指向外部原表目录，对 tab2.tex 至 tab6.tex 运行相同检查。
 
 首次采集前可以缺少 `data/figures.json`。若索引已经存在，`--allow-missing-data` 仍会检查它。需要新增依赖时请随改动说明用途，并同步提交 `pyproject.toml` 与 `uv.lock`。仅改文档或模板无需调整依赖。
 
@@ -102,7 +102,7 @@ uv run python -m pipeline.serve
 
 ```sh
 uv run pytest -q
-node --test tests/test_charts_studio.cjs tests/test_studio_and_stars.cjs
+node --test tests/*.cjs
 uv run python -m pipeline.validate --allow-remote-assets
 # 提交画廊数据时，另用本地完整图包执行严格校验
 uv run python -m pipeline.validate

@@ -23,3 +23,8 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Wrangler 本地 D1、开发配置与预览用的图号清单
+.wrangler/
+.dev.vars*
+data/figure-ids.json

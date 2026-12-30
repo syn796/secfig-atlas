@@ -543,7 +543,7 @@ test('仅看已选时移除末页最后一张回到有效页，清空后可以�
 });
 
 // 在同一页面挂载画廊和工坊，使用本地蓝图模板，并从模拟请求中读取实际生成的提示词。
-async function studioPage(t, { count = 8, query = '', data = figures(count) } = {}) {
+async function studioPage(t, { count = 8, query = '', data = figures(count), stats } = {}) {
   const requests = [];
   const doc = browser(t, async (url, options) => {
     if (options?.method === 'POST') {
@@ -551,6 +551,7 @@ async function studioPage(t, { count = 8, query = '', data = figures(count) } = 
       return Response.json({ choices: [{ message: { content: '<svg/>' } }] });
     }
     const pathname = new URL(url, document.baseURI).pathname;
+    if (pathname === '/v1/stats' && stats) return Response.json(stats);
     if (pathname === '/data/asset_config.json') return Response.json({});
     if (pathname === '/data/figures.json') return Response.json({ figures: data, venues });
     if (pathname.endsWith('/web/templates/blueprints.json')) return Response.json(require('../web/templates/blueprints.json'));
@@ -592,6 +593,35 @@ async function studioPage(t, { count = 8, query = '', data = figures(count) } = 
     current: () => doc.querySelectorAll('.sf-ref-thumb[aria-current="true"]').map(el => el.title),
   };
 }
+
+test('独立热门排行按时段显示名次，切回画廊时还原普通排序与零赞配图', async t => {
+  t.mock.method(globalThis, 'setInterval', () => 0);
+  const { $ } = await studioPage(t, {
+    query: 'https://syn796.github.io/secfig-atlas/',
+    stats: [
+      { id: 'f0', total: 9, month: 0, week: 0 },
+      { id: 'f1', total: 1, month: 1, week: 1 },
+      { id: 'f2', total: 4, month: 4, week: 0 },
+    ],
+  });
+  const ids = () => $('#gallery').querySelectorAll('.like').map(el => el.dataset.id);
+  assert.equal($('#ranking').hidden, false);
+  $('#ranking').click();
+  assert.equal($('#ranking').getAttribute('aria-pressed'), 'true');
+  assert.equal($('.sort').hidden, true);
+  assert.deepEqual(ids(), ['f1']);
+  assert.equal($('#gallery .rank-badge').dataset.rank, '1');
+  $('#ranking-periods [data-period="hot30"]').click();
+  assert.deepEqual(ids(), ['f2', 'f1']);
+  $('#ranking-periods [data-period="likes"]').click();
+  assert.deepEqual(ids(), ['f0', 'f2', 'f1']);
+  $('#browse').click();
+  assert.equal($('.sort').hidden, false);
+  assert.equal($('#gallery .rank-badge'), null);
+  assert.equal(ids().length, 8);
+  $('#ranking').click();
+  assert.equal(location.searchParams.get('sort'), 'likes');
+});
 
 test('画廊公开七个工坊接口，收藏按顺序去重并过滤失效图号', async t => {
   const { app, $, selected } = await studioPage(t);

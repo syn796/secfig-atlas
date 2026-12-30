@@ -1,0 +1,118 @@
+/* 新入口沿用主导航的选中线。窄屏用短标题，保留五个入口。 */
+#tabs .nav-short { display: none; }
+@media (1000px < width <= 1520px) {
+  .topbar:has(#ranking:not([hidden])) { gap: 16px; }
+  #tabs:has(#ranking:not([hidden])) { gap: clamp(12px, 1.3vw, 18px); }
+}
+@media (1000px < width <= 1260px), (max-width: 660px) {
+  #tabs:has(#ranking:not([hidden])) .icon { display: none; }
+}
+@media (1000px < width <= 1160px) {
+  .topbar:has(#ranking:not([hidden])) :is(.star-label, .asset-active, .asset-caption) { display: none; }
+}
+@media (max-width: 770px) {
+  #tabs:has(#ranking:not([hidden])) { justify-content: space-between; gap: 6px; }
+}
+@media (max-width: 470px) {
+  #tabs:has(#ranking:not([hidden])) .nav-long { display: none; }
+  #tabs:has(#ranking:not([hidden])) .nav-short { display: inline; }
+  #tabs:has(#ranking:not([hidden])) #saved-count { display: none; }
+}
+
+/* 排行榜复用画廊卡片和筛选，先展示时段和名次。 */
+.ranking-page #collection { display: flex; flex-direction: column; }
+.ranking-page .results-bar { order: -1; margin: 0 0 20px; }
+.ranking-page #results-title { font-size: 24px; letter-spacing: -.4px; white-space: nowrap; }
+.ranking-page .patterns { margin-bottom: 20px; }
+#ranking-periods {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+#ranking-periods button {
+  border-radius: 6px;
+  height: 30px;
+  padding: 0 15px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#ranking-periods button:hover { color: var(--accent); background: var(--hover); }
+#ranking-periods button[aria-pressed="true"] { color: #fff; background: var(--primary); }
+.rank-badge {
+  display: inline-flex;
+  position: absolute;
+  left: 10px;
+  top: 12px;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 206px);
+  white-space: nowrap;
+  color: #415471;
+  font-size: 12px;
+  font-weight: 600;
+}
+.rank-badge b {
+  padding: 0 6px;
+  border-radius: 6px;
+  color: #2855a4;
+  background: #edf4ff;
+  font: 700 15px/27px var(--mono);
+  letter-spacing: -.5px;
+}
+.rank-badge[data-rank="1"] b { background: #ffdf8a; color: #774300; }
+.rank-badge[data-rank="2"] b { background: #dee6f1; color: #394e6b; }
+.rank-badge[data-rank="3"] b { background: #f7d4bb; color: #823e1a; }
+.rank-badge span { overflow: hidden; text-overflow: ellipsis; }
+.ranking-page .card::before { display: none; }
+.ranking-page .list .rank-badge { max-width: calc(100% - 20px); top: 8px; }
+@container (max-width: 305px) {
+  .rank-badge { left: 8px; top: 7px; max-width: calc(100% - 88px); }
+}
+@container (max-width: 200px) {
+  .rank-badge { top: 6px; left: 5px; max-width: calc(100% - 70px); gap: 4px; font-size: 11px; }
+  .rank-badge b { line-height: 26px; font-size: 13px; }
+}
+@container (max-width: 148px) {
+  .rank-badge span { display: none; }
+}
+@media (max-width: 1100px) {
+  .ranking-page .results-bar { gap: 8px; }
+  .ranking-page #hover-toggle span { display: none; }
+  .ranking-page #hover-toggle { width: 34px; }
+}
+@media (max-width: 980px) {
+  .ranking-page #results-title { font-size: 20px; }
+  #ranking-periods button { padding-inline: 10px; }
+}
+@media (max-width: 880px) {
+  .ranking-page .results-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 12px 8px;
+  }
+  .ranking-page .result-heading { grid-area: 1 / 1 / 2 / 3; }
+  .ranking-page .gallery-tools { grid-area: 1 / 3; }
+  .ranking-page .pick.columns { grid-area: 2 / 2; }
+  .ranking-page .view-switch { grid-area: 2 / 3; }
+  #ranking-periods { grid-area: 2 / 1; justify-self: start; }
+}
+@media (max-width: 510px) {
+  .ranking-page .results-bar { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 10px 6px; }
+  .ranking-page .result-heading { grid-area: 1 / 1 / 2 / 4; }
+  .ranking-page .gallery-tools { grid-area: 1 / 4; }
+  .ranking-page .pick.columns { grid-area: 2 / 3; }
+  .ranking-page .view-switch { grid-area: 2 / 4; }
+  #ranking-periods { grid-area: 2 / 1 / 3 / 3; width: 100%; }
+  #ranking-periods button { flex: 1; font-size: 12px; padding-inline: 4px; }
+}
+@media (max-width: 390px) {
+  .ranking-page .results-bar { grid-template-columns: 1fr auto auto auto; }
+  .ranking-page .result-heading { grid-area: 1 / 1 / 2 / 4; }
+  #ranking-periods { grid-area: 2 / 1 / 3 / 5; }
+  .ranking-page .pick.columns { grid-area: 3 / 3; }
+  .ranking-page .view-switch { grid-area: 3 / 4; }
+}
