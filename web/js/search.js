@@ -155,7 +155,6 @@ const orders = {
   year: (a, b) => b.year - a.year,
   figure: (a, b) => a.figure_number - b.figure_number,
 };
-export const POPULAR = Object.freeze({ hot7: 'week', hot30: 'month', likes: 'total' });
 
 export function readFilters(search, catalog) {
   const params = new URLSearchParams(search);
@@ -174,7 +173,7 @@ export function readFilters(search, catalog) {
   filters.year = read('year', y => /^\d{4}$/.test(y) && +y >= 2015 && +y <= 2030 && y);
   filters.layout = read('layout', id => layouts.includes(id) && id);
   filters.hue = read('hue', id => hues.includes(id) && id);
-  if (Object.hasOwn(orders, sort) || Object.hasOwn(POPULAR, sort)) filters.sort = sort;
+  if (Object.hasOwn(orders, sort)) filters.sort = sort;
   filters.award = ['1', 'true'].includes(params.get('award'));
   filters.artifact = ['1', 'true'].includes(params.get('artifact'));
   return filters;
@@ -220,7 +219,7 @@ export function createSearch(catalog, categoryAliases = {}) {
 
   // 按需缓存稳定排序。改变关键词或筛选项时只做一遍扫描。
   const sorted = new Map();
-  return (filters = DEFAULT_FILTERS, { saved, counts, tierCounts, likes } = {}) => {
+  return (filters = DEFAULT_FILTERS, { saved, counts, tierCounts } = {}) => {
     const { q, award, artifact, sort } = filters;
     const venues = values(filters.venue), venueTiers = values(filters.venue_tier);
     const years = values(filters.year).map(Number), categoriesWanted = values(filters.category);
@@ -253,11 +252,6 @@ export function createSearch(catalog, categoryAliases = {}) {
       if (tiers.length && !tiers.includes(tier)) continue;
       if (counts) counts[pattern] = (counts[pattern] ?? 0) + 1;
       if (matchesPattern) results.push(figure);
-    }
-    // 热门榜随点赞变化，不能复用静态排序缓存。稳定排序让同票配图保持质量分顺序。
-    if (likes?.size && Object.hasOwn(POPULAR, sort)) {
-      const score = f => likes.get(f.figure_id)?.[POPULAR[sort]] ?? 0;
-      results.sort((a, b) => score(b) - score(a));
     }
     return results;
   };

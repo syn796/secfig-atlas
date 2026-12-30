@@ -1,10 +1,9 @@
-import { PAPER_TIERS, VENUE_TIERS, POPULAR } from './search.js';
+import { PAPER_TIERS, VENUE_TIERS } from './search.js';
 import { bindImageFallback, resolveAssetUrl } from './asset_loader.js';
 import { recentDay } from './recent.js';
 import { initHoverPreview } from './hover_preview.js';
 
 const icons = {
-  heart: 'M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.85l-1.05-1.06a5.5 5.5 0 0 0-7.8 7.8L12 21.1l8.8-8.55a5.5 5.5 0 0 0 0-7.75Z',
   fullscreen: 'M9 9 3 3m0 5V3h5M15 9l6-6m-5 0h5v5M9 15l-6 6m0-5v5h5M15 15l6 6m-5 0h5v-5',
   exitFullscreen: 'M3 3l6 6m0-5v5H4M21 3l-6 6m5 0h-5V4M3 21l6-6m-5 0h5v5M21 21l-6-6m0 5v-5h5',
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
@@ -73,7 +72,7 @@ function syncFigureUrl(id) {
   if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
 
-export function createGallery({ t, categoryName, patternName, venueName, layoutName, references, onReferenceChange, likes,
+export function createGallery({ t, categoryName, patternName, venueName, layoutName, references, onReferenceChange,
   toast, copy, recent, onRemoveRecent, onRecentClose }) {
   const grid = document.querySelector('#gallery');
   const recentList = document.querySelector('#recent-list');
@@ -100,7 +99,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   const cancelPreview = initHoverPreview(document.querySelector('.workspace'),
     (index, thumb) => figuresFor(thumb)[index], figureRatio);
   let categoryFilter = [];
-  let sort = 'quality';
   let page = 1;
   let current = 0;
   let zoom = 1;
@@ -218,44 +216,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     container.addEventListener('error', imageDone, true);
   }
 
-  function heart(f) {
-    if (!likes) return '';
-    return `<button class="like" type="button" data-action="like" data-id="${escape(f.figure_id)}">
-      ${icon('heart')}<span></span></button>`;
-  }
-
-  function syncLikes() {
-    if (!likes) return;
-    for (const panel of [grid, lightbox]) {
-      for (const el of panel.querySelectorAll('[data-action="like"]')) {
-        const id = el.dataset.id;
-        const liked = likes.has(id);
-        const row = likes.counts.get(id);
-        const total = Math.max(Number(liked), row?.total ?? 0);
-        const pending = likes.pending.has(id);
-        const loading = likes.state === 'loading';
-        const offline = likes.state === 'offline';
-        const action = liked ? t('取消点赞', 'Unlike') : t('点赞', 'Like');
-        const label = loading ? t('正在加载点赞数', 'Loading likes')
-          : offline ? t('点赞暂不可用，点击重试', 'Likes unavailable. Retry')
-          : t(`${action} · 累计 ${total} 赞`, `${action} · ${total} total likes`);
-        updateButton(el, liked, label);
-        el.querySelector('span').textContent = loading || offline ? '—'
-          : total < 1000 ? String(total) : (total / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-        el.disabled = loading;
-        el.setAttribute('aria-busy', pending);
-        el.setAttribute('aria-disabled', loading || pending);
-        const period = el.closest('.card')?.querySelector('.like-period');
-        if (period) {
-          const n = row?.[POPULAR[sort]] || 0;
-          const days = sort === 'hot7' ? 7 : 30;
-          period.hidden = !n || offline;
-          period.textContent = t(`近 ${days} 天 ${n} 赞`, `${n} in ${days}d`);
-        }
-      }
-    }
-  }
-
   function card(f, i) {
     const saved = references.has(f.figure_id);
     const checked = selected.has(f.figure_id);
@@ -275,7 +235,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
             <span class="venue">${escape(venueName(f))} ${escape(f.year)}</span>
             <span class="number">Fig. ${escape(f.figure_number)}</span>
             ${cardBadges(f)}
-            ${sort === 'hot7' || sort === 'hot30' ? '<span class="like-period" hidden></span>' : ''}
           </span>
           <span class="card-title">${escape(f.title)}</span>
           <span class="card-foot"><span class="category">${escape(categoryName(category))}</span>
@@ -283,7 +242,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
           </span>
         </span>
       </button>
-      ${heart(f)}
       <div class="card-actions" style="min-width:max-content; gap:min(6px, 1vw)">
         ${button('save', 'bookmark', referenceLabel(saved), saved)}
         ${button('compare', 'compare', compareLabel(checked), checked)}
@@ -406,7 +364,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     const end = Math.min(start + pageSize, results.length);
     const cards = results.slice(start, end).map((item, i) => card(item, start + i));
     grid.innerHTML = cards.join('');
-    syncLikes();
     observeImages();
     renderPagination(start, end, totalPages);
     syncPageUrl(navigate);
@@ -505,7 +462,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
     const index = Number(control.closest('[data-index]').dataset.index);
     const items = figuresFor(control);
     switch (control.dataset.action) {
-      case 'like': likes.toggle(items[index].figure_id); break;
       case 'save': toggleReference(items[index]); break;
       case 'remove': onRemoveRecent(items[index].figure_id, index); break;
       case 'compare': toggleComparison(items[index], control); break;
@@ -586,7 +542,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
   function details(f) {
     const categories = [f.category, ...(f.secondary_categories ?? [])].map(categoryName);
     return `<div class="details">
-      <div class="meta"><span class="venue">${escape(f.venue_name || venueName(f))} ${escape(f.year)}</span>${heart(f)}</div>
+      <div class="meta"><span class="venue">${escape(f.venue_name || venueName(f))} ${escape(f.year)}</span></div>
       <h2 id="paper-title">${escape(f.title)}</h2>
       <p class="authors">${escape(f.authors?.join(', '))}</p>
       ${paperDetails(f)}
@@ -742,7 +698,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
           </div>
         </div>
       </div>`;
-    syncLikes();
     applyFullscreenLayout();
     if (!lightbox.open) lightbox.showModal();
     else lightbox.querySelector(`[data-action="${action || 'close'}"]`)?.focus({ preventScroll: true });
@@ -781,7 +736,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
         await copy(figureLink(location.href, f.figure_id), t('已复制配图链接', 'Figure link copied'),
           t('请手动复制配图链接', 'Copy the figure link manually'));
         break;
-      case 'like': likes.toggle(f.figure_id); break;
       case 'save': toggleReference(f); break;
       case 'studio':
         if (await openFigureInStudio(f) !== false) lightbox.close();
@@ -859,7 +813,6 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
 
   return {
     syncReferences,
-    syncLikes,
     renderRecent,
     openShared(figure) {
       if (location.hash === '#recent' && !recentList.parentElement.hidden) {
@@ -875,10 +828,7 @@ export function createGallery({ t, categoryName, patternName, venueName, layoutN
       }
       showFigure(index, results);
     },
-    render(items, categories = [], order = 'quality', updateRanking = false) {
-      // 计数刷新但顺序未变时保留焦点、图片和悬停预览。已打开的灯箱仍沿用旧序列。
-      if (updateRanking && items.length === results.length && items.every((f, i) => f === results[i])) return;
-      sort = order;
+    render(items, categories = []) {
       // 刷新、前进和后退都从地址恢复，等实际结果就绪再校正页码。
       const requested = Number(new URLSearchParams(location.search).get('page'));
       page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;

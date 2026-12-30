@@ -51,8 +51,6 @@ jobs:
           # 只压缩发布副本。保留原始字段、顺序和公开 JSON 接口。
           index.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
           figures = data["figures"]
-          # 点赞服务只需要公开图号，跟随每次画廊更新发布。
-          (site / "data/figure-ids.json").write_text(json.dumps([f["figure_id"] for f in figures]), encoding="utf-8")
           images = {Path(item[key]) for item in figures for key in ("thumb_path", "preview_path")}
           for path in site.rglob("*"):
               relative = path.relative_to(site)

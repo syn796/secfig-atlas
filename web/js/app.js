@@ -1,10 +1,9 @@
 import {
   createSearch, DEFAULT_FILTERS, readFilters, writeFilters, toggleChoice, withFigureMetadata,
-  PAPER_TIERS, VENUE_TIERS, VISUAL_PATTERNS, POPULAR,
+  PAPER_TIERS, VENUE_TIERS, VISUAL_PATTERNS,
 } from './search.js';
 import { createGallery, icon } from './gallery.js';
 import { createRecent, searchRecent } from './recent.js';
-import { createLikes, likesEndpoint } from './likes.js';
 import { initAssetLoader, renderAssetSource } from './asset_loader.js';
 
 const $ = selector => document.querySelector(selector);
@@ -212,17 +211,8 @@ function layoutName(id) {
 }
 const venueName = figure => catalog.venues[figure.venue]?.short || figure.venue_name;
 const recent = createRecent(id => byId.get(id), refreshRecent);
-const likes = createLikes({
-  endpoint: likesEndpoint(location), t, toast,
-  onChange(reorder) {
-    gallery.syncLikes();
-    if (reorder && Object.hasOwn(POPULAR, filters.sort) && status === 'ready') {
-      renderResults({ keepRecent: true, updateRanking: true });
-    }
-  },
-});
 const gallery = createGallery({
-  t, toast, copy, categoryName, patternName, layoutName, references, onReferenceChange, likes,
+  t, toast, copy, categoryName, patternName, layoutName, references, onReferenceChange,
   venueName, recent, onRemoveRecent: removeRecent, onRecentClose: refreshRecent,
 });
 
@@ -405,14 +395,8 @@ function populateFilters() {
   multiChoice('venue_tier', 'category', $('#venue-tier-title').textContent,
     Object.entries(VENUE_TIERS).map(([id, name]) => [id, t(...name)]), t('全部层级', 'All tiers'));
   form.elements.sort.setAttribute('aria-label', t('排序', 'Sort'));
-  if (!likes && Object.hasOwn(POPULAR, filters.sort)) filters.sort = DEFAULT_FILTERS.sort;
   form.elements.sort.replaceChildren(...[
     ['quality', t('质量分优先', 'Top quality')],
-    ...(likes ? [
-      ['hot7', t('近 7 天热门', 'Top · 7 days')],
-      ['hot30', t('近 30 天热门', 'Top · 30 days')],
-      ['likes', t('历史最热', 'Most liked')],
-    ] : []),
     ['paper_tier', t('论文奖优先', 'Awards first')],
     ['year', t('最新年份', 'Newest first')],
     ['figure', t('图号顺序', 'Figure number')],
@@ -581,30 +565,7 @@ function markSection() {
   links[active ? 0 : 1].removeAttribute('aria-current');
 }
 
-function rankingNote(items) {
-  const note = $('#ranking-note');
-  const metric = Object.hasOwn(POPULAR, filters.sort) && POPULAR[filters.sort];
-  note.hidden = true;
-  if (!metric || !likes || !items.length) return;
-  let text;
-  if (likes.state === 'loading') text = t('正在加载热门排行…', 'Loading rankings…');
-  else if (likes.state === 'offline') text = t('热门排行暂不可用，按质量分显示。', 'Rankings unavailable. Showing top quality.');
-  else if (!likes.counts.get(items[0].figure_id)?.[metric]) {
-    text = t('当前范围内还没有点赞，按质量分显示。', 'No likes in this selection yet. Showing top quality.');
-  }
-  if (!text) return;
-  note.hidden = false;
-  note.textContent = text;
-  if (likes.state === 'offline') {
-    const retry = document.createElement('button');
-    retry.type = 'button';
-    retry.textContent = t('重试', 'Retry');
-    retry.onclick = () => { retry.disabled = true; likes.refresh(); };
-    note.append(retry);
-  }
-}
-
-function renderResults({ keepRecent = false, updateRanking = false } = {}) {
+function renderResults({ keepRecent = false } = {}) {
   $('#browse').setAttribute('aria-pressed', !savedOnly);
   $('#saved').setAttribute('aria-pressed', savedOnly);
   document.title = 'SecFig Atlas · ' + (savedOnly ? t('我的参考', 'References') : $('h1').textContent);
@@ -616,11 +577,7 @@ function renderResults({ keepRecent = false, updateRanking = false } = {}) {
   grid.setAttribute('aria-busy', status === 'loading');
   const counts = {};
   const tierCounts = {};
-  const items = search(filters, {
-    saved: savedOnly ? references : null, counts, tierCounts,
-    likes: likes?.state === 'ready' ? likes.counts : null,
-  });
-  rankingNote(items);
+  const items = search(filters, { saved: savedOnly ? references : null, counts, tierCounts });
   updateTiers(tierCounts);
   updatePatterns(counts);
   const title = savedOnly ? t('收藏配图', 'Saved figures') : t('全部配图', 'All figures');
@@ -640,7 +597,7 @@ function renderResults({ keepRecent = false, updateRanking = false } = {}) {
   } else if (status !== 'ready') {
     showEmpty();
   } else {
-    gallery.render(items, filters.category, filters.sort, updateRanking);
+    gallery.render(items, filters.category);
     if (!items.length) showEmpty();
     if (savedOnly) {
       if (!keepRecent) refreshRecent();
@@ -806,7 +763,6 @@ async function loadIndex() {
   search = createSearch(catalog, index?.categories);
   filters = readFilters(location.search, catalog);
   renderShell();
-  if (status === 'ready') likes?.connect();
   if (savedOnly && location.hash === '#recent') requestAnimationFrame(() => $('#recent').scrollIntoView());
   openSharedFigure();
 }
