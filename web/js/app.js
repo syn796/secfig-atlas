@@ -1,9 +1,10 @@
 import {
   createSearch, DEFAULT_FILTERS, readFilters, writeFilters, toggleChoice, withFigureMetadata,
-  PAPER_TIERS, VENUE_TIERS, VISUAL_PATTERNS,
+  PAPER_TIERS, VENUE_TIERS, VISUAL_PATTERNS, POPULAR,
 } from './search.js';
 import { createGallery, icon } from './gallery.js';
 import { createRecent, searchRecent } from './recent.js';
+import { createLikes, initRankingNav } from './likes.js';
 import { initAssetLoader, renderAssetSource } from './asset_loader.js';
 
 const $ = selector => document.querySelector(selector);
@@ -69,7 +70,11 @@ let search = createSearch(catalog);
 let filters = readFilters(location.search, catalog);
 const savedView = () => new URLSearchParams(location.search).get('saved') === '1';
 let savedOnly = savedView();
-let savedFiltersOpen;
+let filtersOpen;
+// 沿用旧热门链接，画廊排序和榜单时段各自记录。
+let galleryOrder = DEFAULT_FILTERS.sort;
+let rankPeriod = 'hot7';
+const rankingView = () => !savedOnly && Object.hasOwn(POPULAR, filters.sort);
 let status = 'loading';
 const references = new Set();
 
@@ -211,8 +216,17 @@ function layoutName(id) {
 }
 const venueName = figure => catalog.venues[figure.venue]?.short || figure.venue_name;
 const recent = createRecent(id => byId.get(id), refreshRecent);
+const likes = createLikes({
+  endpoint: initRankingNav(), t, toast,
+  onChange(reorder) {
+    gallery.syncLikes();
+    if (reorder && rankingView() && status === 'ready') {
+      renderResults({ keepRecent: true, updateRanking: true });
+    }
+  },
+});
 const gallery = createGallery({
-  t, toast, copy, categoryName, patternName, layoutName, references, onReferenceChange,
+  t, toast, copy, categoryName, patternName, layoutName, references, onReferenceChange, likes,
   venueName, recent, onRemoveRecent: removeRecent, onRecentClose: refreshRecent,
 });
 
@@ -395,6 +409,7 @@ function populateFilters() {
   multiChoice('venue_tier', 'category', $('#venue-tier-title').textContent,
     Object.entries(VENUE_TIERS).map(([id, name]) => [id, t(...name)]), t('全部层级', 'All tiers'));
   form.elements.sort.setAttribute('aria-label', t('排序', 'Sort'));
+  if ((!likes || savedOnly) && Object.hasOwn(POPULAR, filters.sort)) filters.sort = galleryOrder;
   form.elements.sort.replaceChildren(...[
     ['quality', t('质量分优先', 'Top quality')],
     ['paper_tier', t('论文奖优先', 'Awards first')],
@@ -413,7 +428,7 @@ function syncForm() {
     else if (input.type === 'checkbox') input.checked = value;
     else input.value = value;
   }
-  form.elements.sort.value = filters.sort;
+  form.elements.sort.value = rankingView() ? galleryOrder : filters.sort;
   updateMenus();
 }
 
@@ -445,6 +460,7 @@ function renderShell() {
     el.textContent = t(el.dataset.zh, el.dataset.en);
   }
   $('#tabs').setAttribute('aria-label', t('主导航', 'Main navigation'));
+  $('#ranking-periods').setAttribute('aria-label', t('排行时段', 'Ranking period'));
   $('#language span').textContent = t('EN', '中文');
   label($('#language'), t('Switch to English', '切换到中文'));
   label($('#studio'), t('蓝图工坊', 'Blueprint Studio'));
@@ -462,7 +478,6 @@ function renderShell() {
   label($('#recent-q'), t('搜索最近浏览', 'Search recent figures'));
   $('#recent-q').placeholder = t('搜索论文、会议或图号', 'Search papers, venues or figures');
   label($('#hover-toggle'), t('鼠标悬停高清预览', 'High-resolution preview on hover'));
-  label($('#filter-saved'), t('筛选收藏', 'Filter saved figures'));
   $('#saved-count').textContent = format(references.size);
   const figures = catalog.figures;
   const numbers = [
@@ -493,7 +508,7 @@ const emptyArt = `<svg class="empty-art" viewBox="0 0 132 90" fill="none" stroke
   <path d="m96 68 11 11" stroke-width="5"/><path d="M78 57h14m-7-7v14" stroke-width="2"/>
 </svg>`;
 
-function showEmpty() {
+function showEmpty(active) {
   const noIndex = status !== 'ready' || !catalog.figures.length;
   let title, description, action, onClick;
   if (noIndex) {
@@ -506,11 +521,22 @@ function showEmpty() {
     if (status === 'missing') title = t('尚未生成配图索引', 'Figure index not found');
     action = t('重新加载', 'Reload index');
     onClick = loadIndex;
+  } else if (rankingView() && likes.state === 'offline') {
+    title = t('热门排行暂不可用', 'Rankings unavailable');
+    description = t('请稍后重试，或前往配图画廊继续浏览。', 'Try again later or browse the gallery.');
+    action = t('重新加载', 'Retry');
+    onClick = likes.refresh;
+  } else if (rankingView()) {
+    title = active ? t('没有符合筛选条件的上榜配图', 'No ranked figures match your filters')
+      : t('这个时段还没有点赞', 'No likes in this period yet');
+    description = t('只有在所选时段内获得点赞的配图才会上榜。', 'Only figures liked in the selected period appear here.');
+    action = active ? t('重置筛选', 'Reset filters') : t('浏览配图', 'Browse gallery');
+    onClick = active ? resetFilters : () => switchView('browse');
   } else if (savedOnly && !references.size) {
     title = t('还没有参考图', 'No references yet');
     description = t('点击配图右上角的书签，将它加入蓝图参考。', 'Use the bookmark on a figure to save it as a reference.');
     action = t('浏览配图', 'Browse gallery');
-    onClick = () => setSaved(false);
+    onClick = () => switchView('browse');
   } else {
     title = t('没有匹配的配图', 'No matching figures');
     description = t('试试其他关键词，或减少筛选条件。', 'Try another search or remove a filter.');
@@ -549,9 +575,9 @@ function removeRecent(id, index) {
   if (undo) toast(t('已移除一条浏览记录', 'Removed from history'), () => { undo(); refreshRecent(); });
 }
 
-function showSavedFilters(open) {
-  savedFiltersOpen = open;
-  form.hidden = $('.patterns').hidden = savedOnly && !open;
+function showFilters(open) {
+  filtersOpen = open;
+  form.hidden = $('.patterns').hidden = (savedOnly || rankingView()) && !open;
   $('#filter-saved').setAttribute('aria-expanded', open);
 }
 
@@ -565,40 +591,58 @@ function markSection() {
   links[active ? 0 : 1].removeAttribute('aria-current');
 }
 
-function renderResults({ keepRecent = false } = {}) {
-  $('#browse').setAttribute('aria-pressed', !savedOnly);
+function renderResults({ keepRecent = false, updateRanking = false } = {}) {
+  const ranking = rankingView();
+  const loading = status === 'loading' || (status === 'ready' && ranking && likes.state === 'loading');
+  if (ranking) rankPeriod = filters.sort;
+  else galleryOrder = filters.sort;
+  $('#browse').setAttribute('aria-pressed', !savedOnly && !ranking);
+  $('#ranking').setAttribute('aria-pressed', ranking);
   $('#saved').setAttribute('aria-pressed', savedOnly);
-  document.title = 'SecFig Atlas · ' + (savedOnly ? t('我的参考', 'References') : $('h1').textContent);
+  const rankingTitle = t('热门排行', 'Popular figures');
+  document.title = 'SecFig Atlas · ' + (ranking ? rankingTitle : savedOnly ? t('我的参考', 'References') : $('h1').textContent);
   $('.workspace').classList.toggle('library-page', savedOnly);
-  $('.hero').hidden = savedOnly;
-  $('#library').hidden = $('#filter-saved').hidden = !savedOnly;
+  $('.workspace').classList.toggle('ranking-page', ranking);
+  $('.hero').hidden = savedOnly || ranking;
+  $('#library').hidden = !savedOnly;
+  $('#filter-saved').hidden = !savedOnly && !ranking;
+  label($('#filter-saved'), ranking ? t('筛选排行', 'Filter rankings') : t('筛选收藏', 'Filter saved figures'));
+  $('#ranking-periods').hidden = !ranking;
+  for (const button of $('#ranking-periods').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', button.dataset.period === rankPeriod);
+  }
+  $('.sort').hidden = ranking;
   $('#recent').hidden = !savedOnly || status !== 'ready';
   $('#collection-count').textContent = format(references.size);
-  grid.setAttribute('aria-busy', status === 'loading');
+  grid.setAttribute('aria-busy', loading);
   const counts = {};
   const tierCounts = {};
-  const items = search(filters, { saved: savedOnly ? references : null, counts, tierCounts });
+  const items = search(filters, {
+    saved: savedOnly ? references : null, counts, tierCounts,
+    likes: ranking && likes.state === 'ready' ? likes.counts : null,
+  });
   updateTiers(tierCounts);
   updatePatterns(counts);
   const title = savedOnly ? t('收藏配图', 'Saved figures') : t('全部配图', 'All figures');
   const active = Object.entries(filters).some(([k, v]) => k !== 'sort' && (Array.isArray(v) ? v.length : v));
   const emptyCollection = savedOnly && !references.size && !active;
   $('#collection').classList.toggle('no-references', emptyCollection);
-  showSavedFilters(savedOnly && !emptyCollection && (savedFiltersOpen ?? active));
-  const name = active && !savedOnly ? t('筛选结果', 'Results') : title;
-  $('#results-title').innerHTML = `${name}<span class="counter">${format(items.length)}</span>`;
+  showFilters((ranking || (savedOnly && !emptyCollection)) && (filtersOpen ?? active));
+  const name = ranking ? rankingTitle : active && !savedOnly ? t('筛选结果', 'Results') : title;
+  $('#results-title').innerHTML = `${name}<span class="counter">${loading ? '—' : format(items.length)}</span>`;
   $('#clear').hidden = !active;
   const count = Number(filters.award) + Number(filters.artifact) + filters.layout.length + filters.hue.length;
   $('#advanced-count').hidden = !count;
   $('#advanced-count').textContent = count;
   form.elements.sort.title = form.elements.sort.selectedOptions[0].text;
-  if (status === 'loading') {
+  if (loading) {
+    $('#pagination').hidden = true;
     grid.innerHTML = '<div class="placeholder skeleton"></div>'.repeat(4);
   } else if (status !== 'ready') {
     showEmpty();
   } else {
-    gallery.render(items, filters.category);
-    if (!items.length) showEmpty();
+    gallery.render(items, filters.category, filters.sort, updateRanking);
+    if (!items.length) showEmpty(active);
     if (savedOnly) {
       if (!keepRecent) refreshRecent();
       requestAnimationFrame(markSection);
@@ -606,12 +650,12 @@ function renderResults({ keepRecent = false } = {}) {
   }
 }
 
-function setSaved(value) {
-  if (value !== savedOnly) {
-    $('#recent-q').value = '';
-    savedFiltersOpen = undefined;
-  }
-  savedOnly = value;
+function switchView(view) {
+  if (savedOnly !== (view === 'saved')) $('#recent-q').value = '';
+  filtersOpen = undefined;
+  savedOnly = view === 'saved';
+  filters.sort = view === 'ranking' ? rankPeriod : galleryOrder;
+  syncForm();
   applyFilters();
   window.scrollTo?.(0, 0);
 }
@@ -630,7 +674,7 @@ function applyFilters(replace = false) {
 }
 
 function resetFilters() {
-  filters = { ...DEFAULT_FILTERS };
+  filters = { ...DEFAULT_FILTERS, sort: rankingView() ? rankPeriod : DEFAULT_FILTERS.sort };
   syncForm();
   applyFilters();
 }
@@ -655,7 +699,7 @@ $('#pattern-chips').addEventListener('click', event => {
   if (button) changeChoice('visual_pattern', button.dataset.pattern);
 });
 function restoreView() {
-  if (savedOnly !== savedView()) savedFiltersOpen = undefined;
+  filtersOpen = undefined;
   if ($('#lightbox').open) $('#lightbox').close();
   savedOnly = savedView();
   filters = readFilters(location.search, catalog);
@@ -670,7 +714,7 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
   const historySearch = savedOnly && !$('#recent-search').hidden &&
     $('#library').querySelectorAll('a')[1].getAttribute('aria-current') === 'location';
-  if (savedOnly && !historySearch) showSavedFilters(true);
+  if ((savedOnly && !historySearch) || rankingView()) showFilters(true);
   const query = historySearch ? $('#recent-q') : $('#q');
   query.focus();
   query.select();
@@ -680,9 +724,17 @@ $('#studio').onclick = () => {
   const figures = selectedFigures();
   return window.SecFigApp.openStudio(figures, { openCompare: figures.length > 0 });
 };
-$('#browse').onclick = () => setSaved(false);
-$('#saved').onclick = () => setSaved(true);
-$('#filter-saved').onclick = () => showSavedFilters(!savedFiltersOpen);
+for (const view of ['browse', 'ranking', 'saved']) {
+  $('#' + view).onclick = () => switchView(view);
+}
+for (const button of $('#ranking-periods').querySelectorAll('button')) {
+  button.onclick = () => {
+    if (!rankingView() || filters.sort === button.dataset.period) return;
+    filters.sort = button.dataset.period;
+    applyFilters();
+  };
+}
+$('#filter-saved').onclick = () => showFilters(!filtersOpen);
 window.addEventListener('scroll', markSection, { passive: true });
 window.addEventListener('resize', markSection);
 $('#recent-q').addEventListener('input', refreshRecent);
@@ -763,6 +815,7 @@ async function loadIndex() {
   search = createSearch(catalog, index?.categories);
   filters = readFilters(location.search, catalog);
   renderShell();
+  if (status === 'ready') likes?.connect();
   if (savedOnly && location.hash === '#recent') requestAnimationFrame(() => $('#recent').scrollIntoView());
   openSharedFigure();
 }

@@ -1,4 +1,5 @@
 import { bindImageFallback, initAssetLoader, renderAssetSource } from './asset_loader.js';
+import { initRankingNav } from './likes.js';
 
 // 实验表格解析
 function readDelimited(text, separator) {
@@ -2116,6 +2117,7 @@ function bindStudio() {
 }
 
 if (doc) {
+  initRankingNav();
   bindStudio();
   start();
 }
