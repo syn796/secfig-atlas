@@ -614,6 +614,8 @@ kbd {
 .sort select { padding: 0 21px 0 31px; }
 .sort .icon { left: 6px; }
 .sort .caret { left: auto; right: 5px; }
+#ranking-note { color: var(--muted); margin: -5px 0 16px; font-size: 13px; }
+#ranking-note button { margin-left: 8px; color: var(--accent); }
 .pick.columns { width: 99px; height: 34px; font-size: 13px; flex: none; }
 .columns #grid-columns { padding: 0 27px 0 11px; }
 .columns:has(select:disabled) { opacity: .55; pointer-events: none; }
@@ -735,6 +737,27 @@ kbd {
 }
 .card-actions .icon { width: 16px; height: 16px; }
 .card-actions button:hover { color: #1857cc; background: #f0f6ff; border-color: #afcaff; }
+.like {
+  min-width: 46px;
+  height: 31px;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.like .icon { width: 16px; height: 16px; }
+.like[aria-busy="true"] { cursor: progress; }
+.like:is([aria-pressed="true"],:hover:not(:disabled)) { color: #bd2450; background: #fff1f4; border-color: #f8bacb; }
+.like[aria-pressed="true"] .icon { fill: currentColor; }
+.like-period { font-size: 12px; font-weight: 600; color: #b62750; }
+[data-theme="dark"] .like-period { color: #ff99ae; }
+.card > .like { position: absolute; right: 123px; top: 10px; background: white; color: #536581; border-color: #dce4ee; }
+.details .like { margin-left: auto; min-height: 34px; }
 .square[aria-pressed="true"] { background: var(--primary); color: white; border-color: var(--primary); }
 .square[aria-pressed="true"]:hover { color: white; background: var(--primary-hover); }
 [data-action="save"][aria-pressed="true"] .icon { fill: currentColor; }
@@ -780,6 +803,31 @@ kbd {
 .mini-palette { display: flex; gap: 2px; border-radius: 3px; overflow: hidden; flex: none; }
 .mini-palette i { width: 13px; height: 13px; box-shadow: inset 0 0 0 1px #0b1c3610; }
 .gallery:not(.list) .card { container-type: inline-size; display: flex; flex-direction: column; }
+@container (305px < width < 350px) {
+  :lang(en) .open-figure:has(+ .like) .pattern-badge .icon { display: none; }
+  .open-figure:has(+ .like) .pattern-badge { padding-inline: 5px; left: 9px; }
+}
+@container (max-width: 305px) {
+  .card > .like { right: 8px; top: 6px; }
+  .like + .card-actions { position: static; justify-content: space-evenly; padding-bottom: 9px; }
+  .open-figure:has(+ .like) { height: auto; flex: 1; }
+}
+@container (max-width: 200px) {
+  .card > .like { min-width: 36px; padding-inline: 4px; gap: 3px; height: 28px; }
+  .open-figure:has(+ .like) .pattern-badge {
+    display: block;
+    max-width: calc(100% - 76px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .open-figure:has(+ .like) .pattern-badge .icon { display: none; }
+}
+@container (max-width: 165px) {
+  .card > .like { right: 5px; font-size: 11px; }
+  .open-figure:has(+ .like) .pattern-badge { left: 5px; padding-inline: 4px; max-width: calc(100% - 66px); font-size: 11px; }
+  :lang(en) .open-figure:has(+ .like) .pattern-badge { font-size: 10px; }
+}
 @container (max-width: 265px) {
   .open-figure { height: auto; flex: 1; }
   .thumbnail { aspect-ratio: 1.25; padding: 38px 8px 8px; }
@@ -793,6 +841,7 @@ kbd {
 .list .thumbnail { width: min(26%, 280px); aspect-ratio: 1.9; padding: 42px 14px 12px; border: 0; border-right: 1px solid var(--fine); }
 .list .thumbnail .pattern-badge { top: 9px; }
 .list .card-body { padding: 18px 132px 18px 22px; }
+.list .open-figure:has(+ .like) .card-body { padding-right: 201px; }
 .list .card-title { margin: 9px 0 14px; font-size: 17px; }
 #load-more { display: flex; margin: 26px auto 0; }
 .footnote {
@@ -1227,9 +1276,16 @@ kbd {
   .commands { gap: 6px; padding: 8px; }
   .commands code { font-size: 11px; }
   .card-actions button { width: 34px; height: 34px; }
+  @container (width > 305px) {
+    .card > .like { right: 132px; height: 34px; }
+  }
   .list .thumbnail { width: 35%; padding: 40px 6px 50px; }
   .list .thumbnail .pattern-badge { left: 50%; transform: translateX(-50%); white-space: nowrap; }
   .list .card-body { padding: 12px; }
+  .list .open-figure:has(+ .like) .card-body { padding-right: 12px; padding-bottom: 52px; }
+  .list .card > .like { top: auto; right: 10px; bottom: 8px; height: 34px; }
+  .list .card:has(> .like) .card-actions { width: auto; left: 10px; }
+  .list .card:has(> .like) .thumbnail { padding-bottom: 52px; }
   .list .card-title { font-size: 14px; -webkit-line-clamp: 3; }
   .list .card-actions { width: 35%; top: auto; bottom: 8px; right: auto; left: 0; justify-content: center; }
   .list .card-foot { gap: 6px; flex-wrap: wrap; }

@@ -34,6 +34,7 @@
 - 画廊根据图片显示尺寸和屏幕像素密度自动选用缩略图或高清预览。单列按配图比例调整高度，方便直接阅读图中文字。高清预览不可用时自动加载缩略图。
 - 在电脑上将鼠标停在缩略图上 0.4 秒即可放大预览。移开鼠标、滚动或按 Esc 收起。点工具栏的「悬停预览」可关闭此功能。图片已足够大时不会重复弹出。
 - 点开配图后，点右上角的「分享」复制直达链接。链接只带图号。
+- 在线画廊可在卡片和详情页点爱心，再点取消。打开[近 7 天热门](https://syn796.github.io/secfig-atlas/?sort=hot7)、[近 30 天热门](https://syn796.github.io/secfig-atlas/?sort=hot30)或[历史最热](https://syn796.github.io/secfig-atlas/?sort=likes)，可继续按会议、年份和方向筛选。点赞无需登录，同一浏览器每张图计一次。清除站点数据会失去原来的匿名身份。[数据说明](docs/ARCHITECTURE.md#likes)
 - 「我的参考」在收藏下方按日期列出最近浏览。可搜索论文、会议或图号，直接收藏、移除单条记录或清空记录。仅在本浏览器保留最近 30 张配图的编号和打开时间。悬停预览不计入记录。
 - 在灯箱中全屏看图、缩放和拖动，查看图内字体、字号及色盲友好性检查结果（红绿区分）。点击「下载高清原图」即可保存 WebP。
 
@@ -108,7 +109,7 @@ uv run python -m pipeline.serve
 | 校验索引和已有图片，允许缺少本地图包 | `uv run python -m pipeline.validate --allow-remote-assets` |
 | 严格校验索引和全部本地图片 | `uv run python -m pipeline.validate` |
 | 运行 Python 测试 | `uv run pytest` |
-| 运行前端测试（Node.js 22.12+） | `node --test tests/test_charts_studio.cjs tests/test_studio_and_stars.cjs` |
+| 运行前端与点赞测试（Node.js 24+） | `node --test tests/*.cjs` |
 
 <details>
 <summary><strong>采集论文与构建示例索引</strong></summary>

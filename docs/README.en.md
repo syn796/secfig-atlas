@@ -32,6 +32,7 @@
 - The gallery chooses thumbnails or high-resolution previews based on the displayed image size and screen pixel density. In one column, the image area adapts to the figure's aspect ratio. If the preview fails to load, the thumbnail remains available.
 - Hover over a thumbnail for 0.4 seconds to see a larger preview when space permits. Move away, scroll or press Esc to dismiss it. Use **Hover preview** in the toolbar to turn this off.
 - Open a figure and click **Share** to copy a direct link with just the figure ID.
+- Click the heart on a card or in the lightbox to like a figure. Click again to undo. Filter the [7-day](https://syn796.github.io/secfig-atlas/?sort=hot7), [30-day](https://syn796.github.io/secfig-atlas/?sort=hot30) and [all-time](https://syn796.github.io/secfig-atlas/?sort=likes) rankings by venue, year or domain. The live gallery counts one like per browser and figure. Clearing site data removes your anonymous identity. [How likes work](ARCHITECTURE.md#likes)
 - **References** shows recently viewed figures by date below your saved figures. Search by paper, venue or figure number, save a figure, remove individual visits or clear history. This browser keeps only the IDs and opening times of the 30 most recent figures. Hovering adds no entries.
 - Zoom and pan in the full-screen lightbox. Inspect fonts, point sizes and red–green color blindness warnings, then click **Download high-res figure** to save a WebP.
 
@@ -106,7 +107,7 @@ The local preview runs at <http://127.0.0.1:8000/> by default. Select **EN** to 
 | Validate the index and any local images | `uv run python -m pipeline.validate --allow-remote-assets` |
 | Require every image locally | `uv run python -m pipeline.validate` |
 | Run Python tests | `uv run pytest` |
-| Run front-end tests (Node.js 22.12+) | `node --test tests/test_charts_studio.cjs tests/test_studio_and_stars.cjs` |
+| Run front-end and likes tests (Node.js 24+) | `node --test tests/*.cjs` |
 
 <details>
 <summary><strong>Collect papers and build a sample index</strong></summary>
