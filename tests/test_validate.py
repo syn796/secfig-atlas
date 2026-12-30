@@ -1,4 +1,4 @@
-"""用独立临时站点离线验证画廊数据和命令行退出状态。"""
+"""用独立临时站点离线验证页面入口、画廊数据和命令行退出状态。"""
 
 import json
 from pathlib import Path
@@ -12,7 +12,10 @@ from pipeline.validate import main
 @pytest.fixture
 def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = tmp_path / "site"
-    root.mkdir()
+    web = root / "web"
+    web.mkdir(parents=True)
+    for name in ("index.html", "venues.html", "charts.html"):
+        (web / name).write_text("<!doctype html>", encoding="utf-8")
     monkeypatch.setattr("pipeline.validate.ROOT", root)
     monkeypatch.chdir(root)
     return root
@@ -67,8 +70,32 @@ def test_published_site_root(site, gallery, monkeypatch, capsys):
     assert main([]) == 0
     assert main(["--root", "_site", "--allow-remote-assets"]) == 1
     assert "data/figures.json" in capsys.readouterr().err
+    for page in (site / "web").glob("*.html"):
+        page.rename(site / page.name)
     site.rename("_site")
     assert main(["--root", "_site", "--allow-remote-assets"]) == 0
+    Path("_site/venues.html").unlink()
+    assert main(["--root", "_site", "--allow-remote-assets"]) == 1
+    assert "venues.html" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", ["index.html", "venues.html", "charts.html"])
+def test_missing_page_even_before_data_collection(site, name, capsys):
+    (site / "web" / name).unlink()
+    assert main(["--allow-missing-data"]) == 1
+    assert name in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("duplicate", [True, False])
+def test_pages_must_share_one_location(site, gallery, duplicate, capsys):
+    _write_index(gallery)
+    page = site / "web/charts.html"
+    if duplicate:
+        (site / page.name).write_bytes(page.read_bytes())
+    else:
+        page.rename(site / page.name)
+    assert main([]) == 1
+    assert "混放或重复" in capsys.readouterr().err
 
 
 def test_legacy_preview_path_is_local_only(site, gallery, capsys):

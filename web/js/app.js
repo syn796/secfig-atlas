@@ -518,7 +518,7 @@ function showEmpty() {
     onClick = resetFilters;
   }
   grid.innerHTML = `<div class="empty">${emptyArt}<h3>${title}</h3><p>${description}</p>
-    ${noIndex ? `<div class="commands"><code>uv run python -m pipeline.build_index<br>uv run python -m http.server 8000 --bind 127.0.0.1</code>
+    ${noIndex ? `<div class="commands"><code>uv run python -m pipeline.build_index<br>uv run python -m pipeline.serve</code>
       <button class="plain square" type="button" aria-label="${t('复制命令', 'Copy commands')}">${icon('copy')}</button></div>` : ''}
     <button class="outline empty-action" type="button">${icon(noIndex ? 'reset' : 'arrow')}${action}</button></div>`;
   $('.empty-action').onclick = onClick;

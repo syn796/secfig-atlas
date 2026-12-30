@@ -30,9 +30,10 @@ jobs:
       - name: 打包公开站点文件
         shell: bash
         run: |
-          mkdir _site
-          cp index.html venues.html charts.html _site/
-          cp -r web data docs _site/
+          mkdir -p _site/web
+          cp web/index.html web/venues.html web/charts.html _site/
+          cp -r web/js web/styles web/templates _site/web/
+          cp -r data docs _site/
           if [ -d assets ]; then
             cp -r assets _site/
           fi

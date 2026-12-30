@@ -88,7 +88,7 @@ uv run python -m pipeline.collect --venues usenix_sec --years 2025 --limit-per-v
 
 ```sh
 uv run python -m pipeline.validate --allow-missing-data --allow-remote-assets
-uv run python -m http.server 8000 --bind 127.0.0.1
+uv run python -m pipeline.serve
 ```
 
 1. 打开[本地工坊所在页面](http://127.0.0.1:8000/)，选择目标图式，替换较长的中英文组件名，测试换色和恢复模板。查看 SVG 预览，确认缩小后没有文字遮挡或箭头丢失。

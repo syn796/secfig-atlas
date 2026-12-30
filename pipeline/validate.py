@@ -1,4 +1,4 @@
-"""离线校验画廊索引、站点图片及可选的会议分析、字体统计和图式模板。"""
+"""离线校验页面入口、画廊索引、站点图片及可选的会议分析、字体统计和图式模板。"""
 
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ from pipeline.models import (
     infer_paper_tier,
     infer_venue_tier,
 )
+from pipeline.serve import PAGE_NAMES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -288,6 +289,17 @@ def validate_data(
     return errors
 
 
+def _check_pages(root: Path) -> list[str]:
+    """源码入口统一放在 web/，发布包入口统一放在站点根目录。"""
+    source = {name for name in PAGE_NAMES if (root / "web" / name).is_file()}
+    published = {name for name in PAGE_NAMES if (root / name).is_file()}
+    missing = set(PAGE_NAMES) - source - published
+    errors = [f"{name}  缺少页面入口" for name in sorted(missing)]
+    if source and published:
+        errors.append("页面入口应统一放在 web/ 或站点根目录，不能混放或重复。")
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT, help="待校验的站点根目录，默认为仓库根目录")
@@ -299,11 +311,12 @@ def main(argv: list[str] | None = None) -> int:
     errors = validate_data(
         args.root, allow_missing_data=args.allow_missing_data, allow_remote_assets=args.allow_remote_assets
     )
+    errors.extend(_check_pages(args.root))
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
         return 1
-    print("数据校验通过。")
+    print("页面入口和数据校验通过。")
     return 0
 
 

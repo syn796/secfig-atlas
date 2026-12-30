@@ -7,7 +7,8 @@
   <a href="https://huggingface.co/datasets/nysnys/secfig-atlas-assets"><img src="https://img.shields.io/badge/Hugging_Face-Dataset-FFD21E?logo=huggingface&amp;logoColor=FFD21E" alt="Hugging Face Dataset"></a>
   <a href="../data/stats.json"><img src="https://img.shields.io/badge/Figures-4%2C497-315B8A" alt="Figures: 4,497"></a>
   <a href="../data/stats.json"><img src="https://img.shields.io/badge/Venues-12_Top_Security_Venues-315B8A" alt="Venues: 12 Top Security Venues"></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-546278" alt="License: MIT"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/Code_License-MIT-546278" alt="Code License: MIT"></a>
+  <a href="./IMAGES_POLICY.md"><img src="https://img.shields.io/badge/Figures-See_Image_Policy-087F73" alt="Figures: See Image Policy"></a>
 </p>
 
 <p align="center">
@@ -94,10 +95,10 @@ Use Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation
 ```sh
 git clone --depth 1 https://github.com/syn796/secfig-atlas.git
 cd secfig-atlas
-uv run python -m http.server 8000 --bind 127.0.0.1
+uv run python -m pipeline.serve
 ```
 
-Open the [local gallery](http://127.0.0.1:8000/) and select **EN**. **Auto** mode prefers local images and loads missing ones from Hugging Face or its mirror on demand. You can skip the full image download.
+The local preview runs at <http://127.0.0.1:8000/> by default. Select **EN** to switch to English. **Auto** mode prefers local images and loads missing ones from Hugging Face or its mirror on demand. You can skip the full image download.
 
 | Task | Run from the repository root |
 | --- | --- |
@@ -227,18 +228,16 @@ These WebP thumbnails are cropped and resized from the linked papers. The origin
 
 Caption counts exclude the figure label and number. After Unicode NFKC normalization, English words with internal hyphens or apostrophes count as one word. Body length and section shares use the rounded venue averages weighted by each venue’s paper count.
 
-## Repository layout
+## Acknowledgements
 
-| Path | Contents |
-| --- | --- |
-| [`index.html`](../index.html) · [`venues.html`](../venues.html) · [`charts.html`](../charts.html) | Gallery and Blueprint Studio, Venue Anatomy, Chart Studio |
-| [`web/`](../web/) | Frontend scripts, styles and blueprint templates |
-| [`pipeline/`](../pipeline/) · [`pipeline/validate.py`](../pipeline/validate.py) | Collection, extraction, analysis, search, asset management and validation |
-| [`data/`](../data/) · [`data/awards_manifest.jsonl`](../data/awards_manifest.jsonl) | Paper records, figure index, statistics, image source settings and awards manifest |
-| [`docs/audits/awards-coverage.md`](./audits/awards-coverage.md) | Award coverage audit |
-| [`skills/secfig-atlas/`](../skills/secfig-atlas/) | Search and drawing instructions for coding assistants |
-| [`tests/`](../tests/) | Python and front-end tests |
+We thank [Top-Conf Figure Gallery](https://github.com/qwdwqfwq/topconf-paper-figure-gallery) for inspiring our approach to browsing and filtering research figures.
 
-[Architecture](./ARCHITECTURE.md) · [Contributing](../CONTRIBUTING.md) · [Image policy](./IMAGES_POLICY.md) · [Takedowns and corrections](./IMAGES_POLICY.md#下架与更正流程)
+SecFig Atlas focuses on cybersecurity research. We developed the code independently, compiled our own paper and figure index, and built tools for analyzing paper structure, measuring figure styles, and creating editable graphics.
 
-The [MIT License](../LICENSE) covers the code. Third-party figures and captions retain their own terms. Cite the original paper when using a figure.
+## License and Copyright
+
+The [MIT License](../LICENSE) covers the project's code and original documentation.
+
+Figures, captions, and other third-party materials belong to their respective rights holders and remain subject to the license terms of the original works. Before reusing or adapting any of these materials, check the applicable license and credit the source.
+
+[Technical architecture](./ARCHITECTURE.md) · [Contributing](../CONTRIBUTING.md) · [Image copyright and usage policy](./IMAGES_POLICY.md) · [Request a takedown or correction](./IMAGES_POLICY.md#下架与更正流程)

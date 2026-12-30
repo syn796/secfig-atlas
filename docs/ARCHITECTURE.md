@@ -108,8 +108,9 @@ flowchart TB
 
 ## 5. 画廊与矢量工坊
 
-[`index.html`](../index.html) 加载 [`app.js`](../web/js/app.js)，浏览器预加载 `./data/figures.json` 并在模块请求时复用。Pages 打包时去除 JSON 的格式化空白，保留所有字段。浏览器按相对路径访问资源，适用于 GitHub Pages 的项目子目录。
+[`index.html`](../web/index.html)、[`venues.html`](../web/venues.html) 和 [`charts.html`](../web/charts.html) 的源码都在 `web/` 下。本地预览和 GitHub Pages 都从站点根目录提供这三个页面。首页加载 [`./web/js/app.js`](../web/js/app.js)，浏览器预加载 `./data/figures.json` 并在模块请求时复用。Pages 打包时去除 JSON 的格式化空白，保留所有字段。浏览器按相对路径访问资源，适用于 GitHub Pages 的项目子目录。
 
+- [`references.css`](../web/styles/references.css) 定义「我的参考」页的目录、收藏和最近浏览区域的布局。
 - [`search.js`](../web/js/search.js) 规范化中英文文本，按空白拆词并要求全部词命中。多选条件组内取并集、组间取交集，空组不限制结果。研究方向匹配主次分类，每张图只计一次。获奖和 Artifact 徽章是两个独立条件，均勾选时需要同时满足。图式和论文荣誉的计数各自忽略本组限制。排序可选质量、荣誉、年份或图号。
 - 多选链接为每个值重复同名参数，如 `?venue=ndss&venue=usenix_sec&year=2025&page=3`。单值链接和旧别名仍然有效。浏览器在索引就绪后恢复并校正页码，更改筛选时回到第一页。`secfig.columns` 记录网格列数偏好，窄屏和列表视图保留原选择。
 - [`gallery.js`](../web/js/gallery.js) 渲染卡片、详情和双图对比。收藏以 `figure_id` 保存到浏览器本地，每次增删时读取最新集合，通过 `storage` 事件同步其他标签页。重新载入索引后，只恢复仍然存在的条目。
@@ -142,10 +143,12 @@ uv run python -m pipeline.validate --allow-missing-data --allow-remote-assets
 
 ```sh
 uv run python -m pipeline.validate
-uv run python -m http.server 8000 --bind 127.0.0.1
+uv run python -m pipeline.serve
 ```
 
-[校验模块](../pipeline/validate.py)默认检查仓库根目录下的索引和资源。GitHub Pages 通过 `--root _site` 指定实际发布目录。校验项包括索引结构、配图总数、重复 ID、缩略图和预览图的路径及文件大小。`--allow-remote-assets` 允许本地缺少图包，仍会检查路径和已有文件。
+[预览服务](../pipeline/serve.py)默认监听 [http://127.0.0.1:8000/](http://127.0.0.1:8000/)，可用 `--bind` 和 `--port` 调整地址和端口。
+
+[校验模块](../pipeline/validate.py)在源码中检查 `web/` 下的三个页面，发布时通过 `--root _site` 检查发布包根目录下的三个页面。两种目录都检查索引结构、配图总数、重复 ID、缩略图和预览图的路径及文件大小。`--allow-remote-assets` 允许本地缺少图包，仍会检查路径和已有文件。
 
 存在 `stats.json` 时，模块按索引中的配图核对论文分级和来源分级的数量。存在蓝图文件时，还会检查图式覆盖和模板字段。空画廊也可能通过。校验不会逐张解码图片或重算 `total_papers`。发布前还要打开图片检查裁切和署名，核对权利依据与统计口径。
 
@@ -153,7 +156,7 @@ uv run python -m http.server 8000 --bind 127.0.0.1
 | --- | --- | --- |
 | [CI](../.github/workflows/ci.yml) | 推送或提交 PR 时运行 Python、Node.js 测试及 `uv run python -m pipeline.validate --allow-remote-assets` | 必须提供索引，允许缺少本地图片，不检查远程图源是否可用 |
 | [Update gallery](../.github/workflows/update-gallery.yml) | 支持手动运行与月度调度。年份留空时使用上一完整年度。书目无变化且已有索引时允许使用远程图包。有新增时重建索引、字体和风格统计，严格校验本地资产并检查旧图是否缺失 | 只有默认分支在配置专用密钥且图包发布验证成功后才提交书目、索引、统计和配置并触发 Pages |
-| [GitHub Pages](../.github/workflows/pages.yml) | 从默认分支的目标版本打包 `index.html` 及 `web/`、`data/`、`assets/`、`docs/` 中符合条件的文件，校验 `_site/` 后部署 | 排除 PDF、JSONL、`.cache` 和符号链接。标准缩略图与预览图目录只打包索引引用的文件。仓库中已提交的 JSONL 仍对仓库读者可见 |
+| [GitHub Pages](../.github/workflows/pages.yml) | 从默认分支的目标版本打包，将三个页面复制到 `_site/` 根目录，将 `js/`、`styles/`、`templates/` 复制到 `_site/web/`。`data/`、`assets/`、`docs/` 保留原路径，校验后部署 | 排除 PDF、JSONL、`.cache` 和符号链接。标准缩略图与预览图目录只打包索引引用的文件。仓库中已提交的 JSONL 仍对仓库读者可见 |
 
 默认分支可配置 Actions 密钥 `SECFIG_HF_TOKEN`，仅授予目标数据集写入权限。发布目标由 `data/asset_config.json` 的 `hf_repo_id` 指定。没有密钥或在其他分支手动运行时，工作流将候选索引、统计和图片校验清单保存为 `gallery-review` 附件，保留 7 天。附件排除原始书目、PDF 和图片，站点与 Git 分支不变。推送或校验失败会中止任务。
 

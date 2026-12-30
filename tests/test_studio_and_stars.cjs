@@ -557,7 +557,7 @@ async function studioPage(t, { count = 8, query = '', data = figures(count) } = 
     throw new Error('未配置的模拟请求 ' + url);
   });
   const $ = selector => doc.querySelector(selector);
-  doc.body.innerHTML = read('index.html').match(/<body\b[^>]*>([\s\S]*)<\/body>/i)[1];
+  doc.body.innerHTML = read('web/index.html').match(/<body\b[^>]*>([\s\S]*)<\/body>/i)[1];
   // 首页排序框在表单外，筛选器会随索引和语言变化而重绘。
   const form = $('#filters');
   Object.defineProperty(form, 'elements', { get() {
@@ -774,7 +774,7 @@ test('悬停预览避开卡片并限定在视口和原图内，已经足够大�
 
 function hoverPage(t, savedDelay) {
   const doc = browser(t);
-  doc.body.innerHTML = read('index.html').match(/<body\b[^>]*>([\s\S]*)<\/body>/i)[1];
+  doc.body.innerHTML = read('web/index.html').match(/<body\b[^>]*>([\s\S]*)<\/body>/i)[1];
   const grid = doc.querySelector('#gallery');
   grid.innerHTML = '<div class="card" data-index="0"><span class="thumbnail"><img></span></div>';
   if (savedDelay !== undefined) localStorage.setItem('secfig.hover_delay', savedDelay);

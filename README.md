@@ -7,7 +7,8 @@
   <a href="https://huggingface.co/datasets/nysnys/secfig-atlas-assets"><img src="https://img.shields.io/badge/Hugging_Face-Dataset-FFD21E?logo=huggingface&amp;logoColor=FFD21E" alt="Hugging Face Dataset"></a>
   <a href="data/stats.json"><img src="https://img.shields.io/badge/Figures-4%2C497-315B8A" alt="Figures: 4,497"></a>
   <a href="data/stats.json"><img src="https://img.shields.io/badge/Venues-12_Top_Security_Venues-315B8A" alt="Venues: 12 Top Security Venues"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-546278" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Code_License-MIT-546278" alt="Code License: MIT"></a>
+  <a href="docs/IMAGES_POLICY.md"><img src="https://img.shields.io/badge/Figures-See_Image_Policy-087F73" alt="Figures: See Image Policy"></a>
 </p>
 
 <p align="center">
@@ -96,10 +97,10 @@ uv run python -m pipeline.query figures --pattern data_chart --chart-subtype lin
 ```sh
 git clone --depth 1 https://github.com/syn796/secfig-atlas.git
 cd secfig-atlas
-uv run python -m http.server 8000 --bind 127.0.0.1
+uv run python -m pipeline.serve
 ```
 
-打开[本地画廊](http://127.0.0.1:8000/)。默认的「自动」模式优先读取本地图片，缺图时从 Hugging Face 或镜像按需加载，无需克隆大图包。
+打开 <http://127.0.0.1:8000/> 预览本地画廊。默认的「自动」模式优先读取本地图片，缺图时从 Hugging Face 或镜像按需加载，无需克隆大图包。
 
 | 操作 | 在仓库根目录执行 |
 | --- | --- |
@@ -221,18 +222,16 @@ uv run python -m pipeline.validate --root .cache/demo
 
 图注去掉图号后只计英文单词，含连字符或撇号的词按一词计。正文页数和章节占比按各来源的论文数加权估算。
 
-## 仓库结构
+## 致谢
 
-| 路径 | 内容 |
-| --- | --- |
-| [`index.html`](index.html) · [`venues.html`](venues.html) · [`charts.html`](charts.html) | 画廊与蓝图工坊、会议结构解剖台、实验数据图形化工坊 |
-| [`web/`](web/) | 前端脚本、样式和蓝图模板 |
-| [`pipeline/`](pipeline/) · [`pipeline/validate.py`](pipeline/validate.py) | 采集、提图、分析、检索、资产管理与校验 |
-| [`data/`](data/) · [`data/awards_manifest.jsonl`](data/awards_manifest.jsonl) | 书目、配图索引、统计、图源配置与获奖论文清单 |
-| [`docs/audits/awards-coverage.md`](docs/audits/awards-coverage.md) | 奖项覆盖核验记录 |
-| [`skills/secfig-atlas/`](skills/secfig-atlas/) | AI 编程助手的检索与绘图指南 |
-| [`tests/`](tests/) | Python 与前端测试 |
+感谢 [顶会论文主图灵感画廊](https://github.com/qwdwqfwq/topconf-paper-figure-gallery) 为本项目的论文配图检索与分类交互设计提供灵感。
 
-[技术架构](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [图片使用政策](docs/IMAGES_POLICY.md) · [下架与更正](docs/IMAGES_POLICY.md#下架与更正流程)
+SecFig Atlas 聚焦网络安全领域，代码独立实现，论文索引与配图数据独立采集和整理，并围绕论文结构分析、矢量绘图参数统计与可编辑制图开展了进一步探索。
 
-项目代码采用 [MIT 许可](LICENSE)。第三方配图与图注遵循各自的授权条款，引用时请注明原论文。
+## 许可与版权
+
+项目代码及原创文档采用 [MIT 许可](LICENSE)。
+
+收录的论文配图、图注及其他第三方素材归各自权利人所有，使用时须遵循原作品的许可条款。引用或改编前，请核对许可并注明出处。
+
+[技术架构](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md) · [图片版权与使用政策](docs/IMAGES_POLICY.md) · [申请下架或更正](docs/IMAGES_POLICY.md#下架与更正流程)
