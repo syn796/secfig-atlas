@@ -827,25 +827,24 @@ function hoverPage(t, savedDelay) {
     Object.defineProperty(event, 'target', { value: thumb });
     grid.dispatchEvent(event);
   }
-  return { doc, grid, panel, enter };
+  return { doc, grid, panel, enter, img: thumb.querySelector('img') };
 }
 
-test('悬停 400 毫秒加载高清图，触屏和快速扫过不加载，滚动后迟到的高清图不会重开浮层', t => {
+test('触屏和快速扫过不预加载，滚动后迟到的高清图不会重开浮层', t => {
   const { doc, grid, panel, enter } = hoverPage(t);
   enter('touch');
   t.mock.timers.tick(900);
   assert.equal(panel.childElementCount, 0);
   enter();
-  t.mock.timers.tick(350);
+  t.mock.timers.tick(119);
   grid.dispatchEvent(new Event('pointerout'));
-  t.mock.timers.tick(100);
+  t.mock.timers.tick(400);
   assert.equal(panel.childElementCount, 0);
   enter();
-  t.mock.timers.tick(399);
-  assert.equal(panel.childElementCount, 0);
-  t.mock.timers.tick(1);
+  t.mock.timers.tick(400);
   const img = panel.firstChild;
   assert.equal(img.src, './assets/preview-0');
+  assert.ok(panel.hidden);
   window.dispatchEvent(new Event('scroll'));
   img.onload();
   assert.ok(panel.hidden);
@@ -860,6 +859,89 @@ test('悬停 400 毫秒加载高清图，触屏和快速扫过不加载，滚动
   assert.equal(localStorage.getItem('secfig.recent'), null);
 });
 
+test('高清图提前就绪时仍等满 400 毫秒，期间只请求一次', t => {
+  const { panel, enter } = hoverPage(t);
+  enter();
+  t.mock.timers.tick(119);
+  assert.equal(panel.childElementCount, 0);
+  t.mock.timers.tick(1);
+  const large = panel.firstChild;
+  assert.equal(large.src, './assets/preview-0');
+  Object.assign(large, { complete: true, naturalWidth: 1541 });
+  large.onload?.();
+  t.mock.timers.tick(279);
+  assert.ok(panel.hidden);
+  t.mock.timers.tick(1);
+  assert.ok(!panel.hidden);
+  assert.equal(panel.firstChild, large);
+  assert.equal(panel.childElementCount, 1);
+});
+
+test('慢网在 400 毫秒先展示现有缩略图，高清到达后原位替换，切图不串图', t => {
+  const { grid, panel, enter, img } = hoverPage(t);
+  Object.assign(img, { complete: true, naturalWidth: 640, currentSrc: 'https://example.test/thumb.webp' });
+  enter();
+  t.mock.timers.tick(399);
+  const first = panel.firstChild;
+  assert.ok(panel.hidden);
+  t.mock.timers.tick(1);
+  const interim = panel.children[1];
+  assert.equal(interim.src, img.currentSrc);
+  interim.onload();
+  assert.ok(!panel.hidden);
+  assert.equal(first.style.display, 'none');
+  assert.equal(first.width, interim.width);
+  assert.equal(first.height, interim.height);
+  first.onload();
+  assert.equal(panel.childElementCount, 1);
+  assert.equal(panel.firstChild, first);
+  assert.equal(first.style.display, '');
+  grid.dispatchEvent(new Event('pointerout'));
+  enter();
+  t.mock.timers.tick(150);
+  first.onload();
+  interim.onload();
+  assert.ok(panel.hidden);
+  assert.notEqual(panel.firstChild, first);
+  grid.dispatchEvent(new Event('pointerout'));
+  t.mock.timers.tick(500);
+  assert.equal(panel.childElementCount, 0);
+});
+
+test('两张图都没到时不显示空白框，高清先到则不会被迟到的缩略图覆盖', t => {
+  const { panel, enter, img } = hoverPage(t);
+  img.src = './assets/thumb-0';
+  enter();
+  t.mock.timers.tick(400);
+  const [large, interim] = panel.children;
+  assert.ok(panel.hidden);
+  assert.equal(interim.src, img.src);
+  large.onload();
+  interim.onload();
+  assert.ok(!panel.hidden);
+  assert.equal(panel.childElementCount, 1);
+  assert.equal(panel.firstChild, large);
+});
+
+test('节省流量时不提前请求，缩略图已足够大时不请求也不弹窗', t => {
+  const { grid, panel, enter, img } = hoverPage(t);
+  window.navigator = { connection: { saveData: true } };
+  enter();
+  t.mock.timers.tick(399);
+  assert.equal(panel.childElementCount, 0);
+  t.mock.timers.tick(1);
+  assert.equal(panel.firstChild.src, './assets/preview-0');
+  grid.dispatchEvent(new Event('pointerout'));
+  window.navigator.connection.saveData = false;
+  Object.assign(img, { clientWidth: 920, clientHeight: 420 });
+  enter();
+  t.mock.timers.tick(120);
+  assert.equal(panel.childElementCount, 0);
+  t.mock.timers.tick(280);
+  assert.ok(panel.hidden);
+  assert.equal(panel.childElementCount, 0);
+});
+
 test('旧延迟设置不影响固定的 400 毫秒，保留独立的悬停预览开关', t => {
   const { doc, panel, enter } = hoverPage(t, '0');
   assert.equal(doc.querySelector('#hover-delay-button'), null);
@@ -867,7 +949,8 @@ test('旧延迟设置不影响固定的 400 毫秒，保留独立的悬停预览
   const toggle = doc.querySelector('#hover-toggle');
   enter();
   t.mock.timers.tick(399);
-  assert.equal(panel.childElementCount, 0);
+  assert.ok(panel.hidden);
+  assert.equal(panel.childElementCount, 1);
   toggle.click();
   assert.equal(localStorage.getItem('secfig.hover'), 'off');
   t.mock.timers.tick(1);

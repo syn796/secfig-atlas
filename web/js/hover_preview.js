@@ -1,6 +1,7 @@
 import { bindImageFallback } from './asset_loader.js';
 
 const HOVER_DELAY_MS = 400;
+const PRELOAD_DELAY_MS = 120; // 略过匆匆扫过的卡片，给当前图留出 280ms 下载时间。
 const GAP = 14;
 const FRAME = 22; // 两侧各 10px 留白和 1px 边框。
 
@@ -30,15 +31,17 @@ export function initHoverPreview(grid, getFigure, figureRatio) {
   const key = 'secfig.hover';
   let enabled = true;
   try { enabled = localStorage.getItem(key) !== 'off'; } catch {}
-  let target, timer, pointerX;
+  let target, timer, preloadTimer, pointerX;
 
   function cancel() {
     if (!target) return;
     clearTimeout(timer);
-    timer = null;
+    clearTimeout(preloadTimer);
     target = null;
     panel.hidden = true;
+    const pending = panel.firstChild;
     panel.replaceChildren();
+    if (pending && !pending.complete) pending.removeAttribute('src');
   }
 
   function updateToggle() {
@@ -57,7 +60,7 @@ export function initHoverPreview(grid, getFigure, figureRatio) {
     } catch {}
   };
 
-  function preview(thumb, x) {
+  function placement(thumb, x) {
     if (!thumb.isConnected || !thumb.matches(':hover') || document.querySelector('dialog[open]')) return;
     const figure = getFigure(thumb.closest('.card').dataset.index, thumb);
     const ratio = figureRatio(figure);
@@ -67,23 +70,57 @@ export function initHoverPreview(grid, getFigure, figureRatio) {
       width: document.documentElement.clientWidth, height: window.innerHeight,
       gridTop: (thumb.closest('.gallery, #recent-list') || grid).getBoundingClientRect().top,
     }, ratio, figure.width, shown);
-    if (!box) return;
+    if (box) return { box, img, figure };
+  }
+
+  function loadPreview(figure) {
     const large = document.createElement('img');
     large.alt = '';
     large.referrerPolicy = 'no-referrer';
-    large.width = box.width;
-    large.height = box.height;
-    panel.style.left = box.left + 'px';
-    panel.style.top = box.top + 'px';
-    // 只显示仍在悬停的图。退出后迟到的下载不能重新打开浮层。
-    large.onload = () => { if (panel.firstChild === large) panel.hidden = false; };
     large.onerror = () => {
       if (panel.firstChild !== large) return;
       if (large.dataset.assetPath !== figure.thumb_path) bindImageFallback(large, figure.thumb_path);
       else cancel();
     };
+    // 放入隐藏的浮层，让全局图源回退在预加载期间也能处理失败的请求。
     panel.replaceChildren(large);
     bindImageFallback(large, figure.preview_path || figure.thumb_path);
+    return large;
+  }
+
+  function preview(thumb) {
+    const current = placement(thumb, pointerX);
+    if (!current) return cancel();
+    const { figure, box, img } = current;
+    const large = panel.firstChild || loadPreview(figure);
+    large.width = box.width;
+    large.height = box.height;
+    panel.style.left = box.left + 'px';
+    panel.style.top = box.top + 'px';
+    // 到时间才展示。原位换图，忽略移开或切换卡片后迟到的下载。
+    large.onload = () => {
+      if (panel.firstChild !== large) return;
+      large.style.display = '';
+      if (panel.childElementCount > 1) panel.replaceChildren(large);
+      panel.hidden = false;
+    };
+    if (large.complete && large.naturalWidth) {
+      panel.hidden = false;
+    } else if (img.currentSrc || img.src) {
+      // 缩略图也可能尚在下载。复用卡片当前的地址，任一图片就绪后再显示。
+      const interim = document.createElement('img');
+      interim.alt = '';
+      interim.referrerPolicy = 'no-referrer';
+      interim.width = box.width;
+      interim.height = box.height;
+      interim.onload = () => {
+        if (interim.parentElement === panel) panel.hidden = false;
+      };
+      large.style.display = 'none';
+      panel.append(interim);
+      interim.src = img.currentSrc || img.src;
+      if (interim.complete && interim.naturalWidth) panel.hidden = false;
+    }
   }
 
   grid.addEventListener('pointerover', event => {
@@ -93,7 +130,13 @@ export function initHoverPreview(grid, getFigure, figureRatio) {
     cancel();
     target = thumb;
     pointerX = event.clientX;
-    timer = setTimeout(() => preview(thumb, pointerX), HOVER_DELAY_MS);
+    if (!window.navigator?.connection?.saveData) {
+      preloadTimer = setTimeout(() => {
+        const current = placement(thumb, pointerX);
+        if (current) loadPreview(current.figure);
+      }, PRELOAD_DELAY_MS);
+    }
+    timer = setTimeout(() => preview(thumb), HOVER_DELAY_MS);
   });
   grid.addEventListener('pointermove', event => {
     if (target && event.pointerType === 'mouse') pointerX = event.clientX;
